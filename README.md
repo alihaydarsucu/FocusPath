@@ -6,7 +6,7 @@
 
 FocusPath is a desktop utility designed to help you track your productivity by comparing your intended application usage with your actual focus. It monitors active window transitions on X11, identifies distraction streaks, and generates detailed SVG-based visual reports.
 
-🎥 **Watch the presentation:** [YouTube Link](https://youtu.be/2Ad7iqPG2-s)
+🎥 **To learn more about FocusPath:** [Watch our video here.](https://youtu.be/2Ad7iqPG2-s)
 
 ---
 
