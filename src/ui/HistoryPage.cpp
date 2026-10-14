@@ -13,7 +13,7 @@
 #include <QFrame>
 #include <QGraphicsDropShadowEffect>
 #include <QTimer>
-#include <QtSvg/QSvgWidget>
+#include <QSvgWidget>
 #include <QRandomGenerator>
 #include <algorithm>
 

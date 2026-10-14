@@ -11,7 +11,7 @@
 #include <QVector>
 #include <QHash>
 #include <QDate>
-#include <QtSvg/QSvgWidget>
+#include <QSvgWidget>
 #include <memory>
 #include "Workflow.h"
 

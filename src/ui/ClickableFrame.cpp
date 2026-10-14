@@ -61,7 +61,11 @@ void ClickableFrame::mousePressEvent(QMouseEvent* event)
     QFrame::mousePressEvent(event);
 }
 
+#if QT_VERSION >= QT_VERSION_CHECK(6, 0, 0)
+void ClickableFrame::enterEvent(QEnterEvent*)
+#else
 void ClickableFrame::enterEvent(QEvent*)
+#endif
 {
     qDebug() << "[ClickableFrame] Hover in" << titleLabel->text();
     setHoverStyle();

@@ -10,7 +10,7 @@
 #include "AttentionAnalyzer.hpp"
 #include "GraphicGeneratorStructs.h"
 
-#include <QtSvg/QSvgWidget>
+#include <QSvgWidget>
 
 class ResultPage : public QWidget
 {

@@ -100,7 +100,11 @@ void FocusCard::mousePressEvent(QMouseEvent *event) {
     QFrame::mousePressEvent(event);
 }
 
+#if QT_VERSION >= QT_VERSION_CHECK(6, 0, 0)
+void FocusCard::enterEvent(QEnterEvent *event) {
+#else
 void FocusCard::enterEvent(QEvent *event) {
+#endif
     this->setStyleSheet(
         "#FocusCard { "
         "  background: qlineargradient(x1:0, y1:0, x2:1, y2:1, "

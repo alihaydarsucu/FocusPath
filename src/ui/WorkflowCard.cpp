@@ -262,7 +262,11 @@ QColor WorkflowCard::getColorForWorkflow(const QString &name) {
     return defaultColors[hash % colorCount];
 }
 
+#if QT_VERSION >= QT_VERSION_CHECK(6, 0, 0)
+void WorkflowCard::enterEvent(QEnterEvent *event) {
+#else
 void WorkflowCard::enterEvent(QEvent *event) {
+#endif
     this->setStyleSheet(
         "#WorkflowCard { "
         "  background-color: #FFFFFF; "
