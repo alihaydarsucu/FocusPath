@@ -11,9 +11,10 @@
 #include <QVector>
 #include <QHash>
 #include <QDate>
-#include <QSvgWidget>
 #include <memory>
 #include "Workflow.h"
+
+class WeeklyBarChart;
 
 class HistoryPage : public QWidget
 {
@@ -50,8 +51,8 @@ private:
     QComboBox *dateFilterCombo;
     
     // UI Components - Weekly Overview
-    QLabel *totalFocusTimeLabel;
-    QSvgWidget *weeklyChartWidget{};
+    QLabel *totalFocusTimeLabel{};
+    WeeklyBarChart *weeklyChart{};
     
     // UI Components - Sessions List
     QScrollArea *scrollArea;
