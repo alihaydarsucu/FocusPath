@@ -12,6 +12,8 @@
 
 #include <QSvgWidget>
 
+class SummaryCard;
+
 class ResultPage : public QWidget
 {
     Q_OBJECT
@@ -35,18 +37,23 @@ private:
     void setupUI();
     static QString formatMs(long long ms);
 
+    // Header
     QLabel *workflowNameLabel{};
     QLabel *statusLabel{};
-    QLabel *focusLabel{};
-    QLabel *unfocusLabel{};
-    QLabel *focusPercentLabel{};
-    QLabel *distractPercentLabel{};
-    QLabel *distractionCountLabel{};
-    QLabel *longestFocusLabel{};
-    QLabel *longestDistractLabel{};
+
+    // Metric cards
+    SummaryCard *focusCard{};
+    SummaryCard *unfocusCard{};
+    SummaryCard *focusRateCard{};
+    SummaryCard *distractionCard{};
+    SummaryCard *longestFocusCard{};
+    SummaryCard *longestDistractCard{};
+
+    // Session details
     QLabel *appsLabel{};
     QLabel *logPathLabel{};
 
+    // Charts
     QSvgWidget *usageChart{};
     QSvgWidget *timelineChart{};
     QSvgWidget *pieChart{};

@@ -17,14 +17,6 @@
 OutputWindow::OutputWindow(QWidget *parent)
     : QWidget(parent)
 {
-    // Modern gradient arkaplan
-    this->setStyleSheet(
-        "QWidget { "
-        "  background: qlineargradient(x1:0, y1:0, x2:1, y2:1, "
-        "    stop:0 #FAFBFF, stop:0.5 #F0F6FF, stop:1 #E8F4FF); "
-        "}"
-    );
-
     QVBoxLayout *mainLayout = new QVBoxLayout(this);
     mainLayout->setContentsMargins(0,0,0,0);
     mainLayout->setSpacing(0);
