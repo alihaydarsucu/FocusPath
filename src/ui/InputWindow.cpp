@@ -93,6 +93,17 @@ InputWindow::InputWindow(QWidget *parent) : QWidget(parent)
                 if (index >= 0 && index < 4)
                     emit sectionChanged(kSectionTitles[index], kSectionSubtitles[index]);
             });
+
+    connect(dashboardPage, &DashboardPage::startWorkflowRequested,
+            this, [=](Workflow &workflow) {
+                emit requestOutputPage(workflow);
+                emit startRequested();
+            });
+
+    connect(dashboardPage, &DashboardPage::reportRequested,
+            this, [=](const Workflow &workflow) {
+                emit reportRequested(workflow);
+            });
 }
 
 void InputWindow::showDashboard()

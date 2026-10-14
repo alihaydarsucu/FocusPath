@@ -225,6 +225,7 @@ inline QString appStyleSheet()
         "QScrollBar::handle:horizontal { background:%1; border-radius:4px; min-width:32px; }"
         "QScrollBar::add-line:horizontal, QScrollBar::sub-line:horizontal { width:0; }"
         "QScrollArea { border:none; background:transparent; }"
+        "QScrollArea > QWidget > QWidget { background:transparent; }"
     ).arg(rgba(QColor(0,0,0), 0.18), rgba(QColor(0,0,0), 0.30));
 
     // Slider -------------------------------------------------------------

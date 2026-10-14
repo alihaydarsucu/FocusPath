@@ -47,6 +47,12 @@ set(PROJECT_SOURCES
     src/ui/FocusCard.cpp
     src/ui/FocusCard.h
 
+    src/ui/SummaryCard.cpp
+    src/ui/SummaryCard.h
+
+    src/ui/WeeklyBarChart.cpp
+    src/ui/WeeklyBarChart.h
+
     src/ui/AppCard.cpp
     src/ui/AppCard.h
 
