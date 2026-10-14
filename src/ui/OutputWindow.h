@@ -38,5 +38,6 @@ public slots:
 signals:
     void workflowComplated();
     void backToDashboardRequested();
+    void sectionChanged(const QString &title, const QString &subtitle);
 
 };

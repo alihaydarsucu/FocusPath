@@ -1,0 +1,283 @@
+#pragma once
+
+// FocusPath design system
+// -------------------------
+// Single source of truth for colors, spacing, radii and reusable QSS snippets.
+// The visual language follows GNOME / libadwaita conventions (header bar,
+// sidebar rail, flat "card" surfaces, restrained 1px borders, 12px radii) while
+// keeping FocusPath's own blue accent instead of GNOME's default.
+
+#include <QApplication>
+#include <QColor>
+#include <QFont>
+#include <QFontDatabase>
+#include <QString>
+#include <QStringList>
+
+namespace Theme {
+
+// ---------------------------------------------------------------------------
+// Palette
+// ---------------------------------------------------------------------------
+
+// Accent – FocusPath blue (kept distinct from GNOME's #3584e4).
+inline QColor accent()        { return QColor(0x0a, 0x7b, 0xd4); }
+inline QColor accentHover()   { return QColor(0x08, 0x68, 0xb5); }
+inline QColor accentPressed() { return QColor(0x06, 0x56, 0x93); }
+inline QColor accentSoft()    { return QColor(0xe3, 0xf0, 0xfb); }
+
+// Adwaita neutrals (light).
+inline QColor windowBg()      { return QColor(0xf6, 0xf5, 0xf4); }
+inline QColor viewBg()        { return QColor(0xff, 0xff, 0xff); }
+inline QColor sidebarBg()     { return QColor(0xed, 0xec, 0xeb); }
+inline QColor cardBg()        { return QColor(0xff, 0xff, 0xff); }
+inline QColor border()        { return QColor(0xda, 0xd9, 0xd7); }
+inline QColor borderStrong()  { return QColor(0xc8, 0xc7, 0xc5); }
+
+// Text.
+inline QColor textPrimary()   { return QColor(0x2e, 0x34, 0x36); }
+inline QColor textSecondary() { return QColor(0x5e, 0x5c, 0x64); }
+inline QColor textMuted()     { return QColor(0x8b, 0x8a, 0x8f); }
+
+// Semantic.
+inline QColor success()       { return QColor(0x2e, 0xa0, 0x43); }
+inline QColor warning()       { return QColor(0xe5, 0xa5, 0x0a); }
+inline QColor destructive()   { return QColor(0xc0, 0x1c, 0x28); }
+
+// Hex helpers for QSS strings.
+inline QString hex(const QColor &c) { return c.name(QColor::HexRgb); }
+inline QString rgba(const QColor &c, double a) {
+    return QString("rgba(%1,%2,%3,%4)")
+        .arg(c.red()).arg(c.green()).arg(c.blue())
+        .arg(a, 0, 'f', 3);
+}
+
+// ---------------------------------------------------------------------------
+// Metrics
+// ---------------------------------------------------------------------------
+namespace Metrics {
+inline constexpr int radius       = 12; // cards / popovers
+inline constexpr int radiusSmall  = 8;  // buttons / inputs / nav items
+inline constexpr int radiusWindow = 12; // outer window corner
+inline constexpr int spacing      = 12;
+inline constexpr int sidebarWidth = 232;
+inline constexpr int headerHeight = 48;
+} // namespace Metrics
+
+// ---------------------------------------------------------------------------
+// Application-wide stylesheet
+// ---------------------------------------------------------------------------
+// Applied once on the QApplication. Widgets with their own stylesheet override
+// these rules locally, so pages should avoid inline styling where possible.
+
+inline QString appStyleSheet()
+{
+    const QString A       = hex(accent());
+    const QString AH      = hex(accentHover());
+    const QString AP      = hex(accentPressed());
+    const QString ASoft   = hex(accentSoft());
+    const QString Win     = hex(windowBg());
+    const QString View    = hex(viewBg());
+    const QString Card    = hex(cardBg());
+    const QString Bdr     = hex(border());
+    const QString BdrS    = hex(borderStrong());
+    const QString Txt     = hex(textPrimary());
+    const QString Txt2    = hex(textSecondary());
+    const QString TxtM    = hex(textMuted());
+
+    QString qss;
+
+    // Base ---------------------------------------------------------------
+    qss += QString(
+        "QWidget { color:%1; font-size:14px; }"
+        "QMainWindow, QDialog { background:%2; }"
+        "QToolTip { background:%3; color:%4; border:1px solid %5; padding:4px 8px; }"
+    ).arg(Txt, Win, View, Txt, Bdr);
+
+    // QLabel -------------------------------------------------------------
+    qss += QString(
+        "QLabel { background:transparent; }"
+        "QLabel[role=\"title\"]    { font-size:20px; font-weight:700; color:%1; }"
+        "QLabel[role=\"subtitle\"] { font-size:13px; color:%2; }"
+        "QLabel[role=\"section\"]  { font-size:15px; font-weight:700; color:%1; }"
+        "QLabel[role=\"dim\"]      { font-size:13px; color:%3; }"
+        "QLabel[role=\"metric\"]   { font-size:26px; font-weight:700; color:%1; }"
+    ).arg(Txt, Txt2, TxtM);
+
+    // Cards --------------------------------------------------------------
+    qss += QString(
+        "QFrame[card=\"true\"] {"
+        "  background:%1;"
+        "  border:1px solid %2;"
+        "  border-radius:12px;"
+        "}"
+        "QFrame[card=\"true\"][interactive=\"true\"]:hover {"
+        "  border:1px solid %3;"
+        "  background:%4;"
+        "}"
+    ).arg(Card, Bdr, A, View);
+
+    // Window shell (frameless CSD) --------------------------------------
+    qss += QString(
+        "QMainWindow, QWidget#WindowFrame { background:transparent; }"
+        "QFrame#Root {"
+        "  background:%1;"
+        "  border:1px solid %2;"
+        "  border-radius:12px;"
+        "}"
+    ).arg(Win, BdrS);
+
+    // Header bar ---------------------------------------------------------
+    qss += QString(
+        "QWidget#HeaderBar {"
+        "  background:%1;"
+        "  border-top-left-radius:11px; border-top-right-radius:11px;"
+        "  border-bottom:1px solid %2;"
+        "}"
+        "QLabel#HeaderTitle { font-size:14px; font-weight:700; color:%3; }"
+        "QLabel#HeaderSubtitle { font-size:12px; color:%4; }"
+        "QPushButton[headercontrol=\"true\"] {"
+        "  background:transparent; border:none; border-radius:6px;"
+        "  color:%3; font-size:15px;"
+        "}"
+        "QPushButton[headercontrol=\"true\"]:hover { background:%5; }"
+        "QPushButton[headercontrol=\"close\"]:hover { background:%6; }"
+    ).arg(Win, Bdr, Txt, TxtM, rgba(QColor(0,0,0), 0.08), hex(destructive()));
+
+    // Sidebar ------------------------------------------------------------
+    qss += QString(
+        "QWidget#Sidebar {"
+        "  background:%1;"
+        "  border-bottom-left-radius:11px;"
+        "  border-right:1px solid %2;"
+        "}"
+        "QLabel#SidebarBrand { font-size:15px; font-weight:700; color:%3; }"
+        "QPushButton[nav=\"true\"] {"
+        "  text-align:left; padding:8px 12px; border:none; border-radius:8px;"
+        "  background:transparent; color:%4; font-size:14px; font-weight:500;"
+        "}"
+        "QPushButton[nav=\"true\"]:hover { background:%5; }"
+        "QPushButton[nav=\"true\"]:checked {"
+        "  background:%6; color:%7; font-weight:700;"
+        "}"
+        "QStackedWidget#ContentArea {"
+        "  background:%8;"
+        "  border-bottom-right-radius:11px;"
+        "}"
+    ).arg(hex(sidebarBg()), Bdr, Txt, Txt2, rgba(QColor(0,0,0), 0.06), ASoft, A, View);
+
+    // Buttons ------------------------------------------------------------
+    qss += QString(
+        "QPushButton {"
+        "  background:%1; border:1px solid %2; border-radius:8px;"
+        "  padding:7px 16px; color:%3; font-weight:600;"
+        "}"
+        "QPushButton:hover  { background:%4; }"
+        "QPushButton:pressed{ background:%5; }"
+        "QPushButton:disabled { color:%6; background:%4; }"
+        "QPushButton[variant=\"suggested\"] {"
+        "  background:%7; border:1px solid %7; color:#ffffff;"
+        "}"
+        "QPushButton[variant=\"suggested\"]:hover  { background:%8; border-color:%8; }"
+        "QPushButton[variant=\"suggested\"]:pressed{ background:%9; border-color:%9; }"
+        "QPushButton[variant=\"destructive\"] {"
+        "  background:%10; border:1px solid %10; color:#ffffff;"
+        "}"
+        "QPushButton[variant=\"destructive\"]:hover { background:#a51620; border-color:#a51620; }"
+        "QPushButton[variant=\"flat\"] { background:transparent; border:none; color:%3; }"
+        "QPushButton[variant=\"flat\"]:hover { background:%11; }"
+        "QPushButton[variant=\"pill\"] { border-radius:16px; padding:6px 16px; }"
+    ).arg(View, Bdr, Txt, rgba(QColor(0,0,0), 0.04), rgba(QColor(0,0,0), 0.08),
+          TxtM, A, AH, AP, hex(destructive()), rgba(QColor(0,0,0), 0.06));
+
+    // Inputs -------------------------------------------------------------
+    qss += QString(
+        "QLineEdit, QTextEdit, QPlainTextEdit, QSpinBox, QDoubleSpinBox, QComboBox {"
+        "  background:%1; border:1px solid %2; border-radius:8px;"
+        "  padding:7px 10px; color:%3; selection-background-color:%4;"
+        "}"
+        "QLineEdit:focus, QTextEdit:focus, QPlainTextEdit:focus,"
+        "QSpinBox:focus, QDoubleSpinBox:focus, QComboBox:focus {"
+        "  border:1px solid %4;"
+        "}"
+        "QComboBox::drop-down { border:none; width:22px; }"
+    ).arg(View, BdrS, Txt, A);
+
+    // Tabs ---------------------------------------------------------------
+    qss += QString(
+        "QTabWidget::pane { border:none; background:transparent; }"
+        "QTabBar { qproperty-drawBase:0; }"
+        "QTabBar::tab {"
+        "  background:transparent; border:none; border-radius:8px;"
+        "  padding:7px 14px; margin-right:4px; color:%1; font-weight:600;"
+        "}"
+        "QTabBar::tab:hover { background:%2; }"
+        "QTabBar::tab:selected { background:%3; color:%4; }"
+    ).arg(Txt2, rgba(QColor(0,0,0), 0.05), ASoft, A);
+
+    // Scrollbars ---------------------------------------------------------
+    qss += QString(
+        "QScrollBar:vertical { background:transparent; width:10px; margin:2px; }"
+        "QScrollBar::handle:vertical { background:%1; border-radius:4px; min-height:32px; }"
+        "QScrollBar::handle:vertical:hover { background:%2; }"
+        "QScrollBar::add-line:vertical, QScrollBar::sub-line:vertical { height:0; }"
+        "QScrollBar:horizontal { background:transparent; height:10px; margin:2px; }"
+        "QScrollBar::handle:horizontal { background:%1; border-radius:4px; min-width:32px; }"
+        "QScrollBar::add-line:horizontal, QScrollBar::sub-line:horizontal { width:0; }"
+        "QScrollArea { border:none; background:transparent; }"
+    ).arg(rgba(QColor(0,0,0), 0.18), rgba(QColor(0,0,0), 0.30));
+
+    // Slider -------------------------------------------------------------
+    qss += QString(
+        "QSlider::groove:horizontal { height:4px; background:%1; border-radius:2px; }"
+        "QSlider::sub-page:horizontal { background:%2; border-radius:2px; }"
+        "QSlider::handle:horizontal {"
+        "  background:%3; border:2px solid %2; width:16px; height:16px;"
+        "  margin:-7px 0; border-radius:9px;"
+        "}"
+    ).arg(rgba(QColor(0,0,0), 0.10), A, View);
+
+    return qss;
+}
+
+// ---------------------------------------------------------------------------
+// Fonts
+// ---------------------------------------------------------------------------
+// Prefer GNOME's Cantarell when installed; keep emoji fallbacks so app/model
+// glyphs still render. Applied on the QApplication.
+
+inline void applyFont(QApplication *app)
+{
+    QFont base = app->font();
+    const QStringList available = QFontDatabase::families();
+
+    QStringList families;
+    for (const QString &candidate : {QStringLiteral("Cantarell"), QStringLiteral("Adwaita Sans")}) {
+        if (available.contains(candidate) && !families.contains(candidate))
+            families << candidate;
+    }
+    if (!families.contains(base.family()))
+        families << base.family();
+    for (const QString &emoji : {QStringLiteral("Noto Color Emoji"),
+                                 QStringLiteral("Apple Color Emoji"),
+                                 QStringLiteral("Segoe UI Emoji")}) {
+        if (!families.contains(emoji))
+            families << emoji;
+    }
+
+    base.setFamilies(families);
+    base.setPointSizeF(10.5);
+    app->setFont(base);
+}
+
+// ---------------------------------------------------------------------------
+// One-shot setup
+// ---------------------------------------------------------------------------
+
+inline void apply(QApplication *app)
+{
+    applyFont(app);
+    app->setStyleSheet(appStyleSheet());
+}
+
+} // namespace Theme

@@ -64,6 +64,8 @@ void OutputWindow::onWorkflowReady(Workflow &workflow)
     qInfo() << workflow.getDuration();
     qInfo() << "onWorkflowReady called";
 
+    emit sectionChanged("Focus Session", QString::fromStdString(workflow.getName()));
+
 }
 
 void OutputWindow::handleWorkflowCompleted()
@@ -72,6 +74,7 @@ void OutputWindow::handleWorkflowCompleted()
 
     loadResultsForCurrentWorkflow();
     stacked->setCurrentWidget(resultPage);
+    emit sectionChanged("Session Report", QString::fromStdString(workflow->getName()));
     emit workflowComplated();
 }
 
@@ -241,6 +244,7 @@ void OutputWindow::showReportForWorkflow(const Workflow &wf)
     qDebug() << "[OutputWindow] Showing report for workflow" << QString::fromStdString(workflow->getName());
     loadResultsForCurrentWorkflow();
     stacked->setCurrentWidget(resultPage);
+    emit sectionChanged("Session Report", QString::fromStdString(workflow->getName()));
 }
 
 

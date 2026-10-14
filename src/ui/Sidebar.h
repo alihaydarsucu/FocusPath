@@ -1,0 +1,28 @@
+#pragma once
+
+// Left navigation rail. A vertical list of symbolic-icon rows, one per section,
+// plus the FocusPath brand at the top.
+
+#include <QWidget>
+#include <QVector>
+
+class QPushButton;
+
+class Sidebar : public QWidget
+{
+    Q_OBJECT
+
+public:
+    explicit Sidebar(QWidget *parent = nullptr);
+
+    void setCurrentIndex(int index);
+
+signals:
+    void pageRequested(int index);
+
+private:
+    QPushButton *makeNavButton(const QString &icon, const QString &text, int index);
+
+    QVector<QPushButton *> buttons;
+    int currentIndex = 0;
+};

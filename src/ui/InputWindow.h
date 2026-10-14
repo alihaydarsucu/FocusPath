@@ -2,17 +2,13 @@
 #include <QWidget>
 #include <QString>
 #include "Workflow.h"
-#include <QWidget>
 #include <QStackedWidget>
-#include <QLabel>
-#include <QLineEdit>
 
 // Forward declarations
 class DashboardPage;
 class WorkflowSetupPage;
 class HistoryPage;
-class ClickableLabel;
-
+class Sidebar;
 
 class InputWindow : public QWidget
 {
@@ -24,26 +20,16 @@ public:
 public slots:
     void showDashboard();
 
-
 signals:
     void requestOutputPage(Workflow &workflow);
     void startRequested();
     void reportRequested(const Workflow &workflow);
 
-
-
-
+    /// Emitted whenever the active section changes so the shell can update the
+    /// header bar (title + subtitle).
+    void sectionChanged(const QString &title, const QString &subtitle);
 
 private:
-    QLineEdit *edit;
-    ClickableLabel *dashboard;
-    ClickableLabel *workflowSetup;
-    ClickableLabel *history;
-    ClickableLabel *templates;
-
-    ClickableLabel *current = nullptr;
-
+    Sidebar *sidebar;
     QStackedWidget *stack;
-
-
 };

@@ -27,6 +27,17 @@ find_package(X11 REQUIRED)
 set(PROJECT_SOURCES
     src/main.cpp
 
+    src/ui/Theme.h
+
+    src/ui/IconProvider.cpp
+    src/ui/IconProvider.h
+
+    src/ui/HeaderBar.cpp
+    src/ui/HeaderBar.h
+
+    src/ui/Sidebar.cpp
+    src/ui/Sidebar.h
+
     src/ui/MainWindow.cpp
     src/ui/MainWindow.h
 

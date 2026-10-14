@@ -1,0 +1,85 @@
+#include "Sidebar.h"
+#include "Theme.h"
+#include "IconProvider.h"
+
+#include <QLabel>
+#include <QPushButton>
+#include <QVBoxLayout>
+
+Sidebar::Sidebar(QWidget *parent)
+    : QWidget(parent)
+{
+    setObjectName("Sidebar");
+    setAttribute(Qt::WA_StyledBackground, true);
+    setFixedWidth(Theme::Metrics::sidebarWidth);
+
+    auto *layout = new QVBoxLayout(this);
+    layout->setContentsMargins(10, 12, 10, 12);
+    layout->setSpacing(4);
+
+    // Brand --------------------------------------------------------------
+    auto *brandRow = new QWidget(this);
+    auto *brandLayout = new QHBoxLayout(brandRow);
+    brandLayout->setContentsMargins(6, 4, 6, 10);
+    brandLayout->setSpacing(10);
+
+    auto *logo = new QLabel(brandRow);
+    QPixmap logoPix(":/pictures/FocusPath.png");
+    if (!logoPix.isNull())
+        logo->setPixmap(logoPix.scaledToHeight(26, Qt::SmoothTransformation));
+
+    auto *brandName = new QLabel("FocusPath", brandRow);
+    brandName->setObjectName("SidebarBrand");
+
+    brandLayout->addWidget(logo);
+    brandLayout->addWidget(brandName);
+    brandLayout->addStretch();
+    layout->addWidget(brandRow);
+
+    layout->addSpacing(6);
+
+    // Navigation ---------------------------------------------------------
+    buttons = {
+        makeNavButton("view-grid-symbolic",            "Dashboard",      0),
+        makeNavButton("document-new-symbolic",         "Workflow Setup", 1),
+        makeNavButton("document-open-recent-symbolic", "History",        2),
+        makeNavButton("starred-symbolic",              "Templates",      3),
+    };
+
+    for (auto *b : buttons)
+        layout->addWidget(b);
+
+    layout->addStretch();
+
+    setCurrentIndex(0);
+}
+
+QPushButton *Sidebar::makeNavButton(const QString &icon, const QString &text, int index)
+{
+    auto *button = new QPushButton(this);
+    button->setProperty("nav", true);
+    button->setCheckable(true);
+    button->setAutoExclusive(true);
+    button->setCursor(Qt::PointingHandCursor);
+    button->setText(text);
+    button->setIcon(IconProvider::toggleIcon(icon, Theme::textSecondary(),
+                                             Theme::accent(), 17));
+    button->setIconSize(QSize(17, 17));
+    button->setMinimumHeight(36);
+
+    connect(button, &QPushButton::clicked, this, [this, index]() {
+        setCurrentIndex(index);
+        emit pageRequested(index);
+    });
+
+    return button;
+}
+
+void Sidebar::setCurrentIndex(int index)
+{
+    if (index < 0 || index >= buttons.size())
+        return;
+    currentIndex = index;
+    for (int i = 0; i < buttons.size(); ++i)
+        buttons[i]->setChecked(i == index);
+}
