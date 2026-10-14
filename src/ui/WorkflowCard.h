@@ -24,18 +24,9 @@ signals:
     void editClicked(const Workflow &workflow);
     void deleteClicked(const Workflow &workflow);
 
-protected:
-#if QT_VERSION >= QT_VERSION_CHECK(6, 0, 0)
-    void enterEvent(QEnterEvent *event) override;
-#else
-    void enterEvent(QEvent *event) override;
-#endif
-    void leaveEvent(QEvent *event) override;
-
 private:
     void setupUI();
     void setData();
-    QString getIconPathForWorkflow(const QString &name);
     QColor getColorForWorkflow(const QString &name);
 
     Workflow workflow;

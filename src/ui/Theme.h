@@ -97,9 +97,11 @@ inline QString appStyleSheet()
     // QLabel -------------------------------------------------------------
     qss += QString(
         "QLabel { background:transparent; }"
+        "QLabel[role=\"heading\"]  { font-size:22px; font-weight:800; color:%1; }"
         "QLabel[role=\"title\"]    { font-size:20px; font-weight:700; color:%1; }"
         "QLabel[role=\"subtitle\"] { font-size:13px; color:%2; }"
         "QLabel[role=\"section\"]  { font-size:15px; font-weight:700; color:%1; }"
+        "QLabel[role=\"caption\"]  { font-size:11px; font-weight:700; letter-spacing:1px; color:%3; }"
         "QLabel[role=\"dim\"]      { font-size:13px; color:%3; }"
         "QLabel[role=\"metric\"]   { font-size:26px; font-weight:700; color:%1; }"
     ).arg(Txt, Txt2, TxtM);
@@ -201,7 +203,61 @@ inline QString appStyleSheet()
         "  border:1px solid %4;"
         "}"
         "QComboBox::drop-down { border:none; width:22px; }"
+        "QComboBox QAbstractItemView {"
+        "  background:%1; border:1px solid %2; border-radius:8px; padding:4px; outline:0;"
+        "}"
+        "QComboBox QAbstractItemView::item { padding:6px 10px; border-radius:6px; }"
+        "QComboBox QAbstractItemView::item:selected { background:%3; color:%4; }"
     ).arg(View, BdrS, Txt, A);
+
+    // Segmented control / view switcher ----------------------------------
+    qss += QString(
+        "QFrame[segment=\"true\"] {"
+        "  background:%1; border:none; border-radius:9px;"
+        "}"
+        "QPushButton[segment=\"true\"] {"
+        "  background:transparent; border:none; border-radius:7px;"
+        "  padding:6px 18px; color:%2; font-weight:600; font-size:13px;"
+        "}"
+        "QPushButton[segment=\"true\"]:hover { background:%3; }"
+        "QPushButton[segment=\"true\"]:checked {"
+        "  background:%4; border:1px solid %5; color:%6; font-weight:700;"
+        "}"
+    ).arg(rgba(QColor(0,0,0), 0.06), Txt2, rgba(QColor(0,0,0), 0.05),
+          View, Bdr, Txt);
+
+    // Info banner --------------------------------------------------------
+    qss += QString(
+        "QFrame[banner=\"true\"] {"
+        "  background:%1; border:1px solid %2; border-radius:8px;"
+        "}"
+    ).arg(ASoft, rgba(accent(), 0.35));
+
+    // Item views (lists) -------------------------------------------------
+    qss += QString(
+        "QListWidget, QListView, QTreeView {"
+        "  background:%1; border:1px solid %2; border-radius:8px; outline:0; padding:2px;"
+        "}"
+        "QListWidget::item, QListView::item { border-radius:6px; }"
+        "QListWidget::item:hover, QListView::item:hover { background:%3; }"
+        "QListWidget::item:selected, QListView::item:selected {"
+        "  background:%4; color:%5;"
+        "}"
+    ).arg(View, Bdr, rgba(QColor(0,0,0), 0.04), ASoft, Txt);
+
+    // Popup menus --------------------------------------------------------
+    qss += QString(
+        "QMenu { background:%1; border:1px solid %2; border-radius:8px; padding:4px; }"
+        "QMenu::item { padding:6px 24px 6px 12px; border-radius:6px; color:%3; }"
+        "QMenu::item:selected { background:%4; color:%5; }"
+        "QMenu::separator { height:1px; background:%2; margin:4px 8px; }"
+    ).arg(View, Bdr, Txt, ASoft, Txt);
+
+    // Check boxes --------------------------------------------------------
+    qss += QString(
+        "QCheckBox { spacing:8px; color:%1; }"
+        "QCheckBox::indicator { width:18px; height:18px; }"
+    ).arg(Txt);
 
     // Tabs ---------------------------------------------------------------
     qss += QString(

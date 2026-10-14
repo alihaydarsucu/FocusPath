@@ -1,6 +1,9 @@
 #include "TemplatesPage.h"
+#include "Theme.h"
+#include "IconProvider.h"
 #include <QVBoxLayout>
 #include <QHBoxLayout>
+#include <QFrame>
 #include <QDir>
 #include <QFileInfo>
 #include <QCoreApplication>
@@ -18,98 +21,51 @@ TemplatesPage::TemplatesPage(QWidget *parent)
 
 void TemplatesPage::setupUI() {
     QVBoxLayout *mainLayout = new QVBoxLayout(this);
-    mainLayout->setContentsMargins(32, 24, 32, 32);
-    mainLayout->setSpacing(16);
+    mainLayout->setContentsMargins(28, 24, 28, 28);
+    mainLayout->setSpacing(18);
 
-    // Modern gradient background
-    this->setStyleSheet(
-        "QWidget { "
-        "  background: qlineargradient(x1:0, y1:0, x2:1, y2:1, "
-        "    stop:0 #FAFBFF, stop:0.5 #F0F6FF, stop:1 #E8F4FF); "
-        "}"
-    );
-
-    // Header section
-    QHBoxLayout *headerLayout = new QHBoxLayout();
-    
+    // Header section.
     QVBoxLayout *titleLayout = new QVBoxLayout();
-    QLabel *title = new QLabel("Favorites");
-    title->setStyleSheet(
-        "font-size: 32px; "
-        "font-weight: 700; "
-        "color: #212529;"
-    );
-    
-    QLabel *subtitle = new QLabel("Access and manage your saved workflow presets.");
-    subtitle->setStyleSheet(
-        "font-size: 14px; "
-        "color: #6C757D;"
-    );
-    
+    titleLayout->setSpacing(2);
+
+    QLabel *title = new QLabel("Templates");
+    title->setProperty("role", "heading");
+
+    QLabel *subtitle = new QLabel("Save your favourite setups and reuse them in one click.");
+    subtitle->setProperty("role", "subtitle");
+
     titleLayout->addWidget(title);
     titleLayout->addWidget(subtitle);
-    //titleLayout->addStretch();
-    
-    headerLayout->addLayout(titleLayout);
-    headerLayout->addStretch();
 
-    // Search and sort section
+    // Search and sort section.
     QHBoxLayout *controlsLayout = new QHBoxLayout();
-    
+    controlsLayout->setSpacing(10);
+
     searchBox = new QLineEdit();
-    searchBox->setPlaceholderText("🔍 Search favorites...");
-    searchBox->setFixedHeight(40);
-    searchBox->setFixedWidth(300);
-    searchBox->setStyleSheet(
-        "QLineEdit { "
-        "  background-color: white; "
-        "  border: 2px solid #E8F0F7; "
-        "  border-radius: 8px; "
-        "  padding: 0 15px; "
-        "  font-size: 14px; "
-        "  color: #212529; "
-        "} "
-        "QLineEdit:focus { "
-        "  border: 2px solid #0288D1; "
-        "  background: qlineargradient(x1:0, y1:0, x2:1, y2:0, stop:0 #FFFFFF, stop:1 #F0F8FF); "
-        "}"
-    );
-    
+    searchBox->setPlaceholderText("Search templates…");
+    searchBox->setClearButtonEnabled(true);
+    searchBox->setFixedHeight(36);
+    searchBox->setMaximumWidth(320);
+    searchBox->addAction(IconProvider::tintedIcon("edit-find-symbolic",
+                                                  Theme::textMuted(), 16),
+                         QLineEdit::LeadingPosition);
+
     connect(searchBox, &QLineEdit::textChanged, this, &TemplatesPage::onSearchTextChanged);
 
-    QLabel *sortLabel = new QLabel("Sort by:");
-    sortLabel->setStyleSheet("font-size: 14px; color: #6C757D;");
-    
+    QLabel *sortLabel = new QLabel("Sort by");
+    sortLabel->setProperty("role", "dim");
+
     sortCombo = new QComboBox();
-    sortCombo->addItem("Name (A-Z)");
-    sortCombo->addItem("Name (Z-A)");
-    sortCombo->addItem("Duration (Short-Long)");
-    sortCombo->addItem("Duration (Long-Short)");
-    sortCombo->addItem("Recently Created");
-    sortCombo->setFixedHeight(40);
-    sortCombo->setFixedWidth(200);
+    sortCombo->addItem("Name (A–Z)");
+    sortCombo->addItem("Name (Z–A)");
+    sortCombo->addItem("Duration (short–long)");
+    sortCombo->addItem("Duration (long–short)");
+    sortCombo->addItem("Recently created");
+    sortCombo->setFixedHeight(36);
+    sortCombo->setFixedWidth(190);
     sortCombo->setCursor(Qt::PointingHandCursor);
-    sortCombo->setStyleSheet(
-        "QComboBox { "
-        "  background-color: white; "
-        "  border: 2px solid #E8F0F7; "
-        "  border-radius: 8px; "
-        "  padding: 0 15px; "
-        "  font-size: 14px; "
-        "} "
-        "QComboBox:hover { "
-        "  border: 2px solid #0288D1; "
-        "} "
-        "QComboBox:focus { "
-        "  border: 2px solid #0288D1; "
-        "  background: qlineargradient(x1:0, y1:0, x2:1, y2:0, stop:0 #FFFFFF, stop:1 #F0F8FF); "
-        "} "
-        "QComboBox::drop-down { "
-        "  border: none; "
-        "}"
-    );
-    
-    connect(sortCombo, QOverload<int>::of(&QComboBox::currentIndexChanged), 
+
+    connect(sortCombo, QOverload<int>::of(&QComboBox::currentIndexChanged),
             this, &TemplatesPage::onSortChanged);
 
     controlsLayout->addWidget(searchBox);
@@ -117,22 +73,23 @@ void TemplatesPage::setupUI() {
     controlsLayout->addWidget(sortLabel);
     controlsLayout->addWidget(sortCombo);
 
-    // Scroll area for workflow cards
+    // Scroll area for workflow cards.
     scrollArea = new QScrollArea();
     scrollArea->setWidgetResizable(true);
     scrollArea->setFrameShape(QFrame::NoFrame);
-    scrollArea->setStyleSheet("background: transparent;");
-    
+    scrollArea->setHorizontalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
+
     cardsContainer = new QWidget();
     cardsLayout = new QGridLayout(cardsContainer);
-    cardsLayout->setSpacing(24);
+    cardsLayout->setSpacing(18);
     cardsLayout->setContentsMargins(0, 0, 0, 0);
-    
+    cardsLayout->setAlignment(Qt::AlignTop | Qt::AlignLeft);
+
     scrollArea->setWidget(cardsContainer);
 
-    mainLayout->addLayout(headerLayout);
+    mainLayout->addLayout(titleLayout);
     mainLayout->addLayout(controlsLayout);
-    mainLayout->addWidget(scrollArea);
+    mainLayout->addWidget(scrollArea, 1);
 }
 
 void TemplatesPage::loadFavoriteWorkflows() {
@@ -196,15 +153,35 @@ void TemplatesPage::displayWorkflows() {
     }
 
     if (filteredWorkflows.isEmpty()) {
-        // Show "no workflows" message
-        QLabel *emptyLabel = new QLabel("No favorite workflows found.\nCreate your first workflow template!");
+        QFrame *empty = new QFrame();
+        empty->setProperty("card", true);
+        empty->setMinimumHeight(220);
+        auto *emptyLayout = new QVBoxLayout(empty);
+        emptyLayout->setContentsMargins(24, 40, 24, 40);
+        emptyLayout->setSpacing(10);
+        emptyLayout->setAlignment(Qt::AlignCenter);
+
+        QLabel *emptyIcon = new QLabel();
+        emptyIcon->setPixmap(IconProvider::tintedPixmap("starred-symbolic",
+                                                        Theme::textMuted(), 36));
+        emptyIcon->setAlignment(Qt::AlignCenter);
+
+        QLabel *emptyLabel = new QLabel("No templates yet");
         emptyLabel->setAlignment(Qt::AlignCenter);
         emptyLabel->setStyleSheet(
-            "font-size: 16px; "
-            "color: #999; "
-            "padding: 60px;"
-        );
-        cardsLayout->addWidget(emptyLabel, 0, 0, 1, 3, Qt::AlignCenter);
+            QString("font-size:16px; font-weight:700; color:%1;")
+                .arg(Theme::hex(Theme::textPrimary())));
+
+        QLabel *emptyHint = new QLabel(
+            "Mark a workflow as a favourite while setting it up to reuse it here.");
+        emptyHint->setAlignment(Qt::AlignCenter);
+        emptyHint->setWordWrap(true);
+        emptyHint->setProperty("role", "dim");
+
+        emptyLayout->addWidget(emptyIcon);
+        emptyLayout->addWidget(emptyLabel);
+        emptyLayout->addWidget(emptyHint);
+        cardsLayout->addWidget(empty, 0, 0, 1, 3);
         return;
     }
 
