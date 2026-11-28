@@ -62,6 +62,9 @@ set(PROJECT_SOURCES
     src/ui/CountdownWidget.cpp
     src/ui/CountdownWidget.h
 
+    src/ui/ProgressRing.cpp
+    src/ui/ProgressRing.h
+
     src/ui/ImageCard.cpp
     src/ui/ImageCard.h
 
