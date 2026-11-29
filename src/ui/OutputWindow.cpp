@@ -1,170 +1,121 @@
 #include "OutputWindow.h"
 #include "AppPaths.h"
 
-#include "Workflow.h"
-#include "EfficiencyMeter.hpp"
-#include "GraphicGeneratorStructs.h"
-
-#include <QCoreApplication>
+#include <QDateTime>
 #include <QDebug>
 #include <QDir>
-#include <QLabel>
-#include <QGridLayout>
+#include <QFile>
+#include <QFileInfo>
 #include <QVBoxLayout>
-#include <QStackedWidget>
-#include <limits>
 
+#include <limits>
 
 OutputWindow::OutputWindow(QWidget *parent)
     : QWidget(parent)
 {
-    QVBoxLayout *mainLayout = new QVBoxLayout(this);
-    mainLayout->setContentsMargins(0,0,0,0);
+    auto *mainLayout = new QVBoxLayout(this);
+    mainLayout->setContentsMargins(0, 0, 0, 0);
     mainLayout->setSpacing(0);
 
-
-
-
-
-
     stacked = new QStackedWidget(this);
-
     workflowPage = new WorkflowPage();
     resultPage = new ResultPage();
+    stacked->addWidget(workflowPage);
+    stacked->addWidget(resultPage);
+    mainLayout->addWidget(stacked, 1);
 
-    stacked->addWidget(workflowPage); // index 0
-    stacked->addWidget(resultPage);   // index 1
-
-    connect(workflowPage, &WorkflowPage::workflowCompleted,
-            this, &OutputWindow::handleWorkflowCompleted);
-
-    connect(resultPage, &ResultPage::backRequested, [=]() {
+    connect(workflowPage, &WorkflowPage::sessionFinished, this, &OutputWindow::sessionFinished);
+    connect(resultPage, &ResultPage::backRequested, this, [this]() {
         stacked->setCurrentWidget(workflowPage);
         emit backToDashboardRequested();
     });
-    mainLayout->addWidget(stacked,1);
-
-    logsDir = AppPaths::logsDir();
-
-}
-void OutputWindow::onWorkflowReady(Workflow &workflow)
-{
-    ownedWorkflow.reset();
-    this->workflow = &workflow;
-    workflowPage->getWorkflow(workflow);
-
-    qDebug() << workflow.getName().c_str();
-    qInfo() << workflow.getDuration();
-    qInfo() << "onWorkflowReady called";
-
-    emit sectionChanged("Focus Session", QString::fromStdString(workflow.getName()));
-
 }
 
-void OutputWindow::handleWorkflowCompleted()
+void OutputWindow::setFocusProvider(std::function<FocusInfo()> provider)
 {
-    qDebug() << "[OutputWindow] Workflow completed signal received";
+    workflowPage->setFocusProvider(std::move(provider));
+}
 
-    loadResultsForCurrentWorkflow();
+void OutputWindow::startSession(const Workflow &session)
+{
+    workflow = std::make_unique<Workflow>(session);
+    stacked->setCurrentWidget(workflowPage);
+    workflowPage->start(*workflow);
+    emit sectionChanged("Focus Session", QString::fromStdString(workflow->getName()));
+}
+
+void OutputWindow::showReportForWorkflow(const Workflow &wf)
+{
+    workflow = std::make_unique<Workflow>(wf);
+    resultPage->setWorkflowName(QString::fromStdString(workflow->getName()));
+    loadResults();
     stacked->setCurrentWidget(resultPage);
     emit sectionChanged("Session Report", QString::fromStdString(workflow->getName()));
-    emit workflowComplated();
 }
 
-QString OutputWindow::findLatestLogFile() const
+QString OutputWindow::logFileFor(const Workflow &wf) const
 {
-    QDir dir(logsDir);
-    dir.setNameFilters({"window_log_*.jsonl"});
-    dir.setSorting(QDir::Time);
-    const auto files = dir.entryInfoList(QDir::Files, QDir::Time);
-    if (files.isEmpty()) {
-        qWarning() << "[OutputWindow] No log files found in" << logsDir;
-        return {};
+    // Sessions recorded since 0.2 name their log explicitly.
+    if (!wf.getLogFile().empty()) {
+        const QString path = AppPaths::logsDir() + "/" + QString::fromStdString(wf.getLogFile());
+        return QFileInfo::exists(path) ? path : QString();
     }
-    return files.constFirst().absoluteFilePath();
+    return findLogByTimestamp(wf);
 }
 
-QString OutputWindow::findLogForWorkflow(const Workflow &wf) const
+// Legacy sessions: pick the log whose name is closest to the session start,
+// but never a log from a different time of day.
+QString OutputWindow::findLogByTimestamp(const Workflow &wf) const
 {
-    const QString stamp = QString::fromStdString(wf.getDate());
-    const QDateTime target = QDateTime::fromString(stamp, "yyyy-MM-dd HH:mm:ss");
-    if (!target.isValid()) {
-        qWarning() << "[OutputWindow] Workflow date invalid; using latest log";
-        return findLatestLogFile();
-    }
-
-    QDir dir(logsDir);
-    dir.setNameFilters({"window_log_*.jsonl"});
-    const auto files = dir.entryInfoList(QDir::Files, QDir::Time);
-    if (files.isEmpty()) {
-        qWarning() << "[OutputWindow] No log files found in" << logsDir;
+    const QDateTime target = QDateTime::fromString(QString::fromStdString(wf.getDate()),
+                                                   "yyyy-MM-dd HH:mm:ss");
+    if (!target.isValid())
         return {};
-    }
 
-    QString bestFile;
+    QDir dir(AppPaths::logsDir());
+    QString best;
     qint64 bestDiff = std::numeric_limits<qint64>::max();
-
-    for (const QFileInfo &fi : files) {
-        const QString base = fi.baseName(); // window_log_YYYY-MM-DD_HH-MM
-        const QString tsPart = base.mid(QString("window_log_").size());
-        const QDateTime dt = QDateTime::fromString(tsPart, "yyyy-MM-dd_HH-mm");
-        if (!dt.isValid()) continue;
-        const qint64 diff = std::llabs(dt.secsTo(target));
+    for (const QFileInfo &fi : dir.entryInfoList({"window_log_*.jsonl"}, QDir::Files)) {
+        const QDateTime dt = QDateTime::fromString(fi.completeBaseName().mid(11), "yyyy-MM-dd_HH-mm");
+        if (!dt.isValid() || fi.size() == 0)
+            continue;
+        const qint64 diff = qAbs(dt.secsTo(target));
         if (diff < bestDiff) {
             bestDiff = diff;
-            bestFile = fi.absoluteFilePath();
+            best = fi.absoluteFilePath();
         }
     }
-
-    // If nothing matched, fall back to latest
-    if (bestFile.isEmpty()) {
-        return findLatestLogFile();
-    }
-
-    // Optional: require closeness (within 2 hours) to avoid wrong matches
-    if (bestDiff > 7200) {
-        qWarning() << "[OutputWindow] Closest log is" << bestDiff << "seconds away; using latest instead";
-        return findLatestLogFile();
-    }
-
-    return bestFile;
+    return bestDiff <= 120 ? best : QString();
 }
 
-void OutputWindow::loadResultsForCurrentWorkflow()
+void OutputWindow::loadResults()
 {
     if (!workflow) {
-        qWarning() << "[OutputWindow] No workflow set; cannot load results";
-        resultPage->showMessage("Workflow data missing; results unavailable.");
+        resultPage->showMessage("Session data is missing.");
         return;
     }
 
-    resultPage->setWorkflowName(QString::fromStdString(workflow->getName()));
-
-    const QString logFile = findLogForWorkflow(*workflow);
+    const QString logFile = logFileFor(*workflow);
     if (logFile.isEmpty()) {
-        resultPage->showMessage("No log file found. Start tracking to generate results.");
+        resultPage->showMessage("No activity was recorded for this session.");
         return;
     }
-
-    qDebug() << "[OutputWindow] Loading results from" << logFile;
 
     try {
         EfficiencyMeter meter(logFile.toStdString(), workflow->getApps());
         meter.analyze();
+        if (meter.events().empty()) {
+            resultPage->showMessage("No activity was recorded for this session.");
+            return;
+        }
 
         SessionData session = buildSessionData(meter);
         GraphicGenerator generator;
         SessionCharts charts = generator.generateCharts(session);
+        saveChartsToDisk(charts, QString::fromStdString(workflow->fileStamp()));
 
-        saveChartsToDisk(charts, QString::fromStdString(workflow->getDate()));
-
-        resultPage->showResults(
-            meter.appUsage(),
-            meter.attention(),
-            logFile,
-            workflow->getApps(),
-            charts
-        );
+        resultPage->showResults(meter.appUsage(), meter.attention(), logFile,
+                                workflow->getApps(), charts);
     } catch (const std::exception &ex) {
         qWarning() << "[OutputWindow] Failed to analyze log:" << ex.what();
         resultPage->showMessage(QString("Analysis failed: %1").arg(ex.what()));
@@ -174,69 +125,37 @@ void OutputWindow::loadResultsForCurrentWorkflow()
 SessionData OutputWindow::buildSessionData(const EfficiencyMeter &meter) const
 {
     SessionData data;
-
-    // Totals by app
-    for (const auto &pair : meter.totalsByApp()) {
+    for (const auto &pair : meter.totalsByApp())
         data.totalUsage[pair.first] = static_cast<long>(pair.second);
-    }
 
-    // Events timeline
     data.events.reserve(meter.events().size());
-    for (const auto &ev : meter.events()) {
-        AppEvent e;
-        e.appName = ev.windowClass;
-        e.duration = static_cast<long>(ev.durationMs);
-        data.events.push_back(e);
-    }
+    for (const auto &ev : meter.events())
+        data.events.push_back({ev.appName.empty() ? ev.windowClass : ev.appName,
+                               static_cast<long>(ev.durationMs)});
 
-    // Usage pie data
     const auto usage = meter.appUsage();
     data.listedAppsTime = usage.listedTime;
     data.unlistedAppsTime = usage.unlistedTime;
     data.listedAppsPercent = usage.listedPercent;
     data.unlistedAppsPercent = usage.unlistedPercent;
 
-    // Attention stats
     const auto att = meter.attention();
     data.distractionCount = att.distractionCount;
-    data.longestDistraction = att.longestDistractionMs / 1000; // convert to seconds
-    data.longestFocus = att.longestFocusMs / 1000; // convert to seconds
-
+    data.longestDistraction = att.longestDistractionMs / 1000;
+    data.longestFocus = att.longestFocusMs / 1000;
     return data;
 }
 
-void OutputWindow::saveChartsToDisk(const SessionCharts &charts, const QString &wfDate)
+void OutputWindow::saveChartsToDisk(const SessionCharts &charts, const QString &stamp)
 {
     const QString resultsDir = AppPaths::resultsDir();
-
-    QString safeDate = wfDate;
-    safeDate.replace(" ", "_");
-    safeDate.replace(":", "-");
-
     auto saveOne = [&](const QString &name, const std::string &svg) {
-        QFile f(resultsDir + "/" + safeDate + "_" + name + ".svg");
-        if (f.open(QIODevice::WriteOnly)) {
+        QFile f(resultsDir + "/" + stamp + "_" + name + ".svg");
+        if (f.open(QIODevice::WriteOnly))
             f.write(QByteArray::fromStdString(svg));
-            f.close();
-        }
     };
-
     saveOne("usage", charts.usageTable.svgContent);
     saveOne("timeline", charts.timeline.svgContent);
     saveOne("pie", charts.pieChart.svgContent);
     saveOne("attention", charts.statsBox.svgContent);
 }
-
-void OutputWindow::showReportForWorkflow(const Workflow &wf)
-{
-    ownedWorkflow = std::make_unique<Workflow>(wf);
-    workflow = ownedWorkflow.get();
-    resultPage->setWorkflowName(QString::fromStdString(workflow->getName()));
-
-    qDebug() << "[OutputWindow] Showing report for workflow" << QString::fromStdString(workflow->getName());
-    loadResultsForCurrentWorkflow();
-    stacked->setCurrentWidget(resultPage);
-    emit sectionChanged("Session Report", QString::fromStdString(workflow->getName()));
-}
-
-

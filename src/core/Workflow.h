@@ -15,6 +15,8 @@ private:
     long duration;
     bool isFavorite;
     std::string icon;
+    std::string logFile;      // session log (file name inside AppPaths::logsDir())
+    long elapsedSeconds = 0;  // how long the session actually ran
 
 
     std::chrono::system_clock::time_point createdAt;
@@ -44,6 +46,15 @@ public:
     const std::vector<std::string>& getApps() const ;
     void setDate(const std::string &d);
     void setIcon(const std::string &iconValue);
+    void setFavorite(bool favorite);
+    std::string getLogFile() const;
+    void setLogFile(const std::string &file);
+    long getElapsedSeconds() const;
+    void setElapsedSeconds(long seconds);
+    /// Turns this plan/template into a new session record starting now.
+    void restampAsNewSession();
+    /// File-system safe form of the date, e.g. "2026-11-29_03-15-42".
+    std::string fileStamp() const;
     static void saveWorkflowToFile(const Workflow &wf, const QString &filePath);
     static Workflow loadWorkflowFromFile(const QString &filePath);
 

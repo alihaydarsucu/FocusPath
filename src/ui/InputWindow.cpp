@@ -59,19 +59,16 @@ InputWindow::InputWindow(QWidget *parent) : QWidget(parent)
     connect(workflowPage, &WorkflowSetupPage::startWorkflow,
             this, [=](Workflow &workflow) {
                 emit requestOutputPage(workflow);
-                emit startRequested();
             });
 
     connect(templatesPage, &TemplatesPage::startWorkflow,
             this, [=](Workflow &workflow) {
                 emit requestOutputPage(workflow);
-                emit startRequested();
             });
 
     connect(historyPage, &HistoryPage::startWorkflow,
             this, [=](Workflow &workflow) {
                 emit requestOutputPage(workflow);
-                emit startRequested();
             });
 
     connect(historyPage, &HistoryPage::viewReportRequested,
@@ -97,7 +94,6 @@ InputWindow::InputWindow(QWidget *parent) : QWidget(parent)
     connect(dashboardPage, &DashboardPage::startWorkflowRequested,
             this, [=](Workflow &workflow) {
                 emit requestOutputPage(workflow);
-                emit startRequested();
             });
 
     connect(dashboardPage, &DashboardPage::reportRequested,

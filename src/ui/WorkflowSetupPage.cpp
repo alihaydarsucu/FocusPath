@@ -378,7 +378,7 @@ void WorkflowSetupPage::setupDurationSetupPage()
     emojiLayout->addStretch();
     detailsLayout->addLayout(emojiLayout);
 
-    QCheckBox *templateCheckbox = new QCheckBox("Save as a template");
+    templateCheckbox = new QCheckBox("Save as a template");
     templateCheckbox->setStyleSheet(
         QString("color:%1;").arg(Theme::hex(Theme::textSecondary())));
     detailsLayout->addWidget(templateCheckbox);
@@ -667,18 +667,15 @@ void WorkflowSetupPage::createWorkflow(int totalMinutes, bool isFavorite)
 
     w.setIcon(selectedEmoji.toStdString());
 
-    // Create workflows directory
-    QString workflowsDir = AppPaths::workflowsDir();
-    QDir dir;
-    if (!dir.exists(workflowsDir)) {
-        dir.mkpath(workflowsDir);
-        qDebug() << "Created workflows directory:" << workflowsDir;
+    // The session record itself is written by MainWindow when tracking
+    // starts. Here we only keep a reusable template when asked to.
+    if (isFavorite) {
+        const QString filePath = QString("%1/template_%2.json")
+                                     .arg(AppPaths::workflowsDir(),
+                                          QString::fromStdString(w.fileStamp()));
+        Workflow::saveWorkflowToFile(w, filePath);
+        templateCheckbox->setChecked(false);
     }
-
-    QString filePath = QString("%1/%2.json").arg(workflowsDir, QString::fromStdString(w.getDate()));
-    Workflow::saveWorkflowToFile(w, filePath);
-
-    qDebug() << "[WorkflowSetupPage] Workflow saved to" << filePath;
     
     emit startWorkflow(w);
     w.print();
@@ -693,7 +690,7 @@ void WorkflowSetupPage::onBackClicked()
 void WorkflowSetupPage::onStartWorkflowClicked()
 {
     qDebug() << "[WorkflowSetupPage] Start workflow clicked";
-    createWorkflow(durationSlider->value(), true);
+    createWorkflow(durationSlider->value(), templateCheckbox->isChecked());
 }
 
 void WorkflowSetupPage::loadTemplateWorkflow(const Workflow &workflow)

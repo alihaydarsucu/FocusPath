@@ -7,7 +7,9 @@
 #include <QCoreApplication>
 #include <QDir>
 #include <QEvent>
+#include <QCloseEvent>
 #include <QFrame>
+#include <QMessageBox>
 #include <QMouseEvent>
 #include <QVBoxLayout>
 #include <QWindow>
@@ -81,12 +83,12 @@ MainWindow::MainWindow(QWidget *parent)
     // Logs directory.
     const QString logsDir = AppPaths::logsDir();
 
-    controller = new SystemController(logsDir + "/", this);
+    Q_UNUSED(logsDir);
+    controller = new SystemController(this);
+    output->setFocusProvider([this]() { return controller->currentFocus(); });
 
     // Wiring -------------------------------------------------------------
-    connect(input, &InputWindow::requestOutputPage, this, &MainWindow::goToOutput);
-    connect(input, &InputWindow::requestOutputPage, output, &OutputWindow::onWorkflowReady);
-    connect(input, &InputWindow::startRequested, this, &MainWindow::startTracking);
+    connect(input, &InputWindow::requestOutputPage, this, &MainWindow::beginSession);
 
     connect(input, &InputWindow::reportRequested, this, [=](const Workflow &wf) {
         stack->setCurrentWidget(output);
@@ -105,7 +107,8 @@ MainWindow::MainWindow(QWidget *parent)
                 header->setSubtitle(subtitle);
             });
 
-    connect(output, &OutputWindow::workflowComplated, this, &MainWindow::stopTracking);
+    connect(output, &OutputWindow::sessionFinished, this,
+            [this](qint64 elapsedSeconds, bool) { finishSession(elapsedSeconds); });
 
     connect(output, &OutputWindow::backToDashboardRequested, this, [=]() {
         stack->setCurrentWidget(input);
@@ -160,18 +163,66 @@ bool MainWindow::eventFilter(QObject *watched, QEvent *event)
     return QMainWindow::eventFilter(watched, event);
 }
 
-void MainWindow::goToOutput(Workflow &workflow)
+void MainWindow::beginSession(const Workflow &plan)
 {
-    Q_UNUSED(workflow);
+    if (controller->isRunning()) {
+        QMessageBox::information(this, "Session in progress",
+                                 "Finish the current focus session before starting another one.");
+        return;
+    }
+    const QString problem = controller->trackingProblem();
+    if (!problem.isEmpty()) {
+        QMessageBox::warning(this, "FocusPath can't track windows", problem);
+        return;
+    }
+
+    session = std::make_unique<Workflow>(plan);
+    session->restampAsNewSession();
+
+    const QString logPath = AppPaths::logsDir() + "/" + QString::fromStdString(session->getLogFile());
+    if (!controller->start(logPath)) {
+        QMessageBox::warning(this, "Can't start session",
+                             QString("Could not create the session log:\n%1").arg(logPath));
+        session.reset();
+        return;
+    }
+    sessionStartedAt = QDateTime::currentDateTime();
+    saveSession();
+
     stack->setCurrentWidget(output);
+    output->startSession(*session);
 }
 
-void MainWindow::startTracking()
+void MainWindow::finishSession(qint64 elapsedSeconds)
 {
-    controller->start();
-}
-
-void MainWindow::stopTracking()
-{
+    // Stop first: this writes the final focus segment before the report reads the log.
     controller->stop();
+    if (!session)
+        return;
+    session->setElapsedSeconds(static_cast<long>(elapsedSeconds));
+    saveSession();
+    output->showReportForWorkflow(*session);
+    raise();
+    activateWindow();
+}
+
+void MainWindow::saveSession() const
+{
+    if (!session)
+        return;
+    const QString path = QString("%1/%2.json").arg(AppPaths::workflowsDir(),
+                                                   QString::fromStdString(session->fileStamp()));
+    Workflow::saveWorkflowToFile(*session, path);
+}
+
+void MainWindow::closeEvent(QCloseEvent *event)
+{
+    if (controller->isRunning() && session) {
+        controller->stop();
+        session->setElapsedSeconds(static_cast<long>(
+            qMin<qint64>(sessionStartedAt.secsTo(QDateTime::currentDateTime()),
+                         qint64(session->getDuration()) * 60)));
+        saveSession();
+    }
+    QMainWindow::closeEvent(event);
 }

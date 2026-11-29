@@ -22,7 +22,6 @@ public slots:
 
 signals:
     void requestOutputPage(Workflow &workflow);
-    void startRequested();
     void reportRequested(const Workflow &workflow);
 
     /// Emitted whenever the active section changes so the shell can update the

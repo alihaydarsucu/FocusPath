@@ -40,6 +40,7 @@ private:
     
     // Duration Setup Page (Page 1)
     QLineEdit *workflowNameInput;
+    class QCheckBox *templateCheckbox = nullptr;
     CustomSlider *durationSlider;
     QLabel *timeLabel;
     QLabel *selectedEmojiLabel;

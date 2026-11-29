@@ -6,7 +6,9 @@
 #include "Workflow.h"
 #include <QMainWindow>
 #include <QStackedWidget>
+#include <QDateTime>
 #include <QPoint>
+#include <memory>
 #include "SystemController.hpp"
 
 class InputWindow;
@@ -19,15 +21,17 @@ public:
     explicit MainWindow(QWidget *parent = nullptr);
 
 public slots:
-    void goToOutput(Workflow &workflow);
-    void startTracking();
-    void stopTracking();
+    /// Starts a new focus session from a plan, template or past session.
+    void beginSession(const Workflow &plan);
 
 protected:
     bool eventFilter(QObject *watched, QEvent *event) override;
+    void closeEvent(QCloseEvent *event) override;
 
 private:
     Qt::Edges edgesAt(const QPoint &pos) const;
+    void finishSession(qint64 elapsedSeconds);
+    void saveSession() const;
 
     HeaderBar *header{};
     QWidget *frame{};
@@ -35,4 +39,6 @@ private:
     InputWindow *input;
     OutputWindow *output;
     SystemController* controller;
+    std::unique_ptr<Workflow> session; // the running (or last) session record
+    QDateTime sessionStartedAt;
 };

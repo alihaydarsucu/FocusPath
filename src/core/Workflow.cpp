@@ -74,6 +74,44 @@ void Workflow::setIcon(const std::string &iconValue) {
     icon = iconValue;
 }
 
+void Workflow::setFavorite(bool favorite) {
+    isFavorite = favorite;
+}
+
+std::string Workflow::getLogFile() const {
+    return logFile;
+}
+
+void Workflow::setLogFile(const std::string &file) {
+    logFile = file;
+}
+
+long Workflow::getElapsedSeconds() const {
+    return elapsedSeconds;
+}
+
+void Workflow::setElapsedSeconds(long seconds) {
+    elapsedSeconds = seconds;
+}
+
+std::string Workflow::fileStamp() const {
+    std::string s = date;
+    for (char &ch : s) {
+        if (ch == ' ') ch = '_';
+        else if (ch == ':') ch = '-';
+    }
+    return s;
+}
+
+void Workflow::restampAsNewSession() {
+    const std::string keepName = name;
+    setCurrentDateTime();
+    name = keepName.empty() ? date : keepName;
+    isFavorite = false;
+    elapsedSeconds = 0;
+    logFile = "session_" + fileStamp() + ".jsonl";
+}
+
 void Workflow::print() const
 {
     std::cout << name << std::endl;
@@ -92,6 +130,12 @@ QJsonObject workflowToJson(const Workflow &wf) {
     obj["date"] = QString::fromStdString(wf.getDate());
     if (!wf.getIcon().empty()) {
         obj["icon"] = QString::fromStdString(wf.getIcon());
+    }
+    if (!wf.getLogFile().empty()) {
+        obj["log"] = QString::fromStdString(wf.getLogFile());
+    }
+    if (wf.getElapsedSeconds() > 0) {
+        obj["elapsed"] = static_cast<qint64>(wf.getElapsedSeconds());
     }
 
     QJsonArray appsArray;
@@ -141,6 +185,8 @@ Workflow Workflow::loadWorkflowFromFile(const QString &filePath) {
     Workflow wf(name, duration, isFavorite);
     wf.setDate(date);
     wf.setIcon(iconValue);
+    wf.setLogFile(obj.value("log").toString().toStdString());
+    wf.setElapsedSeconds(static_cast<long>(obj.value("elapsed").toVariant().toLongLong()));
 
     QJsonArray appsArray = obj["apps"].toArray();
     for (const auto &val : appsArray) {
