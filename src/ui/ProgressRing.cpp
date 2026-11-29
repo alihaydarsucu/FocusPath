@@ -71,13 +71,21 @@ void ProgressRing::paintEvent(QPaintEvent *event)
     if (caption_.isEmpty()) {
         p.drawText(ring, Qt::AlignHCenter | Qt::AlignVCenter, timeText_);
     } else {
-        const int gap = static_cast<int>(side * 0.11);
-        p.drawText(ring.adjusted(0, 0, 0, gap), Qt::AlignHCenter | Qt::AlignVCenter, timeText_);
-
+        // Stack value and caption as one block centred in the ring, measured
+        // from the real font metrics so they never overlap.
         QFont capFont = font();
-        capFont.setPixelSize(qMax(11, static_cast<int>(side * 0.055)));
+        capFont.setPixelSize(qMax(11, static_cast<int>(side * 0.06)));
+        const QFontMetricsF timeFm(timeFont), capFm(capFont);
+        const qreal timeH = timeFm.ascent() + timeFm.descent() * 0.4;
+        const qreal capH = capFm.height();
+        const qreal spacing = side * 0.02;
+        const qreal top = ring.center().y() - (timeH + spacing + capH) / 2.0;
+
+        p.drawText(QRectF(ring.left(), top, ring.width(), timeH),
+                   Qt::AlignHCenter | Qt::AlignBottom, timeText_);
         p.setFont(capFont);
         p.setPen(Theme::textMuted());
-        p.drawText(ring.adjusted(0, gap, 0, 0), Qt::AlignHCenter | Qt::AlignVCenter, caption_);
+        p.drawText(QRectF(ring.left(), top + timeH + spacing, ring.width(), capH),
+                   Qt::AlignHCenter | Qt::AlignTop, caption_);
     }
 }
