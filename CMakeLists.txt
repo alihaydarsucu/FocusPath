@@ -14,153 +14,153 @@ set(CMAKE_AUTOMOC ON)
 set(CMAKE_AUTOUIC ON)
 set(CMAKE_AUTORCC ON)
 
-find_package(QT NAMES Qt6 Qt5 REQUIRED COMPONENTS Widgets Svg)
-find_package(Qt${QT_VERSION_MAJOR} REQUIRED COMPONENTS Widgets Svg)
+find_package(QT NAMES Qt6 Qt5 REQUIRED COMPONENTS Widgets Svg DBus)
+find_package(Qt${QT_VERSION_MAJOR} REQUIRED COMPONENTS Widgets Svg DBus)
 if(QT_VERSION_MAJOR GREATER_EQUAL 6)
     find_package(Qt${QT_VERSION_MAJOR} REQUIRED COMPONENTS SvgWidgets)
+endif()
+
+# ================== nlohmann/json ==================
+# Header-only. Prefer the distro package (nlohmann-json3-dev); otherwise fetch
+# the pinned single-header release so a fresh clone still builds.
+find_package(nlohmann_json 3.2 QUIET)
+if(NOT nlohmann_json_FOUND)
+    include(FetchContent)
+    FetchContent_Declare(nlohmann_json
+        URL https://github.com/nlohmann/json/releases/download/v3.11.3/json.tar.xz
+        URL_HASH SHA256=d6c65aca6b1ed68e7a182f4757257b107ae403032760ed6ef121c9d55e81757d
+        DOWNLOAD_EXTRACT_TIMESTAMP TRUE)
+    FetchContent_MakeAvailable(nlohmann_json)
 endif()
 
 # ================== X11 ==================
 find_package(X11 REQUIRED)
 
 # ================== SOURCES ==================
+# ================== CORE LIBRARY ==================
+# Tracking, log parsing and analysis. No widgets, so it can be exercised by
+# the headless check in tests/ as well as by the app.
+add_library(focuspath_core STATIC
+    src/core/AppPaths.h
+    src/core/AppCatalog.cpp
+    src/core/AppCatalog.h
+    src/core/FocusSource.cpp
+    src/core/FocusSource.h
+    src/core/X11FocusSource.cpp
+    src/core/X11FocusSource.h
+    src/core/GnomeShellFocusSource.cpp
+    src/core/GnomeShellFocusSource.h
+    src/core/WindowTracker.cpp
+    src/core/WindowTracker.hpp
+    src/core/SystemController.cpp
+    src/core/SystemController.hpp
+    src/core/Workflow.cpp
+    src/core/Workflow.h
+    src/core/LogParser.cpp
+    src/core/LogParser.hpp
+    src/core/AttentionAnalyzer.cpp
+    src/core/AttentionAnalyzer.hpp
+    src/core/AppUsageAnalyzer.cpp
+    src/core/AppUsageAnalyzer.hpp
+    src/core/EfficiencyMeter.cpp
+    src/core/EfficiencyMeter.hpp
+)
+target_include_directories(focuspath_core PUBLIC
+    ${CMAKE_CURRENT_SOURCE_DIR}/src/core
+    PRIVATE ${X11_INCLUDE_DIR}
+)
+target_link_libraries(focuspath_core
+    PUBLIC Qt${QT_VERSION_MAJOR}::Core Qt${QT_VERSION_MAJOR}::DBus nlohmann_json::nlohmann_json
+    PRIVATE ${X11_LIBRARIES}
+)
+
+# ================== APP ==================
 set(PROJECT_SOURCES
     src/main.cpp
 
-    src/core/AppPaths.h
-
     src/ui/Theme.h
-
     src/ui/IconProvider.cpp
     src/ui/IconProvider.h
-
     src/ui/HeaderBar.cpp
     src/ui/HeaderBar.h
-
     src/ui/Sidebar.cpp
     src/ui/Sidebar.h
-
     src/ui/MainWindow.cpp
     src/ui/MainWindow.h
-
     src/ui/ClickableLabel.cpp
     src/ui/ClickableLabel.h
-
     src/ui/FocusCard.cpp
     src/ui/FocusCard.h
-
     src/ui/SummaryCard.cpp
     src/ui/SummaryCard.h
-
     src/ui/WeeklyBarChart.cpp
     src/ui/WeeklyBarChart.h
-
     src/ui/AppCard.cpp
     src/ui/AppCard.h
-
     src/ui/ClickableFrame.cpp
     src/ui/ClickableFrame.h
-
     src/ui/CountdownWidget.cpp
     src/ui/CountdownWidget.h
-
     src/ui/ProgressRing.cpp
     src/ui/ProgressRing.h
-
     src/ui/ImageCard.cpp
     src/ui/ImageCard.h
-
     src/ui/DashboardPage.cpp
     src/ui/DashboardPage.h
-
     src/ui/WorkflowSetupPage.cpp
     src/ui/WorkflowSetupPage.h
-
     src/ui/CustomSlider.cpp
     src/ui/CustomSlider.h
-
     src/ui/EmojiSelector.cpp
     src/ui/EmojiSelector.h
-
-    src/core/Workflow.cpp
-    src/core/Workflow.h
-
-    src/core/WindowTracker.cpp
-    src/core/WindowTracker.hpp
-
-    src/core/LogParser.cpp
-    src/core/LogParser.hpp
-
-    src/core/AttentionAnalyzer.cpp
-    src/core/AttentionAnalyzer.hpp
-
-    src/core/AppUsageAnalyzer.cpp
-    src/core/AppUsageAnalyzer.hpp
-
-    src/core/SystemHandler.cpp
-    src/core/SystemHandler.hpp
-
-    src/core/EfficiencyMeter.cpp
-    src/core/EfficiencyMeter.hpp
+    src/ui/InputWindow.cpp
+    src/ui/InputWindow.h
+    src/ui/OutputWindow.cpp
+    src/ui/OutputWindow.h
+    src/ui/WorkflowPage.cpp
+    src/ui/WorkflowPage.h
+    src/ui/ResultPage.cpp
+    src/ui/ResultPage.h
+    src/ui/TemplatesPage.cpp
+    src/ui/TemplatesPage.h
+    src/ui/HistoryPage.cpp
+    src/ui/HistoryPage.h
+    src/ui/WorkflowCard.cpp
+    src/ui/WorkflowCard.h
 
     src/utils/GraphicGenerator.cpp
     src/utils/GraphicGeneratorStructs.h
 
-    src/core/SystemController.cpp
-    src/core/SystemController.hpp
-
-    src/ui/InputWindow.cpp
-    src/ui/InputWindow.h
-
-    src/ui/OutputWindow.cpp
-    src/ui/OutputWindow.h
-
-    src/ui/WorkflowPage.cpp
-    src/ui/WorkflowPage.h
-
-    src/ui/ResultPage.cpp
-    src/ui/ResultPage.h
-
-    src/ui/TemplatesPage.cpp
-    src/ui/TemplatesPage.h
-
-    src/ui/HistoryPage.cpp
-    src/ui/HistoryPage.h
-
-    src/ui/WorkflowCard.cpp
-    src/ui/WorkflowCard.h
-
     resources.qrc
 )
 
-# ================== EXECUTABLE ==================
 if(QT_VERSION_MAJOR GREATER_EQUAL 6)
-    qt_add_executable(focuspath
-        ${PROJECT_SOURCES}
-    )
+    qt_add_executable(focuspath ${PROJECT_SOURCES})
 else()
-    add_executable(focuspath
-        ${PROJECT_SOURCES}
-    )
+    add_executable(focuspath ${PROJECT_SOURCES})
 endif()
 
-# ================== INCLUDE ==================
 target_include_directories(focuspath PRIVATE
     ${CMAKE_CURRENT_SOURCE_DIR}/src
-    ${CMAKE_CURRENT_SOURCE_DIR}/src/core
     ${CMAKE_CURRENT_SOURCE_DIR}/src/ui
     ${CMAKE_CURRENT_SOURCE_DIR}/src/utils
-    ${X11_INCLUDE_DIR}
 )
 
-# ================== LINK ==================
 target_link_libraries(focuspath PRIVATE
+    focuspath_core
     Qt${QT_VERSION_MAJOR}::Widgets
     Qt${QT_VERSION_MAJOR}::Svg
-    ${X11_LIBRARIES}
 )
 if(QT_VERSION_MAJOR GREATER_EQUAL 6)
     target_link_libraries(focuspath PRIVATE Qt${QT_VERSION_MAJOR}::SvgWidgets)
+endif()
+
+# ================== CHECKS ==================
+# tests/tracker_check.cpp drives the real tracking pipeline; see tests/README.md.
+option(FOCUSPATH_BUILD_CHECKS "Build the headless tracking check" ON)
+if(FOCUSPATH_BUILD_CHECKS)
+    add_executable(focuspath_tracker_check tests/tracker_check.cpp)
+    target_link_libraries(focuspath_tracker_check PRIVATE focuspath_core)
 endif()
 
 # ================== INSTALL ==================
