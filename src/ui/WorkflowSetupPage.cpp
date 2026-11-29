@@ -1,5 +1,7 @@
 #include "WorkflowSetupPage.h"
 #include "AppPaths.h"
+#include "AppCatalog.h"
+#include <QTimer>
 #include "EmojiSelector.h"
 #include "Theme.h"
 #include "IconProvider.h"
@@ -195,8 +197,13 @@ WorkflowSetupPage::WorkflowSetupPage(QWidget *parent)
             onStartWorkflowClicked();
     });
 
-    // Load Linux apps.
-    loadLinuxApps();
+    // Building ~130 rows with icons takes ~300 ms: do it right after the
+    // window is shown instead of delaying startup.
+    QTimer::singleShot(0, this, [this]() {
+        loadLinuxApps();
+        filterApps(appSearchInput->text());
+        updateSelectedAppsList();
+    });
 }
 
 void WorkflowSetupPage::setupAppSetupPage()
@@ -360,8 +367,8 @@ void WorkflowSetupPage::setupDurationSetupPage()
     selectedEmojiLabel->setFixedSize(44, 44);
     selectedEmojiLabel->setAlignment(Qt::AlignCenter);
     selectedEmojiLabel->setStyleSheet(
-        QString("background:%1; border:1px solid %2; border-radius:10px;")
-            .arg(Theme::hex(Theme::accentSoft()), Theme::hex(Theme::border())));
+        QString("background:%1; border:1px solid %2; border-radius:10px; font-family:%3; font-size:22px;")
+            .arg(Theme::hex(Theme::accentSoft()), Theme::hex(Theme::border()), Theme::emojiFamilies()));
 
     QFont emojiFont;
     emojiFont.setFamilies({"Noto Color Emoji", "Apple Color Emoji",
@@ -391,131 +398,63 @@ void WorkflowSetupPage::setupDurationSetupPage()
 
 void WorkflowSetupPage::loadLinuxApps()
 {
-    qDebug() << "[WorkflowSetupPage] Loading Linux apps";
     appIconMap.clear();
-
-    // Tüm olası uygulama dizinleri (standart + Snap + AppImage)
-    QStringList dirs = {
-        // Standart Linux dizinleri
-        "/usr/share/applications",
-        "/usr/local/share/applications",
-        QDir::homePath() + "/.local/share/applications",
-        
-        // Snap uygulamaları için dizinler
-        "/var/lib/snapd/desktop/applications",      // En önemli - Snap uygulamaları buraya kaydedilir
-        "/usr/share/snap/applications",
-        
-        // Flatpak uygulamaları için dizin (eğer varsa)
-        QDir::homePath() + "/.local/share/flatpak/export/share/applications",
-        "/var/lib/flatpak/exports/share/applications"
-    };
-
-    QSet<QString> seenApps;  // Duplikat uygulamaları önlemek için
-
-    for (const QString &dirPath : dirs) {
-        QDir dir(dirPath);
-        if (!dir.exists()) continue;
-
-        qDebug() << "[WorkflowSetupPage] Scanning" << dirPath;
-
-        for (const QString &file : dir.entryList(QStringList() << "*.desktop", QDir::Files)) {
-            const QString desktopPath = dir.absoluteFilePath(file);
-            QSettings settings(desktopPath, QSettings::IniFormat);
-            settings.beginGroup("Desktop Entry");
-
-            if (settings.value("Type") != "Application")
-                continue;
-
-            QString name = settings.value("Name").toString();
-            const QString iconName = settings.value("Icon").toString();
-            if (name.isEmpty())
-                continue;
-
-            // Aynı uygulamayı iki kez eklememeyi kontrol et
-            if (seenApps.contains(name))
-                continue;
-
-            seenApps.insert(name);
-            const QString resolvedIcon = resolveIconPath(iconName, dir.absolutePath());
-            appIconMap[name] = resolvedIcon;
-        }
-    }
-
-    // Uygulamaları alfabetik sıraya göre sırala
-    QMap<QString, QString> sortedMap;
-    for (auto it = appIconMap.begin(); it != appIconMap.end(); ++it) {
-        sortedMap.insert(it.key(), it.value());
-    }
-    appIconMap = sortedMap;
-
-    qDebug() << "[WorkflowSetupPage] Loaded" << appIconMap.size() << "apps";
-
-    // Populate suggestions widget with all apps
-    filterApps("");
-}
-
-void WorkflowSetupPage::filterApps(const QString &searchText)
-{
-    qDebug() << "[WorkflowSetupPage] Filtering apps for" << searchText;
     suggestionsListWidget->clear();
 
-    int matchCount = 0;
-
-    for (auto it = appIconMap.begin(); it != appIconMap.end(); ++it) {
-        const QString &appName = it.key();
-        const QString &iconName = it.value();
-
-        if (!searchText.isEmpty() && !appName.toLower().contains(searchText.toLower())) {
+    // AppCatalog already drops NoDisplay/Hidden entries and apps meant for
+    // other desktops, and uses the localized name.
+    for (const AppEntry &app : AppCatalog::instance().apps()) {
+        if (appIconMap.contains(app.name))
             continue;
-        }
+        const QString icon = resolveIconPath(app.icon, app.dir);
+        appIconMap.insert(app.name, icon);
 
-        // Create item widget
-        QWidget *itemWidget = new QWidget();
-        QHBoxLayout *itemLayout = new QHBoxLayout(itemWidget);
+        // Built once; filtering only hides rows (rebuilding 200 rows with
+        // icons on every keystroke took ~360 ms).
+        auto *itemWidget = new QWidget();
+        auto *itemLayout = new QHBoxLayout(itemWidget);
         itemLayout->setContentsMargins(8, 4, 8, 4);
         itemLayout->setSpacing(12);
 
-        // App icon
-        QIcon appIcon = QFile::exists(iconName)
-                            ? QIcon(iconName)
-                            : QIcon::fromTheme(iconName);
-        if (appIcon.isNull()) {
-            appIcon = QIcon(":/pictures/icons8-play-48.png");
-        }
-        QLabel *iconLabel = new QLabel();
-        QPixmap pix = appIcon.pixmap(64, 64).scaled(24, 24, Qt::KeepAspectRatio, Qt::SmoothTransformation);
-        iconLabel->setPixmap(pix);
+        QIcon appIcon = QFile::exists(icon) ? QIcon(icon) : QIcon::fromTheme(icon);
+        if (appIcon.isNull())
+            appIcon = QIcon::fromTheme("application-x-executable");
+        auto *iconLabel = new QLabel();
+        iconLabel->setPixmap(appIcon.pixmap(QSize(24, 24), devicePixelRatioF()));
         iconLabel->setAlignment(Qt::AlignCenter);
         iconLabel->setFixedSize(24, 24);
         itemLayout->addWidget(iconLabel);
 
-        // App name
-        QLabel *nameLabel = new QLabel(appName);
-        nameLabel->setStyleSheet(
-            QString("font-size:13px; font-weight:500; color:%1;")
-                .arg(Theme::hex(Theme::textPrimary())));
+        auto *nameLabel = new QLabel(app.name);
+        nameLabel->setStyleSheet(QString("font-size:13px; font-weight:500; color:%1;")
+                                     .arg(Theme::hex(Theme::textPrimary())));
         itemLayout->addWidget(nameLabel, 1);
 
-        // Add button
-        QPushButton *addButton = new QPushButton("Add");
+        auto *addButton = new QPushButton("Add");
         addButton->setProperty("variant", "flat");
         addButton->setCursor(Qt::PointingHandCursor);
         addButton->setIcon(IconProvider::tintedIcon("list-add-symbolic", Theme::accent(), 14));
         addButton->setIconSize(QSize(14, 14));
-        connect(addButton, &QPushButton::clicked, this, [this, appName]() {
-            onAppAddClicked(appName);
-        });
+        const QString appName = app.name;
+        connect(addButton, &QPushButton::clicked, this, [this, appName]() { onAppAddClicked(appName); });
         itemLayout->addWidget(addButton);
 
-        QListWidgetItem *item = new QListWidgetItem();
+        auto *item = new QListWidgetItem();
         item->setSizeHint(QSize(0, 56));
+        // Search the localized and English names and the desktop id.
+        item->setData(Qt::UserRole, (QStringList(app.names) << app.name << app.id).join(' ').toLower());
         suggestionsListWidget->addItem(item);
         suggestionsListWidget->setItemWidget(item, itemWidget);
-
-        ++matchCount;
     }
+}
 
-    qDebug() << "[WorkflowSetupPage] Filter matched" << matchCount << "apps";
+void WorkflowSetupPage::filterApps(const QString &searchText)
+{
+    const QString needle = searchText.trimmed().toLower();
+    for (int i = 0; i < suggestionsListWidget->count(); ++i) {
+        QListWidgetItem *item = suggestionsListWidget->item(i);
+        item->setHidden(!needle.isEmpty() && !item->data(Qt::UserRole).toString().contains(needle));
+    }
 }
 
 void WorkflowSetupPage::onAppAddClicked(const QString &appName)
