@@ -1,6 +1,7 @@
 #ifndef HISTORYPAGE_H
 #define HISTORYPAGE_H
 
+#include <QShowEvent>
 #include <QWidget>
 #include <QLineEdit>
 #include <QComboBox>
@@ -19,6 +20,10 @@ class WeeklyBarChart;
 class HistoryPage : public QWidget
 {
     Q_OBJECT
+
+protected:
+    // Sessions and templates change while the app runs; reload when shown.
+    void showEvent(QShowEvent *event) override { QWidget::showEvent(event); refreshHistory(); }
 
 public:
     explicit HistoryPage(QWidget *parent = nullptr);

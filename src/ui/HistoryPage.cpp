@@ -288,6 +288,8 @@ void HistoryPage::displaySessionsList() {
         QFrame *sessionFrame = new QFrame();
         sessionFrame->setProperty("card", true);
         sessionFrame->setProperty("interactive", true);
+        // Natural height only; extra space must not stretch a single result.
+        sessionFrame->setSizePolicy(QSizePolicy::Preferred, QSizePolicy::Fixed);
         sessionFrame->setCursor(Qt::PointingHandCursor);
 
         QHBoxLayout *sessionLayout = new QHBoxLayout(sessionFrame);

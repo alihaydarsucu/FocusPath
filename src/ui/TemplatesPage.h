@@ -1,6 +1,7 @@
 #ifndef TEMPLATESPAGE_H
 #define TEMPLATESPAGE_H
 
+#include <QShowEvent>
 #include <QWidget>
 #include <QLineEdit>
 #include <QComboBox>
@@ -16,6 +17,10 @@
 class TemplatesPage : public QWidget
 {
     Q_OBJECT
+
+protected:
+    // Sessions and templates change while the app runs; reload when shown.
+    void showEvent(QShowEvent *event) override { QWidget::showEvent(event); refreshWorkflows(); }
 
 public:
     explicit TemplatesPage(QWidget *parent = nullptr);

@@ -264,9 +264,9 @@ void TemplatesPage::onWorkflowStartRequested(const Workflow &workflow) {
 
 void TemplatesPage::onWorkflowDeleteRequested(const Workflow &workflow) {
     QMessageBox msg(this);
-    msg.setWindowTitle("Delete Favorite");
-    msg.setText("Are you sure you want to delete this favorite workflow?");
-    msg.setInformativeText(QString::fromStdString(workflow.getName()));
+    msg.setWindowTitle("Delete template");
+    msg.setText(QString("Delete the template \u201c%1\u201d?").arg(QString::fromStdString(workflow.getName())));
+    msg.setInformativeText("Past sessions started from it are kept.");
     msg.setIcon(QMessageBox::Warning);
 
     QPushButton *yesBtn = msg.addButton("Delete", QMessageBox::DestructiveRole);
