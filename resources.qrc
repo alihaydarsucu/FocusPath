@@ -7,5 +7,10 @@
         <file>pictures/history.png</file>
         <file>pictures/lace.png</file>
         <file>pictures/multimedia.png</file>
+        <file>pictures/check.svg</file>
+    </qresource>
+    <qresource prefix="/gnome-shell-extension">
+        <file alias="metadata.json">extras/gnome-shell/focuspath-tracker@focuspath/metadata.json</file>
+        <file alias="extension.js">extras/gnome-shell/focuspath-tracker@focuspath/extension.js</file>
     </qresource>
 </RCC>

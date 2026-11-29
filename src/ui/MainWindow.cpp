@@ -2,6 +2,7 @@
 #include "MainWindow.h"
 #include "HeaderBar.h"
 #include "AppPaths.h"
+#include "TrackerExtension.h"
 #include "Theme.h"
 
 #include <QCoreApplication>
@@ -10,6 +11,7 @@
 #include <QCloseEvent>
 #include <QFrame>
 #include <QMessageBox>
+#include <QPushButton>
 #include <QMouseEvent>
 #include <QVBoxLayout>
 #include <QWindow>
@@ -71,7 +73,7 @@ MainWindow::MainWindow(QWidget *parent)
     output = new OutputWindow;
 
     stack->addWidget(input);
-    stack->addWidget(output);
+    input->addOutputPage(output); // keeps the sidebar visible on reports
     stack->setCurrentWidget(input);
 
     rootLayout->addWidget(header);
@@ -91,7 +93,7 @@ MainWindow::MainWindow(QWidget *parent)
     connect(input, &InputWindow::requestOutputPage, this, &MainWindow::beginSession);
 
     connect(input, &InputWindow::reportRequested, this, [=](const Workflow &wf) {
-        stack->setCurrentWidget(output);
+        input->showOutputPage();
         output->showReportForWorkflow(wf);
     });
 
@@ -111,7 +113,6 @@ MainWindow::MainWindow(QWidget *parent)
             [this](qint64 elapsedSeconds, bool) { finishSession(elapsedSeconds); });
 
     connect(output, &OutputWindow::backToDashboardRequested, this, [=]() {
-        stack->setCurrentWidget(input);
         input->showDashboard();
     });
 }
@@ -172,7 +173,35 @@ void MainWindow::beginSession(const Workflow &plan)
     }
     const QString problem = controller->trackingProblem();
     if (!problem.isEmpty()) {
-        QMessageBox::warning(this, "FocusPath can't track windows", problem);
+        QMessageBox box(this);
+        box.setIcon(QMessageBox::Warning);
+        box.setWindowTitle("FocusPath can't track windows");
+        QPushButton *install = nullptr;
+        if (controller->backendName() == QLatin1String("gnome-shell")) {
+            const bool installed = TrackerExtension::isInstalled();
+            box.setText(installed ? "The FocusPath Tracker extension is installed but not running yet."
+                                  : "On GNOME Wayland, FocusPath needs its small Tracker extension "
+                                    "to see which app is focused.");
+            box.setInformativeText(installed ? "Log out and back in once, then start the session again."
+                                             : "It only reports the focused window to FocusPath and "
+                                               "sends nothing anywhere else. After installing, log out "
+                                               "and back in once.");
+            if (!installed)
+                install = box.addButton("Install tracker", QMessageBox::AcceptRole);
+        } else {
+            box.setText(problem);
+        }
+        box.addButton(install ? QMessageBox::Cancel : QMessageBox::Ok);
+        box.exec();
+        if (install && box.clickedButton() == static_cast<QAbstractButton *>(install)) {
+            const QString error = TrackerExtension::install();
+            if (error.isEmpty())
+                QMessageBox::information(this, "Tracker installed",
+                                         "Log out and back in once. FocusPath will then track "
+                                         "focused apps automatically.");
+            else
+                QMessageBox::warning(this, "Could not install the tracker", error);
+        }
         return;
     }
 
@@ -189,7 +218,8 @@ void MainWindow::beginSession(const Workflow &plan)
     sessionStartedAt = QDateTime::currentDateTime();
     saveSession();
 
-    stack->setCurrentWidget(output);
+    input->showOutputPage();
+    input->setNavigationLocked(true);
     output->startSession(*session);
 }
 
@@ -197,6 +227,7 @@ void MainWindow::finishSession(qint64 elapsedSeconds)
 {
     // Stop first: this writes the final focus segment before the report reads the log.
     controller->stop();
+    input->setNavigationLocked(false);
     if (!session)
         return;
     session->setElapsedSeconds(static_cast<long>(elapsedSeconds));

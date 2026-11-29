@@ -66,6 +66,8 @@ add_library(focuspath_core STATIC
     src/core/EfficiencyMeter.hpp
     src/core/SessionReport.cpp
     src/core/SessionReport.h
+    src/core/TrackerExtension.cpp
+    src/core/TrackerExtension.h
 )
 target_include_directories(focuspath_core PUBLIC
     ${CMAKE_CURRENT_SOURCE_DIR}/src/core
