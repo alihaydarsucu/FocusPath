@@ -1,61 +1,83 @@
 #include "LogParser.hpp"
+
+#include "AppCatalog.h"
+
+#include <fstream>
+#include <nlohmann/json.hpp>
 #include <stdexcept>
 
 using json = nlohmann::json;
 
-LogParser::LogParser(const std::string& file) {
-    std::ifstream test(file);
-    if (!test) {
-        throw std::runtime_error("Cannot open file");
+namespace {
+template <typename T>
+T value(const json &j, const char *key, T fallback)
+{
+    const auto it = j.find(key);
+    if (it == j.end() || it->is_null())
+        return fallback;
+    try {
+        return it->get<T>();
+    } catch (const json::exception &) {
+        return fallback;
     }
+}
+} // namespace
+
+bool WindowEvent::isSelf() const
+{
+    auto eq = [](const std::string &a, const char *b) {
+        return QString::fromStdString(a).compare(QLatin1String(b), Qt::CaseInsensitive) == 0;
+    };
+    return eq(windowClass, "focuspath") || eq(appName, "FocusPath");
+}
+
+LogParser::LogParser(const std::string &file)
+{
     parseFile(file);
 }
 
-const std::vector<WindowEvent>&
-LogParser::events() const {
-    return eventLog;
-}
-
-const std::unordered_map<std::string, long long>&
-LogParser::totalsByApp() const {
-    return totals;
-}
-
-void LogParser::parseFile(const std::string& filename) {
+void LogParser::parseFile(const std::string &filename)
+{
     std::ifstream file(filename);
-    std::string line;
+    if (!file)
+        throw std::runtime_error("Cannot open log file: " + filename);
 
+    const AppCatalog &catalog = AppCatalog::instance();
+    std::string line;
     while (std::getline(file, line)) {
         if (line.empty())
             continue;
 
-        json j = json::parse(line);
+        // One corrupt line (e.g. power loss mid-write) must not lose the session.
+        const json j = json::parse(line, nullptr, /*allow_exceptions=*/false);
+        if (j.is_discarded() || !j.is_object() || !j.contains("duration_ms")) {
+            ++skipped;
+            continue;
+        }
 
-        if (!isValid(j))
+        WindowEvent e;
+        e.windowId    = value<unsigned long>(j, "window_id", 0);
+        e.windowClass = value<std::string>(j, "window_class", "");
+        e.windowTitle = value<std::string>(j, "window_title", "");
+        e.appId       = value<std::string>(j, "app_id", "");
+        e.appName     = value<std::string>(j, "app_name", "");
+        e.durationMs  = value<long long>(j, "duration_ms", 0);
+        e.endedAt     = value<std::time_t>(j, "ended_at", 0);
+        if (e.durationMs <= 0)
             continue;
 
-        WindowEvent e = parseEvent(j);
-        eventLog.push_back(e);
-        totals[e.windowClass] += e.durationMs;
+        if (e.windowClass == "unknown" && e.appId.empty())
+            e.windowClass.clear(); // legacy X11 placeholder for "no window"
+
+        if (e.isAway()) {
+            away += e.durationMs;
+        } else {
+            if (e.appName.empty())
+                e.appName = catalog.displayName(QString::fromStdString(e.appId),
+                                                QString::fromStdString(e.windowClass))
+                                .toStdString();
+            totals[e.appName] += e.durationMs;
+        }
+        eventLog.push_back(std::move(e));
     }
-}
-
-
-WindowEvent
-LogParser::parseEvent(const json& j) const {
-    return {
-        j.at("window_id").get<unsigned long>(),
-        j.at("window_class").get<std::string>(),
-        j.at("window_title").get<std::string>(),
-        j.at("duration_ms").get<long long>(),
-        j.at("ended_at").get<std::time_t>()
-    };
-}
-
-bool LogParser::isValid(const json& j) const {
-    return j.contains("window_id") &&
-           j.contains("window_class") &&
-           j.contains("window_title") &&
-           j.contains("duration_ms") &&
-           j.contains("ended_at");
 }

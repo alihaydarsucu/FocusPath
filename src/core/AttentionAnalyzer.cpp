@@ -1,76 +1,49 @@
 #include "AttentionAnalyzer.hpp"
-#include "LogParser.hpp"
 
-#include <QDebug>
+#include "AppCatalog.h"
+
 #include <algorithm>
-#include <string>
+#include <optional>
 
-AttentionAnalyzer::AttentionAnalyzer(
-    const std::vector<WindowEvent>& events,
-    const std::vector<std::string>& trackedApps
-)
-    : events_(events),
-      trackedAppsSet(trackedApps.begin(), trackedApps.end())
+AttentionAnalyzer::AttentionAnalyzer(const std::vector<WindowEvent> &events,
+                                     const std::vector<std::string> &trackedApps)
+    : events_(events), trackedApps_(trackedApps)
 {
 }
 
-AttentionAnalyzer::AttentionStats AttentionAnalyzer::analyze() const {
-    if (events_.empty()) {
-        qWarning() << "[AttentionAnalyzer] No events to analyze";
-        return {};
-    }
+AttentionAnalyzer::AttentionStats AttentionAnalyzer::analyze() const
+{
+    const AppMatcher matcher(trackedApps_);
+    AttentionStats stats;
 
-    long long currentFocusTime = 0;
-    long long currentDistractionTime = 0;
-    long long maxFocus = 0;
-    long long maxDistraction = 0;
-    int distractionCount = 0;
+    std::optional<bool> inFocus; // state of the current streak
+    long long streak = 0;
 
-    bool previousFocus =
-        trackedAppsSet.find(events_.front().windowClass) != trackedAppsSet.end();
-
-    for (const auto& e : events_) {
-        bool currentFocus =
-            trackedAppsSet.find(e.windowClass) != trackedAppsSet.end();
-
-        // transition detected → finalize previous streak
-        if (currentFocus != previousFocus) {
-            if (previousFocus) {
-                maxFocus = std::max(maxFocus, currentFocusTime);
-                currentFocusTime = 0;
-            } else {
-                if (currentDistractionTime >= MIN_DISTRACTION_MS) {
-                    distractionCount++;
-                    maxDistraction =
-                        std::max(maxDistraction, currentDistractionTime);
-                }
-                currentDistractionTime = 0;
-            }
+    auto closeStreak = [&]() {
+        if (!inFocus)
+            return;
+        if (*inFocus) {
+            stats.longestFocusMs = std::max(stats.longestFocusMs, streak);
+        } else if (streak >= MIN_DISTRACTION_MS) {
+            ++stats.distractionCount;
+            stats.longestDistractionMs = std::max(stats.longestDistractionMs, streak);
         }
-
-        // accumulate time AFTER handling transition
-        if (currentFocus) {
-            currentFocusTime += e.durationMs;
-        } else {
-            currentDistractionTime += e.durationMs;
-        }
-
-        previousFocus = currentFocus;
-    }
-
-    // finalize last streak
-    if (previousFocus) {
-        maxFocus = std::max(maxFocus, currentFocusTime);
-    } else if (currentDistractionTime >= MIN_DISTRACTION_MS) {
-        distractionCount++;
-        maxDistraction =
-            std::max(maxDistraction, currentDistractionTime);
-    }
-
-    return {
-        distractionCount,
-        maxDistraction,
-        maxFocus
     };
-}
 
+    for (const WindowEvent &e : events_) {
+        if (e.isNeutral())
+            continue;
+        const bool focus = matcher.matches(QString::fromStdString(e.appId),
+                                           QString::fromStdString(e.windowClass),
+                                           QString::fromStdString(e.appName));
+        if (inFocus && *inFocus == focus) {
+            streak += e.durationMs;
+            continue;
+        }
+        closeStreak();
+        inFocus = focus;
+        streak = e.durationMs;
+    }
+    closeStreak();
+    return stats;
+}
