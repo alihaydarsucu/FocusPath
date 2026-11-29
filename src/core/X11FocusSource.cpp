@@ -1,5 +1,7 @@
 #include "X11FocusSource.h"
 
+#include "AppCatalog.h"
+
 #include <X11/Xatom.h>
 #include <X11/Xlib.h>
 #include <X11/Xutil.h>
@@ -44,7 +46,9 @@ FocusInfo X11FocusSource::current()
         return info;
 
     info.wmClass = windowClass(w);
-    info.appName = info.wmClass;
+    // Same human-readable name GNOME would report ("Belge Görüntüleyici",
+    // not "Evince"), resolved from the installed .desktop entries.
+    info.appName = AppCatalog::instance().displayName(QString(), info.wmClass);
     info.title = windowTitle(w);
     return info;
 }
