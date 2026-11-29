@@ -30,7 +30,8 @@ private:
     void buildRecentSessions();
     void clearLayout(QLayout *layout);
 
-    QVector<Workflow> workflows;
+    QVector<Workflow> workflows;   // finished sessions, newest first
+    int templateCount = 0;
 
     QLabel *greetingLabel{};
     QLabel *todayLabel{};

@@ -51,6 +51,8 @@ public:
     void setLogFile(const std::string &file);
     long getElapsedSeconds() const;
     void setElapsedSeconds(long seconds);
+    /// Minutes the session really ran (sessions can end early), else the plan.
+    long sessionMinutes() const;
     /// Turns this plan/template into a new session record starting now.
     void restampAsNewSession();
     /// File-system safe form of the date, e.g. "2026-11-29_03-15-42".

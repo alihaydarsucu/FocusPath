@@ -94,6 +94,10 @@ void Workflow::setElapsedSeconds(long seconds) {
     elapsedSeconds = seconds;
 }
 
+long Workflow::sessionMinutes() const {
+    return elapsedSeconds > 0 ? (elapsedSeconds + 30) / 60 : duration;
+}
+
 std::string Workflow::fileStamp() const {
     std::string s = date;
     for (char &ch : s) {

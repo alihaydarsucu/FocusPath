@@ -119,10 +119,10 @@ DashboardPage::DashboardPage(QWidget *parent)
             .arg(Theme::hex(Theme::textPrimary())));
     auto *heroSub = new QLabel("Pick the apps to track, set a timer and dive in.");
     heroSub->setProperty("role", "subtitle");
+    heroSub->setWordWrap(true);
     heroText->addWidget(heroTitle);
     heroText->addWidget(heroSub);
-    heroLayout->addLayout(heroText);
-    heroLayout->addStretch();
+    heroLayout->addLayout(heroText, 1);
 
     auto *newSessionBtn = new QPushButton("New Session");
     newSessionBtn->setProperty("variant", "suggested");
@@ -170,13 +170,9 @@ DashboardPage::DashboardPage(QWidget *parent)
     scroll->setWidget(leftWrap);
     outer->addWidget(scroll, 1);
 
-    // ---- Right column (week summary) -----------------------------------
-    auto *right = new QWidget();
-    right->setFixedWidth(320);
-    auto *rightLayout = new QVBoxLayout(right);
-    rightLayout->setContentsMargins(0, 0, 0, 0);
-    rightLayout->setSpacing(16);
-
+    // ---- Week summary ------------------------------------------------------
+    // Part of the single column (a fixed side column left too little room for
+    // the cards and clipped them on 1200 px windows).
     auto *weekCard = new QFrame();
     weekCard->setProperty("card", true);
     auto *weekLayout = new QVBoxLayout(weekCard);
@@ -198,12 +194,11 @@ DashboardPage::DashboardPage(QWidget *parent)
     weekLayout->addWidget(weekFocusCaption);
 
     chart = new WeeklyBarChart();
+    chart->setFixedHeight(130);
     weekLayout->addWidget(chart);
     weekLayout->addSpacing(4);
 
-    rightLayout->addWidget(weekCard);
-    rightLayout->addStretch();
-    outer->addWidget(right);
+    left->insertWidget(left->indexOf(recentTitle), weekCard);
 }
 
 void DashboardPage::showEvent(QShowEvent *event)
@@ -222,16 +217,25 @@ void DashboardPage::loadWorkflows()
     if (!d.exists())
         return;
 
-    const QStringList files = d.entryList(QStringList() << "*.json", QDir::Files,
-                                          QDir::Time | QDir::Reversed);
+    templateCount = 0;
+    const QStringList files = d.entryList(QStringList() << "*.json", QDir::Files);
     for (const QString &fileName : files) {
         try {
-            workflows.append(Workflow::loadWorkflowFromFile(d.filePath(fileName)));
+            Workflow wf = Workflow::loadWorkflowFromFile(d.filePath(fileName));
+            if (wf.getIsFavorite())
+                ++templateCount;          // templates are plans, not sessions
+            else
+                workflows.append(std::move(wf));
         } catch (const std::exception &e) {
             qWarning() << "[Dashboard] Failed to load workflow" << fileName << e.what();
         }
     }
+    // Newest first ("yyyy-MM-dd HH:mm:ss" sorts chronologically as text).
+    std::sort(workflows.begin(), workflows.end(), [](const Workflow &a, const Workflow &b) {
+        return a.getDate() > b.getDate();
+    });
 }
+
 
 void DashboardPage::refreshStats()
 {
@@ -248,13 +252,10 @@ void DashboardPage::refreshStats()
     long weekMinutes = 0;
     long longest = 0;
     int weekSessions = 0;
-    int favorites = 0;
+    const int favorites = templateCount;
     QVector<double> minutesByDay(7, 0.0);
 
     for (const Workflow &wf : workflows) {
-        if (wf.getIsFavorite())
-            ++favorites;
-
         const QDate d = QDateTime::fromString(QString::fromStdString(wf.getDate()),
                                               "yyyy-MM-dd HH:mm:ss").date();
         if (!d.isValid())
@@ -262,9 +263,10 @@ void DashboardPage::refreshStats()
 
         const int offset = weekStart.daysTo(d);
         if (offset >= 0 && offset < 7 && d <= today) {
-            weekMinutes += wf.getDuration();
-            minutesByDay[offset] += wf.getDuration();
-            longest = std::max(longest, wf.getDuration());
+            const long minutes = wf.sessionMinutes();
+            weekMinutes += minutes;
+            minutesByDay[offset] += minutes;
+            longest = std::max(longest, minutes);
             ++weekSessions;
         }
     }
@@ -278,8 +280,8 @@ void DashboardPage::refreshStats()
     templatesCard->setCaption(favorites == 1 ? "saved template" : "saved templates");
 
     weekFocusBig->setText(formatMinutes(weekMinutes));
-    weekFocusCaption->setText(weekMinutes > 0 ? "focused so far this week"
-                                              : "no focus time yet this week");
+    weekFocusCaption->setText(weekMinutes > 0 ? "in focus sessions this week"
+                                              : "no focus sessions yet this week");
 
     const QStringList days = {"Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"};
     chart->setData(days, minutesByDay, "m", today.dayOfWeek() - 1);
@@ -337,10 +339,10 @@ void DashboardPage::buildRecentSessions()
                 .arg(colorForWorkflow(name).name()));
         auto *avatarLabel = new QLabel(avatar);
         avatarLabel->setAlignment(Qt::AlignCenter);
-        avatarLabel->setStyleSheet(
-            "background:transparent; border:none; color:white; font-size:18px; font-weight:700;");
         const QString emoji = QString::fromStdString(wf.getIcon());
-        avatarLabel->setText(emoji.isEmpty() ? name.left(1).toUpper() : emoji);
+        const QString badge = emoji.isEmpty() ? name.left(1).toUpper() : emoji;
+        avatarLabel->setText(badge);
+        avatarLabel->setStyleSheet(Theme::badgeTextCss(badge, 20));
         auto *avatarLayout = new QVBoxLayout(avatar);
         avatarLayout->setContentsMargins(0, 0, 0, 0);
         avatarLayout->addWidget(avatarLabel);
@@ -375,7 +377,7 @@ void DashboardPage::buildRecentSessions()
         textBox->addWidget(metaLabel);
         rowLayout->addLayout(textBox, 1);
 
-        auto *duration = new QLabel(formatMinutes(wf.getDuration()));
+        auto *duration = new QLabel(formatMinutes(wf.sessionMinutes()));
         duration->setStyleSheet(
             QString("font-size:14px; font-weight:700; color:%1;")
                 .arg(Theme::hex(Theme::accent())));
