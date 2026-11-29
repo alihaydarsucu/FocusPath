@@ -75,6 +75,16 @@ QPushButton *Sidebar::makeNavButton(const QString &icon, const QString &text, in
     return button;
 }
 
+void Sidebar::clearSelection()
+{
+    currentIndex = -1;
+    for (QPushButton *b : buttons) {
+        b->setAutoExclusive(false); // an exclusive group can't be fully unchecked
+        b->setChecked(false);
+        b->setAutoExclusive(true);
+    }
+}
+
 void Sidebar::setCurrentIndex(int index)
 {
     if (index < 0 || index >= buttons.size())

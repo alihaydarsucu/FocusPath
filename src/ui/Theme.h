@@ -159,6 +159,7 @@ inline QString appStyleSheet()
         "  background:transparent; color:%4; font-size:14px; font-weight:500;"
         "}"
         "QPushButton[nav=\"true\"]:hover { background:%5; }"
+        "QPushButton[nav=\"true\"]:disabled { background:transparent; color:#a8a7ac; }"
         "QPushButton[nav=\"true\"]:checked {"
         "  background:%6; color:%7; font-weight:700;"
         "}"
@@ -256,8 +257,12 @@ inline QString appStyleSheet()
     // Check boxes --------------------------------------------------------
     qss += QString(
         "QCheckBox { spacing:8px; color:%1; }"
-        "QCheckBox::indicator { width:18px; height:18px; }"
-    ).arg(Txt);
+        "QCheckBox::indicator { width:16px; height:16px; border:1px solid %2;"
+        "  border-radius:4px; background:%3; }"
+        "QCheckBox::indicator:hover { border-color:%4; }"
+        "QCheckBox::indicator:checked { background:%4; border-color:%4;"
+        "  image:url(:/pictures/check.svg); }"
+    ).arg(Txt, BdrS, View, A);
 
     // Tabs ---------------------------------------------------------------
     qss += QString(

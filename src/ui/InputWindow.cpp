@@ -102,6 +102,25 @@ InputWindow::InputWindow(QWidget *parent) : QWidget(parent)
             });
 }
 
+void InputWindow::addOutputPage(QWidget *page)
+{
+    outputPage = page;
+    stack->addWidget(page);
+}
+
+void InputWindow::showOutputPage()
+{
+    if (!outputPage)
+        return;
+    stack->setCurrentWidget(outputPage);
+    sidebar->clearSelection();
+}
+
+void InputWindow::setNavigationLocked(bool locked)
+{
+    sidebar->setEnabled(!locked);
+}
+
 void InputWindow::showDashboard()
 {
     qDebug() << "[InputWindow] showDashboard called";

@@ -16,6 +16,8 @@ public:
     explicit Sidebar(QWidget *parent = nullptr);
 
     void setCurrentIndex(int index);
+    /// No section highlighted (e.g. while a report or session is shown).
+    void clearSelection();
 
 signals:
     void pageRequested(int index);

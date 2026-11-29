@@ -19,6 +19,11 @@ public:
 
 public slots:
     void showDashboard();
+    /// Hosts the session/report screens next to the sidebar.
+    void addOutputPage(QWidget *page);
+    void showOutputPage();
+    /// While a session runs the sidebar is locked so the timer stays visible.
+    void setNavigationLocked(bool locked);
 
 signals:
     void requestOutputPage(Workflow &workflow);
@@ -31,4 +36,5 @@ signals:
 private:
     Sidebar *sidebar;
     QStackedWidget *stack;
+    QWidget *outputPage = nullptr;
 };
