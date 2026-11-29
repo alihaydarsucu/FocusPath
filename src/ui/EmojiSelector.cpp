@@ -16,14 +16,17 @@ namespace {
 /// Style for one emoji tile, switching between the idle and selected look.
 QString emojiTileStyle(bool selected)
 {
+    // The app stylesheet sets font-size on every QWidget, which overrides
+    // setFont(); the tile's own rule must carry the emoji font and size.
+    const QString font = QString("font-family:%1; font-size:30px;").arg(Theme::emojiFamilies());
     if (selected) {
-        return QString("QPushButton { background:%1; border:2px solid %2; border-radius:8px; }")
-            .arg(Theme::hex(Theme::accentSoft()), Theme::hex(Theme::accent()));
+        return QString("QPushButton { background:%1; border:2px solid %2; border-radius:8px; %3 }")
+            .arg(Theme::hex(Theme::accentSoft()), Theme::hex(Theme::accent()), font);
     }
     return QString("QPushButton { background:rgba(0,0,0,0.03); border:1px solid %1;"
-                   "  border-radius:8px; }"
+                   "  border-radius:8px; %2 }"
                    "QPushButton:hover { background:rgba(0,0,0,0.07); }")
-        .arg(Theme::hex(Theme::border()));
+        .arg(Theme::hex(Theme::border()), font);
 }
 
 } // namespace

@@ -6,6 +6,8 @@
 #include <QWidget>
 #include <QStackedWidget>
 #include <QSlider>
+#include <QHash>
+#include <QIcon>
 #include <QLabel>
 #include <QFrame>
 #include <QPushButton>
@@ -48,6 +50,7 @@ private:
     // Data
     QString selectedEmoji;
     QMap<QString, QString> appIconMap;
+    QHash<QString, QIcon> appIcons;
     QStringList selectedApps;
     
     // UI Setup Methods

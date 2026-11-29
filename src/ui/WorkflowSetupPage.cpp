@@ -173,9 +173,11 @@ WorkflowSetupPage::WorkflowSetupPage(QWidget *parent)
     rootLayout->addLayout(buttonLayout);
 
     // Tab switching ------------------------------------------------------
-    auto setMode = [this, actionButton, appSetupTab](int mode) {
+    auto setMode = [this, actionButton, appSetupTab, durationSetupTab](int mode) {
         stacked->setCurrentIndex(mode);
-        appSetupTab->setChecked(mode == 0);
+        // The tabs are an exclusive group: check the active one (unchecking
+        // the other is not possible and left "App Setup" highlighted).
+        (mode == 0 ? appSetupTab : durationSetupTab)->setChecked(true);
         if (mode == 0) {
             actionButton->setText("Next");
             actionButton->setIcon(IconProvider::tintedIcon("go-next-symbolic",
@@ -419,6 +421,7 @@ void WorkflowSetupPage::loadLinuxApps()
         QIcon appIcon = QFile::exists(icon) ? QIcon(icon) : QIcon::fromTheme(icon);
         if (appIcon.isNull())
             appIcon = QIcon::fromTheme("application-x-executable");
+        appIcons.insert(app.name, appIcon); // reused by the allowed-apps list
         auto *iconLabel = new QLabel();
         iconLabel->setPixmap(appIcon.pixmap(QSize(24, 24), devicePixelRatioF()));
         iconLabel->setAlignment(Qt::AlignCenter);
@@ -498,16 +501,14 @@ void WorkflowSetupPage::updateSelectedAppsList()
         itemLayout->setContentsMargins(8, 4, 8, 4);
         itemLayout->setSpacing(12);
 
-        // App icon
-        QIcon appIcon = QFile::exists(iconName)
-                            ? QIcon(iconName)
-                            : QIcon::fromTheme(iconName);
-        if (appIcon.isNull()) {
-            appIcon = QIcon(":/pictures/icons8-play-48.png");
-        }
+        // Same icon object as the suggestions list, so both always match.
+        QIcon appIcon = appIcons.value(appName);
+        if (appIcon.isNull())
+            appIcon = QFile::exists(iconName) ? QIcon(iconName) : QIcon::fromTheme(iconName);
+        if (appIcon.isNull())
+            appIcon = QIcon::fromTheme("application-x-executable");
         QLabel *iconLabel = new QLabel();
-        QPixmap pix = appIcon.pixmap(64, 64).scaled(24, 24, Qt::KeepAspectRatio, Qt::SmoothTransformation);
-        iconLabel->setPixmap(pix);
+        iconLabel->setPixmap(appIcon.pixmap(QSize(24, 24), devicePixelRatioF()));
         iconLabel->setAlignment(Qt::AlignCenter);
         iconLabel->setFixedSize(24, 24);
         itemLayout->addWidget(iconLabel);
