@@ -257,10 +257,7 @@ void EmojiSelector::populateEmojis()
         btn->setFixedSize(60, 60);
         
         // Set font for better emoji rendering
-        QFont font = btn->font();
-        font.setPointSize(28);
-        font.setFamily("Noto Color Emoji,Apple Color Emoji,Segoe UI Emoji,Sans Serif");
-        btn->setFont(font);
+        btn->setFont(Theme::emojiFont(30));
         
         btn->setStyleSheet(emojiTileStyle(m_filteredEmojis[i].emoji == m_selectedEmoji));
 
@@ -318,10 +315,7 @@ void EmojiSelector::filterEmojis(const QString &searchText)
         btn->setFixedSize(60, 60);
         
         // Set font for better emoji rendering
-        QFont font = btn->font();
-        font.setPointSize(28);
-        font.setFamily("Noto Color Emoji,Apple Color Emoji,Segoe UI Emoji,Sans Serif");
-        btn->setFont(font);
+        btn->setFont(Theme::emojiFont(30));
         
         btn->setStyleSheet(emojiTileStyle(m_filteredEmojis[i].emoji == m_selectedEmoji));
 

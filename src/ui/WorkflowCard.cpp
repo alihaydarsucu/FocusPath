@@ -24,7 +24,10 @@ void WorkflowCard::setupUI() {
     setProperty("card", true);
     setProperty("interactive", true);
     setAttribute(Qt::WA_StyledBackground, true);
-    setFixedSize(280, 232);
+    // Fixed width keeps the grid tidy; height follows the content so the app
+    // list is never squeezed.
+    setFixedWidth(280);
+    setMinimumHeight(232);
 
     QVBoxLayout *mainLayout = new QVBoxLayout(this);
     mainLayout->setContentsMargins(18, 16, 18, 18);
@@ -52,6 +55,7 @@ void WorkflowCard::setupUI() {
                                                  Theme::textSecondary(), 16));
     menuButton->setIconSize(QSize(16, 16));
     menuButton->setCursor(Qt::PointingHandCursor);
+    menuButton->setStyleSheet("QPushButton::menu-indicator { image:none; width:0; }");
 
     QMenu *menu = new QMenu(this);
     QAction *deleteAction = new QAction("Delete", menu);
@@ -140,8 +144,7 @@ void WorkflowCard::setData() {
         iconLabel->setPixmap(QPixmap());
         iconLabel->setText(workflowName.left(1).toUpper());
     }
-    iconLabel->setStyleSheet(
-        "border:none; background:transparent; font-size:20px; font-weight:700; color:white;");
+    iconLabel->setStyleSheet(Theme::badgeTextCss(iconLabel->text(), 22));
 }
 
 QColor WorkflowCard::getColorForWorkflow(const QString &name) {

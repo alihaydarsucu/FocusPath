@@ -76,8 +76,8 @@ WorkflowPage::WorkflowPage(QWidget *parent)
     iconLabel = new QLabel(this);
     iconLabel->setFixedSize(52, 52);
     iconLabel->setAlignment(Qt::AlignCenter);
-    iconLabel->setStyleSheet(QString("background:%1; border-radius:14px; font-size:26px;")
-                                 .arg(Theme::hex(Theme::accentSoft())));
+    iconLabel->setStyleSheet(QString("background:%1; border-radius:14px; font-family:%2; font-size:26px;")
+                                 .arg(Theme::hex(Theme::accentSoft()), Theme::emojiFamilies()));
     auto *titles = new QVBoxLayout;
     titles->setSpacing(2);
     nameLabel = new QLabel(this);

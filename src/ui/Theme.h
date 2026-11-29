@@ -328,6 +328,39 @@ inline void applyFont(QApplication *app)
 }
 
 // ---------------------------------------------------------------------------
+// Emoji
+// ---------------------------------------------------------------------------
+// A stylesheet "font-size" builds a new font and drops the application's
+// fallback list, so color emoji (🧠, 🎯...) render as empty boxes. Labels that
+// show a session icon must name the emoji font explicitly.
+
+inline QString emojiFamilies()
+{
+    return QStringLiteral("'Noto Color Emoji', 'Apple Color Emoji', 'Segoe UI Emoji'");
+}
+
+/// Style for the text inside a colored session badge: the emoji when there is
+/// one, otherwise a bold white initial.
+inline QString badgeTextCss(const QString &text, int px)
+{
+    const bool letter = !text.isEmpty() && text.at(0).isLetterOrNumber();
+    if (letter)
+        return QString("background:transparent; border:none; color:white;"
+                       " font-size:%1px; font-weight:700;").arg(px);
+    return QString("background:transparent; border:none; font-family:%1; font-size:%2px;")
+        .arg(emojiFamilies()).arg(px);
+}
+
+inline QFont emojiFont(int px)
+{
+    QFont f;
+    f.setFamilies({QStringLiteral("Noto Color Emoji"), QStringLiteral("Apple Color Emoji"),
+                   QStringLiteral("Segoe UI Emoji")});
+    f.setPixelSize(px);
+    return f;
+}
+
+// ---------------------------------------------------------------------------
 // One-shot setup
 // ---------------------------------------------------------------------------
 
