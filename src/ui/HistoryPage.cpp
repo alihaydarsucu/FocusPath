@@ -178,8 +178,7 @@ void HistoryPage::loadWorkflowHistory() {
         return;
     }
 
-    // Get all JSON files sorted by name (which is the timestamp)
-    QStringList files = dir.entryList(QStringList() << "*.json", QDir::Files, QDir::Time | QDir::Reversed);
+    QStringList files = dir.entryList(QStringList() << "*.json", QDir::Files);
 
     allWorkflows.clear();
     workflowFileMap.clear();
@@ -189,12 +188,17 @@ void HistoryPage::loadWorkflowHistory() {
 
         try {
             Workflow wf = Workflow::loadWorkflowFromFile(filePath);
+            if (wf.getIsFavorite())
+                continue; // templates live on the Templates page
             allWorkflows.append(wf);
             workflowFileMap[QString::fromStdString(wf.getDate())] = filePath;
         } catch (const std::exception &e) {
             qWarning() << "Failed to load workflow:" << fileName << "-" << e.what();
         }
     }
+    std::sort(allWorkflows.begin(), allWorkflows.end(), [](const Workflow &a, const Workflow &b) {
+        return a.getDate() > b.getDate(); // newest first
+    });
 }
 
 void HistoryPage::calculateWeeklyStats() {
@@ -206,7 +210,7 @@ void HistoryPage::calculateWeeklyStats() {
     for (const Workflow &wf : allWorkflows) {
         const QDate wfDate = workflowDate(wf);
         if (wfDate.isValid() && wfDate >= weekStart && wfDate <= today) {
-            totalFocusTimeMs += wf.getDuration() * 60 * 1000;  // Convert minutes to ms
+            totalFocusTimeMs += wf.sessionMinutes() * 60 * 1000;
         }
     }
 
@@ -224,7 +228,7 @@ void HistoryPage::displayWeeklyOverview() {
             continue;
         const int offset = weekStart.daysTo(d);
         if (offset >= 0 && offset < 7)
-            minutesByDay[offset] += wf.getDuration();
+            minutesByDay[offset] += wf.sessionMinutes();
     }
 
     const QStringList days = {"Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"};
@@ -315,9 +319,9 @@ void HistoryPage::displaySessionsList() {
         QLabel *iconLabel = new QLabel();
         iconLabel->setAlignment(Qt::AlignCenter);
         const QString emoji = QString::fromStdString(wf.getIcon());
-        iconLabel->setText(emoji.isEmpty() ? name.left(1).toUpper() : emoji);
-        iconLabel->setStyleSheet(
-            "border:none; background:transparent; font-size:20px; font-weight:700; color:white;");
+        const QString badge = emoji.isEmpty() ? name.left(1).toUpper() : emoji;
+        iconLabel->setText(badge);
+        iconLabel->setStyleSheet(Theme::badgeTextCss(badge, 22));
         QVBoxLayout *iconLayout = new QVBoxLayout(iconCircle);
         iconLayout->setContentsMargins(0, 0, 0, 0);
         iconLayout->addWidget(iconLabel);
@@ -353,7 +357,7 @@ void HistoryPage::displaySessionsList() {
         sessionLayout->addLayout(contentLayout, 1);
 
         // Duration.
-        QLabel *durationLabel = new QLabel(formatMinutes(wf.getDuration()));
+        QLabel *durationLabel = new QLabel(formatMinutes(wf.sessionMinutes()));
         durationLabel->setStyleSheet(
             QString("font-size:14px; font-weight:700; color:%1;")
                 .arg(Theme::hex(Theme::accent())));
