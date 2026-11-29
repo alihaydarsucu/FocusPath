@@ -1,4 +1,5 @@
 #include "DashboardPage.h"
+#include "AppPaths.h"
 
 #include "SummaryCard.h"
 #include "WeeklyBarChart.h"
@@ -215,7 +216,7 @@ void DashboardPage::showEvent(QShowEvent *event)
 
 void DashboardPage::loadWorkflows()
 {
-    const QString dir = QCoreApplication::applicationDirPath() + "/workflows";
+    const QString dir = AppPaths::workflowsDir();
     QDir d(dir);
     workflows.clear();
     if (!d.exists())

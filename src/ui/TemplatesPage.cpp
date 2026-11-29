@@ -1,4 +1,5 @@
 #include "TemplatesPage.h"
+#include "AppPaths.h"
 #include "Theme.h"
 #include "IconProvider.h"
 #include <QVBoxLayout>
@@ -96,26 +97,7 @@ void TemplatesPage::loadFavoriteWorkflows() {
     allWorkflows.clear();
     workflowFileMap.clear();
     
-    // Resolve workflows directory (works both from build/ and source root)
-    QString appDir = QCoreApplication::applicationDirPath();
-    QStringList candidateDirs {
-        appDir + "/workflows",
-        QDir(appDir).absoluteFilePath("../workflows"),
-        QDir(appDir).absoluteFilePath("../../workflows")
-    };
-
-    QString workflowsDir;
-    for (const QString &cand : candidateDirs) {
-        if (QDir(cand).exists()) {
-            workflowsDir = QDir(cand).absolutePath();
-            break;
-        }
-    }
-
-    if (workflowsDir.isEmpty()) {
-        qDebug() << "Workflows directory not found in candidates:" << candidateDirs;
-        return;
-    }
+    const QString workflowsDir = AppPaths::workflowsDir();
 
     QDir dir(workflowsDir);
 

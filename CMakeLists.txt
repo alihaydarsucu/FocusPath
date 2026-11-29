@@ -27,6 +27,8 @@ find_package(X11 REQUIRED)
 set(PROJECT_SOURCES
     src/main.cpp
 
+    src/core/AppPaths.h
+
     src/ui/Theme.h
 
     src/ui/IconProvider.cpp

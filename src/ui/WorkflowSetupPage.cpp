@@ -1,4 +1,5 @@
 #include "WorkflowSetupPage.h"
+#include "AppPaths.h"
 #include "EmojiSelector.h"
 #include "Theme.h"
 #include "IconProvider.h"
@@ -667,7 +668,7 @@ void WorkflowSetupPage::createWorkflow(int totalMinutes, bool isFavorite)
     w.setIcon(selectedEmoji.toStdString());
 
     // Create workflows directory
-    QString workflowsDir = QCoreApplication::applicationDirPath() + "/workflows";
+    QString workflowsDir = AppPaths::workflowsDir();
     QDir dir;
     if (!dir.exists(workflowsDir)) {
         dir.mkpath(workflowsDir);

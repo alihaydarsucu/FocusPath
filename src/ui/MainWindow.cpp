@@ -1,6 +1,7 @@
 
 #include "MainWindow.h"
 #include "HeaderBar.h"
+#include "AppPaths.h"
 #include "Theme.h"
 
 #include <QCoreApplication>
@@ -78,10 +79,7 @@ MainWindow::MainWindow(QWidget *parent)
     setCentralWidget(frame);
 
     // Logs directory.
-    const QString logsDir = QCoreApplication::applicationDirPath() + "/logs";
-    QDir dir;
-    if (!dir.exists(logsDir))
-        dir.mkpath(logsDir);
+    const QString logsDir = AppPaths::logsDir();
 
     controller = new SystemController(logsDir + "/", this);
 

@@ -1,4 +1,5 @@
 #include "OutputWindow.h"
+#include "AppPaths.h"
 
 #include "Workflow.h"
 #include "EfficiencyMeter.hpp"
@@ -43,7 +44,7 @@ OutputWindow::OutputWindow(QWidget *parent)
     });
     mainLayout->addWidget(stacked,1);
 
-    logsDir = QCoreApplication::applicationDirPath() + "/logs";
+    logsDir = AppPaths::logsDir();
 
 }
 void OutputWindow::onWorkflowReady(Workflow &workflow)
@@ -206,8 +207,7 @@ SessionData OutputWindow::buildSessionData(const EfficiencyMeter &meter) const
 
 void OutputWindow::saveChartsToDisk(const SessionCharts &charts, const QString &wfDate)
 {
-    const QString resultsDir = QCoreApplication::applicationDirPath() + "/results";
-    QDir().mkpath(resultsDir);
+    const QString resultsDir = AppPaths::resultsDir();
 
     QString safeDate = wfDate;
     safeDate.replace(" ", "_");

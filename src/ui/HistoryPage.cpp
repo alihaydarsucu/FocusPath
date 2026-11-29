@@ -1,4 +1,5 @@
 #include "HistoryPage.h"
+#include "AppPaths.h"
 #include "Theme.h"
 #include "IconProvider.h"
 #include "WeeklyBarChart.h"
@@ -169,7 +170,7 @@ void HistoryPage::setupUI() {
 }
 
 void HistoryPage::loadWorkflowHistory() {
-    QString workflowsDir = QCoreApplication::applicationDirPath() + "/workflows";
+    QString workflowsDir = AppPaths::workflowsDir();
     QDir dir(workflowsDir);
 
     if (!dir.exists()) {
