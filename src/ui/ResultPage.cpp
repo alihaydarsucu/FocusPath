@@ -1,20 +1,68 @@
 #include "ResultPage.h"
 
-#include "Theme.h"
+#include "AppPaths.h"
 #include "IconProvider.h"
+#include "ProgressRing.h"
+#include "ReportCharts.h"
 #include "SummaryCard.h"
+#include "Theme.h"
+#include "Workflow.h"
 
+#include <QDateTime>
+#include <QDesktopServices>
+#include <QDir>
 #include <QFrame>
 #include <QGridLayout>
 #include <QHBoxLayout>
 #include <QLabel>
-#include <QPixmap>
 #include <QPushButton>
 #include <QScrollArea>
-#include <QSizePolicy>
-#include <QStringList>
-#include <QSvgRenderer>
+#include <QStackedWidget>
+#include <QUrl>
 #include <QVBoxLayout>
+
+namespace {
+
+QFrame *card(QWidget *parent = nullptr)
+{
+    auto *c = new QFrame(parent);
+    c->setProperty("card", true);
+    return c;
+}
+
+QLabel *sectionTitle(const QString &text)
+{
+    auto *l = new QLabel(text);
+    l->setProperty("role", "section");
+    return l;
+}
+
+QWidget *legend()
+{
+    auto *w = new QWidget;
+    auto *l = new QHBoxLayout(w);
+    l->setContentsMargins(0, 0, 0, 0);
+    l->setSpacing(16);
+    const struct { SessionSegment::Kind kind; const char *text; } items[] = {
+        {SessionSegment::OnTask, "On task"},
+        {SessionSegment::OffTask, "Off task"},
+        {SessionSegment::Away, "Away / not counted"},
+    };
+    for (const auto &it : items) {
+        auto *dot = new QLabel;
+        dot->setFixedSize(10, 10);
+        dot->setStyleSheet(QString("background:%1; border-radius:5px;")
+                               .arg(Theme::hex(ReportFormat::colorFor(it.kind))));
+        auto *t = new QLabel(it.text);
+        t->setProperty("role", "dim");
+        l->addWidget(dot);
+        l->addWidget(t);
+    }
+    l->addStretch();
+    return w;
+}
+
+} // namespace
 
 ResultPage::ResultPage(QWidget *parent)
     : QWidget(parent)
@@ -24,226 +72,238 @@ ResultPage::ResultPage(QWidget *parent)
 
 void ResultPage::setupUI()
 {
-    auto *rootLayout = new QVBoxLayout(this);
-    rootLayout->setContentsMargins(0, 0, 0, 0);
-    rootLayout->setSpacing(0);
+    auto *root = new QVBoxLayout(this);
+    root->setContentsMargins(0, 0, 0, 0);
+    root->setSpacing(0);
 
-    // ---- Scrollable content -------------------------------------------
-    auto *scrollArea = new QScrollArea(this);
-    scrollArea->setWidgetResizable(true);
-    scrollArea->setFrameShape(QFrame::NoFrame);
-    scrollArea->setHorizontalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
+    auto *scroll = new QScrollArea(this);
+    scroll->setWidgetResizable(true);
+    scroll->setFrameShape(QFrame::NoFrame);
+    scroll->setHorizontalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
 
-    auto *content = new QWidget();
+    auto *content = new QWidget;
+    content->setObjectName("ReportContent");
     auto *layout = new QVBoxLayout(content);
     layout->setContentsMargins(28, 24, 28, 28);
-    layout->setSpacing(18);
+    layout->setSpacing(16);
 
-    // Header.
-    auto *titleLayout = new QVBoxLayout();
-    titleLayout->setSpacing(2);
-
+    // Header ------------------------------------------------------------
     auto *title = new QLabel("Session report");
     title->setProperty("role", "heading");
-
-    auto *metaRow = new QHBoxLayout();
-    metaRow->setSpacing(8);
     workflowNameLabel = new QLabel("—");
-    workflowNameLabel->setStyleSheet(
-        QString("font-size:13px; font-weight:700; color:%1;")
-            .arg(Theme::hex(Theme::textSecondary())));
-    statusLabel = new QLabel("Awaiting workflow results");
-    statusLabel->setProperty("role", "dim");
-    metaRow->addWidget(workflowNameLabel);
-    metaRow->addWidget(statusLabel);
-    metaRow->addStretch();
+    workflowNameLabel->setStyleSheet(QString("font-size:14px; font-weight:700; color:%1;")
+                                         .arg(Theme::hex(Theme::textSecondary())));
+    metaLabel = new QLabel;
+    metaLabel->setProperty("role", "dim");
+    auto *meta = new QHBoxLayout;
+    meta->setSpacing(10);
+    meta->addWidget(workflowNameLabel);
+    meta->addWidget(metaLabel, 1);
+    layout->addWidget(title);
+    layout->addLayout(meta);
 
-    titleLayout->addWidget(title);
-    titleLayout->addLayout(metaRow);
-    layout->addLayout(titleLayout);
+    bodyStack = new QStackedWidget;
+    layout->addWidget(bodyStack, 1);
 
-    // Metric cards (3 x 2).
-    auto *grid = new QGridLayout();
-    grid->setHorizontalSpacing(16);
-    grid->setVerticalSpacing(16);
+    // Report body ---------------------------------------------------------
+    reportBody = new QWidget;
+    auto *body = new QVBoxLayout(reportBody);
+    body->setContentsMargins(0, 4, 0, 0);
+    body->setSpacing(16);
 
-    focusCard = new SummaryCard("Focused time", "—", "time in tracked apps",
-                                "appointment-new-symbolic");
-    unfocusCard = new SummaryCard("Unfocused time", "—", "time elsewhere",
-                                  "appointment-missed-symbolic");
-    focusRateCard = new SummaryCard("Focus rate", "—", "share of the session",
-                                    "object-select-symbolic");
-    distractionCard = new SummaryCard("Distractions", "—", "context switches",
+    auto *top = new QHBoxLayout;
+    top->setSpacing(16);
+
+    auto *ringCard = card();
+    auto *rl = new QVBoxLayout(ringCard);
+    rl->setContentsMargins(18, 16, 18, 16);
+    auto *ringTitle = sectionTitle("Focus rate");
+    focusRing = new ProgressRing(ringCard);
+    focusRing->setFixedSize(190, 190);
+    rl->addWidget(ringTitle);
+    rl->addWidget(focusRing, 1, Qt::AlignCenter);
+    ringCard->setMinimumWidth(240);
+    top->addWidget(ringCard);
+
+    auto *metrics = new QGridLayout;
+    metrics->setSpacing(16);
+    focusCard = new SummaryCard("Focused", "—", "in allowed apps", "appointment-new-symbolic");
+    offTaskCard = new SummaryCard("Off task", "—", "in other apps", "appointment-missed-symbolic");
+    distractionCard = new SummaryCard("Distractions", "—", "switches away for 5 s or more",
                                       "dialog-warning-symbolic");
-    longestFocusCard = new SummaryCard("Longest focus", "—", "uninterrupted",
+    longestFocusCard = new SummaryCard("Longest focus", "—", "without leaving allowed apps",
                                        "media-playback-start-symbolic");
-    longestDistractCard = new SummaryCard("Longest distraction", "—", "away from task",
-                                          "media-playback-pause-symbolic");
+    metrics->addWidget(focusCard, 0, 0);
+    metrics->addWidget(offTaskCard, 0, 1);
+    metrics->addWidget(distractionCard, 1, 0);
+    metrics->addWidget(longestFocusCard, 1, 1);
+    metrics->setColumnStretch(0, 1);
+    metrics->setColumnStretch(1, 1);
+    top->addLayout(metrics, 1);
+    body->addLayout(top);
 
-    grid->addWidget(focusCard, 0, 0);
-    grid->addWidget(unfocusCard, 0, 1);
-    grid->addWidget(focusRateCard, 0, 2);
-    grid->addWidget(distractionCard, 1, 0);
-    grid->addWidget(longestFocusCard, 1, 1);
-    grid->addWidget(longestDistractCard, 1, 2);
-    for (int c = 0; c < 3; ++c)
-        grid->setColumnStretch(c, 1);
+    auto *tlCard = card();
+    auto *tl = new QVBoxLayout(tlCard);
+    tl->setContentsMargins(18, 16, 18, 16);
+    tl->setSpacing(10);
+    tl->addWidget(sectionTitle("Timeline"));
+    timeline = new SessionTimeline(tlCard);
+    tl->addWidget(timeline);
+    tl->addWidget(legend());
+    body->addWidget(tlCard);
 
-    layout->addLayout(grid);
+    auto *appCard = card();
+    auto *al = new QVBoxLayout(appCard);
+    al->setContentsMargins(18, 16, 18, 16);
+    al->setSpacing(10);
+    al->addWidget(sectionTitle("Time per app"));
+    appBars = new AppUsageBars(appCard);
+    al->addWidget(appBars);
+    body->addWidget(appCard);
 
-    auto makeChartCard = [](const QString &title, const QString &iconName, int chartHeight,
-                            QSvgWidget *&out) -> QFrame * {
-        auto *card = new QFrame();
-        card->setProperty("card", true);
-        auto *cardLayout = new QVBoxLayout(card);
-        cardLayout->setContentsMargins(18, 16, 18, 18);
-        cardLayout->setSpacing(10);
-
-        auto *head = new QHBoxLayout();
-        head->setSpacing(8);
-        auto *icon = new QLabel();
-        icon->setPixmap(IconProvider::tintedPixmap(iconName, Theme::accent(), 16));
-        auto *label = new QLabel(title);
-        label->setProperty("role", "section");
-        head->addWidget(icon);
-        head->addWidget(label);
-        head->addStretch();
-        cardLayout->addLayout(head);
-
-        out = new QSvgWidget(card);
-        out->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Fixed);
-        out->setFixedHeight(chartHeight);
-        cardLayout->addWidget(out);
-        return card;
-    };
-
-    layout->addWidget(makeChartCard("Usage table", "view-list-symbolic", 340, usageChart));
-    layout->addWidget(makeChartCard("Timeline", "document-open-recent-symbolic", 340, timelineChart));
-
-    auto *chartRow = new QHBoxLayout();
-    chartRow->setSpacing(16);
-    chartRow->addWidget(makeChartCard("App distribution", "view-app-grid-symbolic", 300, pieChart), 1);
-    chartRow->addWidget(makeChartCard("Attention stats", "power-profile-performance-symbolic",
-                                      300, statsChart), 1);
-    layout->addLayout(chartRow);
-
-    // Session details.
-    auto *detailsCard = new QFrame();
-    detailsCard->setProperty("card", true);
-    auto *detailsLayout = new QVBoxLayout(detailsCard);
-    detailsLayout->setContentsMargins(18, 16, 18, 18);
-    detailsLayout->setSpacing(12);
-
-    auto *detailsTitle = new QLabel("Session details");
-    detailsTitle->setProperty("role", "section");
-    detailsLayout->addWidget(detailsTitle);
-
-    auto *detailsGrid = new QGridLayout();
-    detailsGrid->setHorizontalSpacing(16);
-    detailsGrid->setVerticalSpacing(10);
-    detailsGrid->setColumnStretch(1, 1);
-
-    auto *appsTitle = new QLabel("Tracked apps");
+    auto *details = card();
+    auto *dl = new QGridLayout(details);
+    dl->setContentsMargins(18, 14, 18, 14);
+    dl->setHorizontalSpacing(16);
+    dl->setVerticalSpacing(8);
+    dl->setColumnStretch(1, 1);
+    auto *appsTitle = new QLabel("Allowed apps");
     appsTitle->setProperty("role", "dim");
     appsLabel = new QLabel("—");
     appsLabel->setWordWrap(true);
-    appsLabel->setTextInteractionFlags(Qt::TextSelectableByMouse);
-
     auto *logTitle = new QLabel("Log file");
     logTitle->setProperty("role", "dim");
     logPathLabel = new QLabel("—");
     logPathLabel->setWordWrap(true);
     logPathLabel->setTextInteractionFlags(Qt::TextSelectableByMouse);
+    dl->addWidget(appsTitle, 0, 0, Qt::AlignTop);
+    dl->addWidget(appsLabel, 0, 1);
+    dl->addWidget(logTitle, 1, 0, Qt::AlignTop);
+    dl->addWidget(logPathLabel, 1, 1);
+    body->addWidget(details);
+    body->addStretch();
+    bodyStack->addWidget(reportBody);
 
-    detailsGrid->addWidget(appsTitle, 0, 0, Qt::AlignTop);
-    detailsGrid->addWidget(appsLabel, 0, 1);
-    detailsGrid->addWidget(logTitle, 1, 0, Qt::AlignTop);
-    detailsGrid->addWidget(logPathLabel, 1, 1);
-    detailsLayout->addLayout(detailsGrid);
+    // Empty state ---------------------------------------------------------
+    auto *empty = card();
+    auto *el = new QVBoxLayout(empty);
+    el->setContentsMargins(24, 40, 24, 40);
+    el->setSpacing(8);
+    auto *emptyIcon = new QLabel;
+    emptyIcon->setPixmap(IconProvider::tintedPixmap("document-open-recent-symbolic",
+                                                    Theme::textMuted(), 32));
+    emptyIcon->setAlignment(Qt::AlignCenter);
+    auto *emptyTitle = new QLabel("Nothing to report");
+    emptyTitle->setProperty("role", "section");
+    emptyTitle->setAlignment(Qt::AlignCenter);
+    emptyText = new QLabel;
+    emptyText->setProperty("role", "dim");
+    emptyText->setAlignment(Qt::AlignCenter);
+    emptyText->setWordWrap(true);
+    el->addWidget(emptyIcon);
+    el->addWidget(emptyTitle);
+    el->addWidget(emptyText);
+    auto *emptyWrap = new QWidget;
+    auto *ew = new QVBoxLayout(emptyWrap);
+    ew->setContentsMargins(0, 4, 0, 0);
+    ew->addWidget(empty);
+    ew->addStretch();
+    bodyStack->addWidget(emptyWrap);
 
-    layout->addWidget(detailsCard);
-    layout->addStretch();
+    scroll->setWidget(content);
+    root->addWidget(scroll, 1);
 
-    scrollArea->setWidget(content);
-    rootLayout->addWidget(scrollArea, 1);
-
-    // ---- Footer --------------------------------------------------------
+    // Footer ------------------------------------------------------------
     auto *footer = new QWidget(this);
-    auto *footerLayout = new QHBoxLayout(footer);
-    footerLayout->setContentsMargins(28, 12, 28, 18);
-
+    auto *fl = new QHBoxLayout(footer);
+    fl->setContentsMargins(28, 12, 28, 18);
+    saveBtn = new QPushButton("Save image");
+    saveBtn->setIcon(IconProvider::tintedIcon("document-save-symbolic", Theme::textPrimary(), 16));
+    saveBtn->setCursor(Qt::PointingHandCursor);
+    connect(saveBtn, &QPushButton::clicked, this, &ResultPage::saveImage);
     auto *backBtn = new QPushButton("Back to dashboard");
     backBtn->setProperty("variant", "suggested");
     backBtn->setIcon(IconProvider::tintedIcon("go-previous-symbolic", QColor("#ffffff"), 16));
     backBtn->setCursor(Qt::PointingHandCursor);
     connect(backBtn, &QPushButton::clicked, this, &ResultPage::backRequested);
-
-    footerLayout->addStretch();
-    footerLayout->addWidget(backBtn);
-    rootLayout->addWidget(footer);
-}
-
-void ResultPage::showResults(const AppUsageAnalyzer::AppUsageResult &usage,
-                             const AttentionAnalyzer::AttentionStats &attention,
-                             const QString &logFile,
-                             const std::vector<std::string> &trackedApps,
-                             const SessionCharts &charts)
-{
-    statusLabel->setText("Analysis complete");
-
-    focusCard->setValue(formatMs(usage.listedTime));
-    unfocusCard->setValue(formatMs(usage.unlistedTime));
-    focusRateCard->setValue(QString::number(usage.listedPercent, 'f', 1) + "%");
-    focusRateCard->setCaption(QString("unfocused %1%").arg(usage.unlistedPercent, 0, 'f', 1));
-    distractionCard->setValue(QString::number(attention.distractionCount));
-    longestFocusCard->setValue(formatMs(attention.longestFocusMs));
-    longestDistractCard->setValue(formatMs(attention.longestDistractionMs));
-
-    QStringList apps;
-    for (const auto &a : trackedApps)
-        apps << QString::fromStdString(a);
-    appsLabel->setText(apps.isEmpty() ? "No tracked apps (all apps counted)" : apps.join(", "));
-    logPathLabel->setText(logFile);
-
-    auto loadSvg = [](QSvgWidget *w, const std::string &svg) {
-        if (!w)
-            return;
-        QByteArray arr(svg.c_str(), static_cast<int>(svg.size()));
-        w->load(arr);
-        if (auto *renderer = w->renderer())
-            renderer->setAspectRatioMode(Qt::KeepAspectRatio);
-    };
-
-    loadSvg(usageChart, charts.usageTable.svgContent);
-    loadSvg(timelineChart, charts.timeline.svgContent);
-    loadSvg(pieChart, charts.pieChart.svgContent);
-    loadSvg(statsChart, charts.statsBox.svgContent);
-}
-
-void ResultPage::showMessage(const QString &message)
-{
-    statusLabel->setText(message);
-}
-
-QString ResultPage::formatMs(long long ms)
-{
-    if (ms <= 0) return "0s";
-    long long seconds = ms / 1000;
-    long long minutes = seconds / 60;
-    long long hours = minutes / 60;
-    seconds %= 60;
-    minutes %= 60;
-
-    if (hours > 0) {
-        return QString("%1h %2m %3s").arg(hours).arg(minutes, 2, 10, QChar('0')).arg(seconds, 2, 10, QChar('0'));
-    }
-    if (minutes > 0) {
-        return QString("%1m %2s").arg(minutes).arg(seconds, 2, 10, QChar('0'));
-    }
-    return QString::number(seconds) + "s";
+    fl->addWidget(saveBtn);
+    fl->addStretch();
+    fl->addWidget(backBtn);
+    root->addWidget(footer);
 }
 
 void ResultPage::setWorkflowName(const QString &name)
 {
     workflowNameLabel->setText(name);
+}
+
+void ResultPage::showReport(const Workflow &session, const SessionReport &report)
+{
+    workflowNameLabel->setText(QString::fromStdString(session.getName()));
+    imageStamp = QString::fromStdString(session.fileStamp());
+
+    const QDateTime started = QDateTime::fromString(QString::fromStdString(session.getDate()),
+                                                    "yyyy-MM-dd HH:mm:ss");
+    QStringList meta;
+    if (started.isValid())
+        meta << QLocale().toString(started, "d MMM yyyy, HH:mm");
+    meta << QString("%1 planned").arg(ReportFormat::duration(qint64(session.getDuration()) * 60000));
+    meta << QString("%1 tracked").arg(ReportFormat::duration(report.trackedMs));
+    metaLabel->setText("·  " + meta.join("  ·  "));
+
+    const double rate = report.usage.listedPercent;
+    focusRing->setProgress(rate / 100.0);
+    focusRing->setTimeText(QString("%1%").arg(qRound(rate)));
+    focusRing->setCaption("on task");
+
+    focusCard->setValue(ReportFormat::duration(report.usage.listedTime));
+    offTaskCard->setValue(ReportFormat::duration(report.usage.unlistedTime));
+    distractionCard->setValue(QString::number(report.attention.distractionCount));
+    longestFocusCard->setValue(ReportFormat::duration(report.attention.longestFocusMs));
+    if (report.attention.longestDistractionMs > 0)
+        offTaskCard->setCaption(QString("longest stretch %1")
+                                    .arg(ReportFormat::duration(report.attention.longestDistractionMs)));
+    else
+        offTaskCard->setCaption("in other apps");
+
+    timeline->setSegments(report.segments);
+    appBars->setApps(report.apps);
+
+    QStringList apps;
+    for (const auto &a : session.getApps())
+        apps << QString::fromStdString(a);
+    appsLabel->setText(apps.join(", "));
+    // Paths have no spaces; allow wrapping after each "/" so a long path
+    // never forces the window wider than the screen.
+    QString shownPath = report.logFile;
+    if (shownPath.startsWith(QDir::homePath()))
+        shownPath.replace(0, QDir::homePath().size(), "~");
+    logPathLabel->setText(shownPath.replace('/', QStringLiteral("/\u200B")));
+    logPathLabel->setToolTip(report.logFile);
+
+    saveBtn->setEnabled(true);
+    bodyStack->setCurrentWidget(reportBody);
+}
+
+void ResultPage::showMessage(const QString &message)
+{
+    metaLabel->clear();
+    emptyText->setText(message);
+    saveBtn->setEnabled(false);
+    bodyStack->setCurrentIndex(1);
+}
+
+void ResultPage::saveImage()
+{
+    QWidget *content = findChild<QWidget *>("ReportContent");
+    if (!content)
+        return;
+    const QString path = QString("%1/%2_report.png").arg(AppPaths::resultsDir(), imageStamp);
+    const qreal dpr = devicePixelRatioF();
+    QPixmap pix(content->size() * dpr);
+    pix.setDevicePixelRatio(dpr);
+    pix.fill(Theme::windowBg());
+    content->render(&pix);
+    if (pix.save(path))
+        QDesktopServices::openUrl(QUrl::fromLocalFile(path));
 }

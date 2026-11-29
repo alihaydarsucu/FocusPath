@@ -4,7 +4,6 @@
 #include <QDateTime>
 #include <QDebug>
 #include <QDir>
-#include <QFile>
 #include <QFileInfo>
 #include <QVBoxLayout>
 
@@ -102,60 +101,14 @@ void OutputWindow::loadResults()
     }
 
     try {
-        EfficiencyMeter meter(logFile.toStdString(), workflow->getApps());
-        meter.analyze();
-        if (meter.events().empty()) {
-            resultPage->showMessage("No activity was recorded for this session.");
+        const SessionReport report = SessionReport::fromLog(logFile, workflow->getApps());
+        if (report.isEmpty() || report.trackedMs == report.awayMs) {
+            resultPage->showMessage("No app activity was recorded for this session.");
             return;
         }
-
-        SessionData session = buildSessionData(meter);
-        GraphicGenerator generator;
-        SessionCharts charts = generator.generateCharts(session);
-        saveChartsToDisk(charts, QString::fromStdString(workflow->fileStamp()));
-
-        resultPage->showResults(meter.appUsage(), meter.attention(), logFile,
-                                workflow->getApps(), charts);
+        resultPage->showReport(*workflow, report);
     } catch (const std::exception &ex) {
         qWarning() << "[OutputWindow] Failed to analyze log:" << ex.what();
         resultPage->showMessage(QString("Analysis failed: %1").arg(ex.what()));
     }
-}
-
-SessionData OutputWindow::buildSessionData(const EfficiencyMeter &meter) const
-{
-    SessionData data;
-    for (const auto &pair : meter.totalsByApp())
-        data.totalUsage[pair.first] = static_cast<long>(pair.second);
-
-    data.events.reserve(meter.events().size());
-    for (const auto &ev : meter.events())
-        data.events.push_back({ev.appName.empty() ? ev.windowClass : ev.appName,
-                               static_cast<long>(ev.durationMs)});
-
-    const auto usage = meter.appUsage();
-    data.listedAppsTime = usage.listedTime;
-    data.unlistedAppsTime = usage.unlistedTime;
-    data.listedAppsPercent = usage.listedPercent;
-    data.unlistedAppsPercent = usage.unlistedPercent;
-
-    const auto att = meter.attention();
-    data.distractionCount = att.distractionCount;
-    data.longestDistraction = att.longestDistractionMs / 1000;
-    data.longestFocus = att.longestFocusMs / 1000;
-    return data;
-}
-
-void OutputWindow::saveChartsToDisk(const SessionCharts &charts, const QString &stamp)
-{
-    const QString resultsDir = AppPaths::resultsDir();
-    auto saveOne = [&](const QString &name, const std::string &svg) {
-        QFile f(resultsDir + "/" + stamp + "_" + name + ".svg");
-        if (f.open(QIODevice::WriteOnly))
-            f.write(QByteArray::fromStdString(svg));
-    };
-    saveOne("usage", charts.usageTable.svgContent);
-    saveOne("timeline", charts.timeline.svgContent);
-    saveOne("pie", charts.pieChart.svgContent);
-    saveOne("attention", charts.statsBox.svgContent);
 }

@@ -64,6 +64,8 @@ add_library(focuspath_core STATIC
     src/core/AppUsageAnalyzer.hpp
     src/core/EfficiencyMeter.cpp
     src/core/EfficiencyMeter.hpp
+    src/core/SessionReport.cpp
+    src/core/SessionReport.h
 )
 target_include_directories(focuspath_core PUBLIC
     ${CMAKE_CURRENT_SOURCE_DIR}/src/core
@@ -128,8 +130,8 @@ set(PROJECT_SOURCES
     src/ui/WorkflowCard.cpp
     src/ui/WorkflowCard.h
 
-    src/utils/GraphicGenerator.cpp
-    src/utils/GraphicGeneratorStructs.h
+    src/ui/ReportCharts.cpp
+    src/ui/ReportCharts.h
 
     resources.qrc
 )
@@ -143,7 +145,6 @@ endif()
 target_include_directories(focuspath PRIVATE
     ${CMAKE_CURRENT_SOURCE_DIR}/src
     ${CMAKE_CURRENT_SOURCE_DIR}/src/ui
-    ${CMAKE_CURRENT_SOURCE_DIR}/src/utils
 )
 
 target_link_libraries(focuspath PRIVATE

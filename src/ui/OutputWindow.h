@@ -1,8 +1,6 @@
 #pragma once
 
-#include "EfficiencyMeter.hpp"
 #include "FocusSource.h"
-#include "GraphicGeneratorStructs.h"
 #include "ResultPage.h"
 #include "Workflow.h"
 #include "WorkflowPage.h"
@@ -37,8 +35,6 @@ private:
     QString logFileFor(const Workflow &wf) const;
     QString findLogByTimestamp(const Workflow &wf) const;
     void loadResults();
-    SessionData buildSessionData(const EfficiencyMeter &meter) const;
-    void saveChartsToDisk(const SessionCharts &charts, const QString &stamp);
 
     std::unique_ptr<Workflow> workflow; // owned copy; never points into a caller's stack
     WorkflowPage *workflowPage{};

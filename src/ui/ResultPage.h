@@ -1,19 +1,20 @@
 #ifndef RESULTPAGE_H
 #define RESULTPAGE_H
 
+#include "SessionReport.h"
+
 #include <QWidget>
-#include <QLabel>
-#include <vector>
-#include <string>
 
-#include "AppUsageAnalyzer.hpp"
-#include "AttentionAnalyzer.hpp"
-#include "GraphicGeneratorStructs.h"
-
-#include <QSvgWidget>
-
+class QLabel;
+class QPushButton;
+class QStackedWidget;
+class AppUsageBars;
+class ProgressRing;
+class SessionTimeline;
 class SummaryCard;
+class Workflow;
 
+// Session report: focus ratio, key numbers, timeline and per-app usage.
 class ResultPage : public QWidget
 {
     Q_OBJECT
@@ -21,12 +22,8 @@ class ResultPage : public QWidget
 public:
     explicit ResultPage(QWidget *parent = nullptr);
 
-    void showResults(const AppUsageAnalyzer::AppUsageResult &usage,
-                     const AttentionAnalyzer::AttentionStats &attention,
-                     const QString &logFile,
-                     const std::vector<std::string> &trackedApps,
-                     const SessionCharts &charts);
-
+    void showReport(const Workflow &session, const SessionReport &report);
+    /// Replaces the report with an explanation (no data, analysis failed...).
     void showMessage(const QString &message);
     void setWorkflowName(const QString &name);
 
@@ -35,29 +32,25 @@ signals:
 
 private:
     void setupUI();
-    static QString formatMs(long long ms);
+    void saveImage();
 
-    // Header
     QLabel *workflowNameLabel{};
-    QLabel *statusLabel{};
+    QLabel *metaLabel{};
+    QStackedWidget *bodyStack{};
+    QWidget *reportBody{};
+    QLabel *emptyText{};
 
-    // Metric cards
+    ProgressRing *focusRing{};
     SummaryCard *focusCard{};
-    SummaryCard *unfocusCard{};
-    SummaryCard *focusRateCard{};
+    SummaryCard *offTaskCard{};
     SummaryCard *distractionCard{};
     SummaryCard *longestFocusCard{};
-    SummaryCard *longestDistractCard{};
-
-    // Session details
+    SessionTimeline *timeline{};
+    AppUsageBars *appBars{};
     QLabel *appsLabel{};
     QLabel *logPathLabel{};
-
-    // Charts
-    QSvgWidget *usageChart{};
-    QSvgWidget *timelineChart{};
-    QSvgWidget *pieChart{};
-    QSvgWidget *statsChart{};
+    QPushButton *saveBtn{};
+    QString imageStamp;
 };
 
 #endif // RESULTPAGE_H
