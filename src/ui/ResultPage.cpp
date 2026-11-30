@@ -46,13 +46,15 @@ QWidget *legend()
     const struct { SessionSegment::Kind kind; const char *text; } items[] = {
         {SessionSegment::OnTask, "On task"},
         {SessionSegment::OffTask, "Off task"},
-        {SessionSegment::Away, "Away / not counted"},
+        {SessionSegment::Away, "Not used"},
     };
     for (const auto &it : items) {
+        // Same rounded squares as the grid cells.
         auto *dot = new QLabel;
-        dot->setFixedSize(10, 10);
-        dot->setStyleSheet(QString("background:%1; border-radius:5px;")
-                               .arg(Theme::hex(ReportFormat::colorFor(it.kind))));
+        dot->setFixedSize(12, 12);
+        const QString fill = it.kind == SessionSegment::Away ? QString("rgba(0,0,0,0.05)")
+                                                             : Theme::hex(ReportFormat::colorFor(it.kind));
+        dot->setStyleSheet(QString("background:%1; border-radius:3px;").arg(fill));
         auto *t = new QLabel(it.text);
         t->setProperty("role", "dim");
         l->addWidget(dot);
@@ -60,6 +62,56 @@ QWidget *legend()
     }
     l->addStretch();
     return w;
+}
+
+QString strong(const QString &text)
+{
+    return QString("<span style='color:%1; font-weight:600;'>%2</span>")
+        .arg(Theme::hex(Theme::textPrimary()), text.toHtmlEscaped());
+}
+
+/// Two or three plain sentences that say what the numbers mean, so the
+/// report reads before it is scanned.
+QString storyFor(const SessionReport &report)
+{
+    QStringList s;
+    const int rate = qRound(report.usage.listedPercent);
+    s << QString("You were on task for %1 of this %2 session.")
+             .arg(strong(QString("%1%").arg(rate)), strong(ReportFormat::duration(report.trackedMs)));
+
+    if (report.attention.longestFocusMs >= 60000)
+        s << QString("Your longest unbroken stretch was %1.")
+                 .arg(strong(ReportFormat::duration(report.attention.longestFocusMs)));
+
+    // The app that took the most time away, and how often it did.
+    const AppTotal *top = nullptr;
+    for (const AppTotal &a : report.apps)
+        if (!a.allowed && a.ms > 0 && (!top || a.ms > top->ms))
+            top = &a;
+    const int switches = report.attention.distractionCount;
+    if (!top || switches == 0) {
+        s << "Nothing pulled you away for more than a few seconds.";
+    } else {
+        int visits = 0;
+        for (const SessionSegment &seg : report.segments)
+            if (seg.kind == SessionSegment::OffTask && seg.app == top->app && seg.ms >= 5000)
+                ++visits;
+        QString line = visits <= 1
+                           ? QString("%1 took the most time away: %2 in one stretch")
+                                 .arg(strong(top->app), strong(ReportFormat::duration(top->ms)))
+                           : QString("%1 took the most time away: %2 over %3 visits")
+                                 .arg(strong(top->app), strong(ReportFormat::duration(top->ms)))
+                                 .arg(visits);
+        if (switches > visits)
+            line += QString(", and you switched away %1 in total").arg(strong(
+                        switches == 1 ? QString("once") : QString("%1 times").arg(switches)));
+        s << line + ".";
+    }
+
+    if (report.awayMs >= 60000)
+        s << QString("You were away from the computer for %1.")
+                 .arg(strong(ReportFormat::duration(report.awayMs)));
+    return QString("<p style='line-height:150%;'>%1</p>").arg(s.join(" "));
 }
 
 } // namespace
@@ -111,6 +163,13 @@ void ResultPage::setupUI()
     body->setContentsMargins(0, 4, 0, 0);
     body->setSpacing(16);
 
+    storyLabel = new QLabel;
+    storyLabel->setWordWrap(true);
+    storyLabel->setTextFormat(Qt::RichText);
+    storyLabel->setMaximumWidth(760);
+    storyLabel->setStyleSheet(QString("font-size:15px; color:%1;").arg(Theme::hex(Theme::textSecondary())));
+    body->addWidget(storyLabel);
+
     // One summary panel: the focus-rate ring and the four numbers that
     // explain it, separated by a hairline instead of five separate cards.
     auto *summary = card();
@@ -156,9 +215,9 @@ void ResultPage::setupUI()
     auto *tlCard = card();
     auto *tl = new QVBoxLayout(tlCard);
     tl->setContentsMargins(18, 16, 18, 16);
-    tl->setSpacing(10);
+    tl->setSpacing(14);
     tl->addWidget(sectionTitle("Timeline"));
-    timeline = new SessionTimeline(tlCard);
+    timeline = new ActivityGrid(tlCard);
     tl->addWidget(timeline);
     tl->addWidget(legend());
     body->addWidget(tlCard);
@@ -277,7 +336,8 @@ void ResultPage::showReport(const Workflow &session, const SessionReport &report
     else
         offTaskCard->setCaption("in other apps");
 
-    timeline->setSegments(report.segments);
+    timeline->setSegments(report.segments, started);
+    storyLabel->setText(storyFor(report));
     appBars->setApps(report.apps);
 
     QStringList apps;

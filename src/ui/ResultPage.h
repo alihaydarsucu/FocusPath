@@ -10,11 +10,12 @@ class QPushButton;
 class QStackedWidget;
 class AppUsageBars;
 class ProgressRing;
-class SessionTimeline;
+class ActivityGrid;
 class SummaryCard;
 class Workflow;
 
-// Session report: focus ratio, key numbers, timeline and per-app usage.
+// Session report: a short written summary, focus ratio, key numbers,
+// activity grid and per-app usage.
 class ResultPage : public QWidget
 {
     Q_OBJECT
@@ -45,7 +46,8 @@ private:
     SummaryCard *offTaskCard{};
     SummaryCard *distractionCard{};
     SummaryCard *longestFocusCard{};
-    SessionTimeline *timeline{};
+    ActivityGrid *timeline{};
+    QLabel *storyLabel{};
     AppUsageBars *appBars{};
     QLabel *appsLabel{};
     QLabel *logPathLabel{};
