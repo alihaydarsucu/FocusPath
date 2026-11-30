@@ -272,8 +272,12 @@
 <context>
     <name>FocusSource</name>
     <message>
-        <source>Window tracking on this Wayland desktop is not supported yet. Use GNOME (with the FocusPath Tracker extension) or an X11 session.</source>
-        <translation>Bu Wayland masaüstünde pencere takibi henüz desteklenmiyor. GNOME&apos;u (FocusPath Tracker eklentisiyle) ya da bir X11 oturumunu kullanın.</translation>
+        <source>This Wayland desktop doesn&apos;t tell other apps which window is focused. FocusPath works on GNOME, on X11 sessions and on compositors that support wlr-foreign-toplevel-management, such as Hyprland, Sway, niri, river, labwc and Wayfire.</source>
+        <translation>Bu Wayland masaüstü, odaktaki pencereyi diğer uygulamalara bildirmiyor. FocusPath; GNOME&apos;da, X11 oturumlarında ve Hyprland, Sway, niri, river, labwc, Wayfire gibi wlr-foreign-toplevel-management destekleyen bileşiklendiricilerde çalışır.</translation>
+    </message>
+    <message>
+        <source>Could not connect to the Wayland display.</source>
+        <translation>Wayland ekranına bağlanılamadı.</translation>
     </message>
     <message>
         <source>Could not connect to the X11 display.</source>
@@ -554,8 +558,8 @@
         <translation>Bu masaüstü henüz desteklenmiyor</translation>
     </message>
     <message>
-        <source>FocusPath can track windows on X11 sessions and on GNOME Wayland. Other Wayland desktops don&apos;t let apps see the focused window yet. Logging in to an X11 session works today.</source>
-        <translation>FocusPath, X11 oturumlarında ve GNOME Wayland&apos;de pencereleri takip edebilir. Diğer Wayland masaüstleri, uygulamaların odaktaki pencereyi görmesine henüz izin vermiyor. Şimdilik bir X11 oturumuyla giriş yapabilirsiniz.</translation>
+        <source>FocusPath tracks windows on X11 sessions, on GNOME and on Wayland compositors such as Hyprland, Sway, niri, river, labwc and Wayfire. This desktop doesn&apos;t tell other apps which window is focused; logging in to an X11 session works today.</source>
+        <translation>FocusPath; X11 oturumlarında, GNOME&apos;da ve Hyprland, Sway, niri, river, labwc, Wayfire gibi Wayland bileşiklendiricilerinde pencereleri takip eder. Bu masaüstü, odaktaki pencereyi diğer uygulamalara bildirmiyor; şimdilik bir X11 oturumuyla giriş yapabilirsiniz.</translation>
     </message>
     <message>
         <source>FocusPath is in your applications menu</source>

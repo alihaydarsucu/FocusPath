@@ -394,9 +394,10 @@ void OnboardingPage::refreshTracking()
         return;
     }
     setStatus(trackStatus, false, tr("This desktop isn't supported yet"));
-    trackText->setText(tr("FocusPath can track windows on X11 sessions and on GNOME Wayland. Other "
-                       "Wayland desktops don't let apps see the focused window yet. Logging in "
-                       "to an X11 session works today."));
+    trackText->setText(tr("FocusPath tracks windows on X11 sessions, on GNOME and on Wayland "
+                       "compositors such as Hyprland, Sway, niri, river, labwc and Wayfire. This "
+                       "desktop doesn't tell other apps which window is focused; logging in to "
+                       "an X11 session works today."));
 }
 
 void OnboardingPage::refreshMenu()
