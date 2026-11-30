@@ -4,8 +4,10 @@
 // -------------------------
 // Single source of truth for colors, spacing, radii and reusable QSS snippets.
 // The visual language follows GNOME / libadwaita conventions (header bar,
-// sidebar rail, flat "card" surfaces, restrained 1px borders, 12px radii) while
-// keeping FocusPath's own blue accent instead of GNOME's default.
+// sidebar rail, flat "card" surfaces, restrained 1px borders, 12px radii).
+// Colors come from the FocusPath logo: its navy is the accent for actions and
+// selection, its green means "on task" (starting a session, focused time).
+// Every text color here passes WCAG AA (4.5:1) on the window and view colors.
 
 #include <QApplication>
 #include <QColor>
@@ -13,6 +15,8 @@
 #include <QFontDatabase>
 #include <QString>
 #include <QStringList>
+#include <QStyle>
+#include <QWidget>
 
 namespace Theme {
 
@@ -20,11 +24,18 @@ namespace Theme {
 // Palette
 // ---------------------------------------------------------------------------
 
-// Accent – FocusPath blue (kept distinct from GNOME's #3584e4).
-inline QColor accent()        { return QColor(0x0a, 0x7b, 0xd4); }
-inline QColor accentHover()   { return QColor(0x08, 0x68, 0xb5); }
-inline QColor accentPressed() { return QColor(0x06, 0x56, 0x93); }
-inline QColor accentSoft()    { return QColor(0xe3, 0xf0, 0xfb); }
+// Accent – a UI-weight step of the logo navy (#143361).
+inline QColor accent()        { return QColor(0x1f, 0x4e, 0x8c); }
+inline QColor accentHover()   { return QColor(0x19, 0x41, 0x76); }
+inline QColor accentPressed() { return QColor(0x14, 0x33, 0x61); }
+inline QColor accentSoft()    { return QColor(0xe6, 0xed, 0xf6); }
+
+// Focus – the logo green. Fills (rings, bars, dots) use focus(); buttons and
+// text on white use focusStrong() so white labels keep 5.4:1 contrast.
+inline QColor focus()         { return QColor(0x2a, 0x8f, 0x2d); }
+inline QColor focusStrong()   { return QColor(0x23, 0x7a, 0x26); }
+inline QColor focusHover()    { return QColor(0x1d, 0x66, 0x20); }
+inline QColor focusPressed()  { return QColor(0x17, 0x52, 0x1a); }
 
 // Adwaita neutrals (light).
 inline QColor windowBg()      { return QColor(0xf6, 0xf5, 0xf4); }
@@ -37,12 +48,21 @@ inline QColor borderStrong()  { return QColor(0xc8, 0xc7, 0xc5); }
 // Text.
 inline QColor textPrimary()   { return QColor(0x2e, 0x34, 0x36); }
 inline QColor textSecondary() { return QColor(0x5e, 0x5c, 0x64); }
-inline QColor textMuted()     { return QColor(0x8b, 0x8a, 0x8f); }
+inline QColor textMuted()     { return QColor(0x69, 0x68, 0x6f); } // 4.5:1 on the sidebar
 
 // Semantic.
-inline QColor success()       { return QColor(0x2e, 0xa0, 0x43); }
+inline QColor success()       { return focus(); }
 inline QColor warning()       { return QColor(0xe5, 0xa5, 0x0a); }
 inline QColor destructive()   { return QColor(0xc0, 0x1c, 0x28); }
+
+/// Changes a widget's QSS variant at runtime (property selectors are only
+/// re-evaluated after an unpolish/polish).
+inline void setVariant(QWidget *w, const char *variant)
+{
+    w->setProperty("variant", variant);
+    w->style()->unpolish(w);
+    w->style()->polish(w);
+}
 
 // Hex helpers for QSS strings.
 inline QString hex(const QColor &c) { return c.name(QColor::HexRgb); }
@@ -97,13 +117,14 @@ inline QString appStyleSheet()
     // QLabel -------------------------------------------------------------
     qss += QString(
         "QLabel { background:transparent; }"
-        "QLabel[role=\"heading\"]  { font-size:22px; font-weight:800; color:%1; }"
-        "QLabel[role=\"title\"]    { font-size:20px; font-weight:700; color:%1; }"
+        // One scale (12 / 13 / 14 / 15 / 20 / 24) and two weights (400, 600).
+        "QLabel[role=\"heading\"]  { font-size:24px; font-weight:600; color:%1; }"
+        "QLabel[role=\"title\"]    { font-size:20px; font-weight:600; color:%1; }"
         "QLabel[role=\"subtitle\"] { font-size:13px; color:%2; }"
-        "QLabel[role=\"section\"]  { font-size:15px; font-weight:700; color:%1; }"
-        "QLabel[role=\"caption\"]  { font-size:11px; font-weight:700; letter-spacing:1px; color:%3; }"
+        "QLabel[role=\"section\"]  { font-size:15px; font-weight:600; color:%1; }"
+        "QLabel[role=\"caption\"]  { font-size:12px; font-weight:600; color:%2; }"
         "QLabel[role=\"dim\"]      { font-size:13px; color:%3; }"
-        "QLabel[role=\"metric\"]   { font-size:26px; font-weight:700; color:%1; }"
+        "QLabel[role=\"metric\"]   { font-size:24px; font-weight:600; color:%1; }"
     ).arg(Txt, Txt2, TxtM);
 
     // Cards --------------------------------------------------------------
@@ -136,7 +157,7 @@ inline QString appStyleSheet()
         "  border-top-left-radius:11px; border-top-right-radius:11px;"
         "  border-bottom:1px solid %2;"
         "}"
-        "QLabel#HeaderTitle { font-size:14px; font-weight:700; color:%3; }"
+        "QLabel#HeaderTitle { font-size:14px; font-weight:600; color:%3; }"
         "QLabel#HeaderSubtitle { font-size:12px; color:%4; }"
         "QPushButton[headercontrol=\"true\"] {"
         "  background:transparent; border:none; border-radius:6px;"
@@ -153,7 +174,7 @@ inline QString appStyleSheet()
         "  border-bottom-left-radius:11px;"
         "  border-right:1px solid %2;"
         "}"
-        "QLabel#SidebarBrand { font-size:15px; font-weight:700; color:%3; }"
+        "QLabel#SidebarBrand { font-size:15px; font-weight:600; color:%3; }"
         "QPushButton[nav=\"true\"] {"
         "  text-align:left; padding:8px 12px; border:none; border-radius:8px;"
         "  background:transparent; color:%4; font-size:14px; font-weight:500;"
@@ -161,7 +182,7 @@ inline QString appStyleSheet()
         "QPushButton[nav=\"true\"]:hover { background:%5; }"
         "QPushButton[nav=\"true\"]:disabled { background:transparent; color:#a8a7ac; }"
         "QPushButton[nav=\"true\"]:checked {"
-        "  background:%6; color:%7; font-weight:700;"
+        "  background:%6; color:%7; font-weight:600;"
         "}"
         "QStackedWidget#ContentArea {"
         "  background:%8;"
@@ -189,9 +210,20 @@ inline QString appStyleSheet()
         "QPushButton[variant=\"destructive\"]:hover { background:#a51620; border-color:#a51620; }"
         "QPushButton[variant=\"flat\"] { background:transparent; border:none; color:%3; }"
         "QPushButton[variant=\"flat\"]:hover { background:%11; }"
-        "QPushButton[variant=\"pill\"] { border-radius:16px; padding:6px 16px; }"
     ).arg(View, Bdr, Txt, rgba(QColor(0,0,0), 0.04), rgba(QColor(0,0,0), 0.08),
           TxtM, A, AH, AP, hex(destructive()), rgba(QColor(0,0,0), 0.06));
+
+    // "start" = begins a focus session. Green everywhere, so the one action
+    // that starts tracking is recognisable on every page.
+    qss += QString(
+        "QPushButton[variant=\"start\"] {"
+        "  background:%1; border:1px solid %1; color:#ffffff;"
+        "}"
+        "QPushButton[variant=\"start\"]:hover  { background:%2; border-color:%2; }"
+        "QPushButton[variant=\"start\"]:pressed{ background:%3; border-color:%3; }"
+        "QPushButton:focus { outline:none; }"
+        "QPushButton[variant=\"pill\"] { border-radius:16px; padding:6px 16px; }"
+    ).arg(hex(focusStrong()), hex(focusHover()), hex(focusPressed()));
 
     // Inputs -------------------------------------------------------------
     qss += QString(
@@ -222,7 +254,7 @@ inline QString appStyleSheet()
         "}"
         "QPushButton[segment=\"true\"]:hover { background:%3; }"
         "QPushButton[segment=\"true\"]:checked {"
-        "  background:%4; border:1px solid %5; color:%6; font-weight:700;"
+        "  background:%4; border:1px solid %5; color:%6; font-weight:600;"
         "}"
     ).arg(rgba(QColor(0,0,0), 0.06), Txt2, rgba(QColor(0,0,0), 0.05),
           View, Bdr, Txt);
@@ -305,16 +337,28 @@ inline QString appStyleSheet()
 // ---------------------------------------------------------------------------
 // Fonts
 // ---------------------------------------------------------------------------
-// Prefer GNOME's Cantarell when installed; keep emoji fallbacks so app/model
-// glyphs still render. Applied on the QApplication.
+// FocusPath ships its own UI face, "Inter FP": Inter (OFL, see
+// resources/fonts/OFL.txt) subset to Latin/Turkish with tabular figures baked
+// in, so the countdown and every duration column keep a fixed width while the
+// digits change. Bundling it also means the layout no longer depends on which
+// sans the distribution happens to install. Cantarell stays as a fallback.
+
+inline QString uiFamily() { return QStringLiteral("Inter FP"); }
+
+inline void loadBundledFonts()
+{
+    for (const char *weight : {"Regular", "Medium", "SemiBold", "Bold"})
+        QFontDatabase::addApplicationFont(QString(":/fonts/InterFP-%1.ttf").arg(weight));
+}
 
 inline void applyFont(QApplication *app)
 {
+    loadBundledFonts();
     QFont base = app->font();
     const QStringList available = QFontDatabase::families();
 
     QStringList families;
-    for (const QString &candidate : {QStringLiteral("Cantarell"), QStringLiteral("Adwaita Sans")}) {
+    for (const QString &candidate : {uiFamily(), QStringLiteral("Cantarell"), QStringLiteral("Adwaita Sans")}) {
         if (available.contains(candidate) && !families.contains(candidate))
             families << candidate;
     }
@@ -344,14 +388,22 @@ inline QString emojiFamilies()
     return QStringLiteral("'Noto Color Emoji', 'Apple Color Emoji', 'Segoe UI Emoji'");
 }
 
-/// Style for the text inside a colored session badge: the emoji when there is
-/// one, otherwise a bold white initial.
+/// Session badges share one quiet tile: the user's emoji carries the color.
+/// (Names used to be hashed into a rainbow, so the same color meant nothing.)
+inline QString badgeFrameCss(int radius)
+{
+    return QString("background:%1; border-radius:%2px; border:none;")
+        .arg(hex(accentSoft())).arg(radius);
+}
+
+/// Style for the text inside a session badge: the emoji when there is one,
+/// otherwise the initial in the accent color.
 inline QString badgeTextCss(const QString &text, int px)
 {
     const bool letter = !text.isEmpty() && text.at(0).isLetterOrNumber();
     if (letter)
-        return QString("background:transparent; border:none; color:white;"
-                       " font-size:%1px; font-weight:700;").arg(px);
+        return QString("background:transparent; border:none; color:%1;"
+                       " font-size:%2px; font-weight:600;").arg(hex(accent())).arg(px);
     return QString("background:transparent; border:none; font-family:%1; font-size:%2px;")
         .arg(emojiFamilies()).arg(px);
 }
