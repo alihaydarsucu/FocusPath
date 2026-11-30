@@ -17,5 +17,26 @@
     </qresource>
     <qresource prefix="/icons">
         <file alias="focuspath.svg">packaging/icons/io.github.alihaydarsucu.FocusPath.svg</file>
+        <file alias="symbolic/appointment-missed-symbolic.svg">resources/icons/symbolic/appointment-missed-symbolic.svg</file>
+        <file alias="symbolic/appointment-new-symbolic.svg">resources/icons/symbolic/appointment-new-symbolic.svg</file>
+        <file alias="symbolic/dialog-information-symbolic.svg">resources/icons/symbolic/dialog-information-symbolic.svg</file>
+        <file alias="symbolic/dialog-warning-symbolic.svg">resources/icons/symbolic/dialog-warning-symbolic.svg</file>
+        <file alias="symbolic/document-new-symbolic.svg">resources/icons/symbolic/document-new-symbolic.svg</file>
+        <file alias="symbolic/document-open-recent-symbolic.svg">resources/icons/symbolic/document-open-recent-symbolic.svg</file>
+        <file alias="symbolic/document-save-symbolic.svg">resources/icons/symbolic/document-save-symbolic.svg</file>
+        <file alias="symbolic/edit-find-symbolic.svg">resources/icons/symbolic/edit-find-symbolic.svg</file>
+        <file alias="symbolic/go-next-symbolic.svg">resources/icons/symbolic/go-next-symbolic.svg</file>
+        <file alias="symbolic/go-previous-symbolic.svg">resources/icons/symbolic/go-previous-symbolic.svg</file>
+        <file alias="symbolic/help-about-symbolic.svg">resources/icons/symbolic/help-about-symbolic.svg</file>
+        <file alias="symbolic/list-add-symbolic.svg">resources/icons/symbolic/list-add-symbolic.svg</file>
+        <file alias="symbolic/media-playback-start-symbolic.svg">resources/icons/symbolic/media-playback-start-symbolic.svg</file>
+        <file alias="symbolic/object-select-symbolic.svg">resources/icons/symbolic/object-select-symbolic.svg</file>
+        <file alias="symbolic/security-high-symbolic.svg">resources/icons/symbolic/security-high-symbolic.svg</file>
+        <file alias="symbolic/starred-symbolic.svg">resources/icons/symbolic/starred-symbolic.svg</file>
+        <file alias="symbolic/view-grid-symbolic.svg">resources/icons/symbolic/view-grid-symbolic.svg</file>
+        <file alias="symbolic/view-more-symbolic.svg">resources/icons/symbolic/view-more-symbolic.svg</file>
+        <file alias="symbolic/window-close-symbolic.svg">resources/icons/symbolic/window-close-symbolic.svg</file>
+        <file alias="symbolic/window-maximize-symbolic.svg">resources/icons/symbolic/window-maximize-symbolic.svg</file>
+        <file alias="symbolic/window-minimize-symbolic.svg">resources/icons/symbolic/window-minimize-symbolic.svg</file>
     </qresource>
 </RCC>

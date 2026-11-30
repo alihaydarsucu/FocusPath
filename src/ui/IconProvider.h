@@ -12,6 +12,8 @@
 #include <QSize>
 #include <QString>
 
+struct AppEntry;
+
 namespace IconProvider {
 
 /// Configure theme name + search paths. Call once at startup.
@@ -30,6 +32,10 @@ QIcon toggleIcon(const QString &name, const QColor &off, const QColor &on, int s
 
 /// Convenience: single-color icon.
 QIcon tintedIcon(const QString &name, const QColor &color, int size);
+
+/// Full-color icon of a catalog entry: the .desktop icon on Linux, the
+/// shortcut's or bundle's icon on Windows and macOS. Null when there is none.
+QIcon entryIcon(const AppEntry &entry);
 
 /// Full-color icon of an installed app, looked up by display name, desktop id
 /// or WM class. Returns a null icon when the app is unknown.

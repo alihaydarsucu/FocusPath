@@ -2,13 +2,20 @@
 
 #include <QCoreApplication>
 
+#if defined(Q_OS_WIN)
+#include "WindowsFocusSource.h"
+#elif defined(Q_OS_MACOS)
+#include "MacFocusSource.h"
+#else
 #include "GnomeShellFocusSource.h"
 #include "X11FocusSource.h"
+#endif
 
 #include <QByteArray>
 
 namespace {
 
+#if !defined(Q_OS_WIN) && !defined(Q_OS_MACOS)
 // Used on Wayland desktops other than GNOME: there is no portable way to read
 // the focused window there, so say so instead of logging nothing silently.
 class UnsupportedFocusSource : public FocusSource {
@@ -22,11 +29,17 @@ public:
     }
     QString name() const override { return QStringLiteral("unsupported"); }
 };
+#endif
 
 } // namespace
 
 std::unique_ptr<FocusSource> FocusSource::create()
 {
+#if defined(Q_OS_WIN)
+    return std::make_unique<WindowsFocusSource>();
+#elif defined(Q_OS_MACOS)
+    return std::make_unique<MacFocusSource>();
+#else
     const QByteArray forced = qgetenv("FOCUSPATH_BACKEND");
     const bool wayland = !qgetenv("WAYLAND_DISPLAY").isEmpty()
                          || qgetenv("XDG_SESSION_TYPE") == "wayland";
@@ -37,4 +50,5 @@ std::unique_ptr<FocusSource> FocusSource::create()
     if (forced == "gnome-shell" || gnome)
         return std::make_unique<GnomeShellFocusSource>();
     return std::make_unique<UnsupportedFocusSource>();
+#endif
 }

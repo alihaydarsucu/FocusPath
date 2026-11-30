@@ -29,7 +29,9 @@ bool loadQtTranslation(QTranslator *t, const QLocale &locale)
 {
     const QStringList dirs = {
         QLibraryInfo::path(QLibraryInfo::TranslationsPath),
-        QCoreApplication::applicationDirPath() + "/../translations",
+        QCoreApplication::applicationDirPath() + "/../translations",   // AppImage, tar.gz
+        QCoreApplication::applicationDirPath() + "/translations",      // Windows
+        QCoreApplication::applicationDirPath() + "/../Resources/translations", // macOS
     };
     for (const QString &dir : dirs)
         if (t->load(locale, "qtbase", "_", dir))
