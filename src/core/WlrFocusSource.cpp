@@ -1,7 +1,5 @@
 #include "WlrFocusSource.h"
 
-#include "AppCatalog.h"
-
 #include <QCoreApplication>
 #include <QDebug>
 #include <QSocketNotifier>
@@ -142,7 +140,7 @@ QString WlrFocusSource::problem() const
     if (!m_waylandSession)
         return QCoreApplication::translate("FocusSource", "Could not connect to the Wayland display.");
     return QCoreApplication::translate("FocusSource", "This Wayland desktop doesn't tell other apps which window is "
-        "focused. FocusPath works on GNOME, on X11 sessions and on compositors that support "
+        "focused. FocusPath works on GNOME, KDE Plasma, X11 sessions and compositors that support "
         "wlr-foreign-toplevel-management, such as Hyprland, Sway, niri, river, labwc and Wayfire.");
 }
 
@@ -161,22 +159,10 @@ void WlrFocusSource::dispatch()
 
 FocusInfo WlrFocusSource::current()
 {
-    FocusInfo info;
     const auto it = m_toplevels.constFind(m_focused);
     if (it == m_toplevels.cend())
-        return info;
-
-    // Wayland app ids are usually the desktop file id without ".desktop"
-    // ("org.gnome.Nautilus", "firefox"); some apps use their old WM class.
-    info.wmClass = it->appId;
-    info.title = it->title;
-    if (const AppEntry *entry = AppCatalog::instance().find(it->appId)) {
-        info.appId = entry->id;
-        info.appName = entry->name;
-    } else {
-        info.appName = it->appId;
-    }
-    return info;
+        return {};
+    return fromCompositor(it->appId, QString(), it->title);
 }
 
 void WlrFocusSource::onGlobal(wl_registry *registry, uint32_t name, const char *interface, uint32_t version)

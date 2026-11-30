@@ -43,4 +43,9 @@ public:
 
     /// Picks the right backend for the running session.
     static std::unique_ptr<FocusSource> create();
+
+    /// Builds a FocusInfo from what a Wayland compositor reports, resolving
+    /// the app id (usually the desktop file id without ".desktop", e.g.
+    /// "org.gnome.Nautilus") or the WM class to an installed desktop entry.
+    static FocusInfo fromCompositor(const QString &appId, const QString &wmClass, const QString &title);
 };

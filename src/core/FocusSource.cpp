@@ -1,5 +1,6 @@
 #include "FocusSource.h"
 
+#include "AppCatalog.h"
 #include "GnomeShellFocusSource.h"
 #include "WlrFocusSource.h"
 #include "X11FocusSource.h"
@@ -21,4 +22,22 @@ std::unique_ptr<FocusSource> FocusSource::create()
     // wlr-foreign-toplevel-management. If it doesn't offer the protocol the
     // source reports itself unavailable with an explanation.
     return std::make_unique<WlrFocusSource>();
+}
+
+FocusInfo FocusSource::fromCompositor(const QString &appId, const QString &wmClass, const QString &title)
+{
+    FocusInfo info;
+    info.wmClass = !wmClass.isEmpty() ? wmClass : appId;
+    info.title = title;
+    const AppCatalog &catalog = AppCatalog::instance();
+    const AppEntry *entry = !appId.isEmpty() ? catalog.find(appId) : nullptr;
+    if (!entry && !wmClass.isEmpty())
+        entry = catalog.find(wmClass);
+    if (entry) {
+        info.appId = entry->id;
+        info.appName = entry->name;
+    } else {
+        info.appName = info.wmClass;
+    }
+    return info;
 }
