@@ -2,7 +2,9 @@
 #include "AppPaths.h"
 #include "Theme.h"
 #include "IconProvider.h"
-#include "WeeklyBarChart.h"
+#include "FocusHeatmap.h"
+#include "PeriodNavigator.h"
+#include "SessionReport.h"
 
 #include <QVBoxLayout>
 #include <QHBoxLayout>
@@ -11,6 +13,7 @@
 #include <QDebug>
 #include <QDate>
 #include <QDateTime>
+#include <QFileInfo>
 #include <QFrame>
 #include <QTimer>
 #include <algorithm>
@@ -75,20 +78,23 @@ void HistoryPage::setupUI() {
     weeklyLayout->setSpacing(10);
 
     QHBoxLayout *weeklyHeaderLayout = new QHBoxLayout();
-    QLabel *weeklyTitle = new QLabel("This week");
-    weeklyTitle->setProperty("role", "section");
+    weekNav = new PeriodNavigator();
+    connect(weekNav, &PeriodNavigator::changed, this, [this]() {
+        calculateWeeklyStats();
+        displayWeeklyOverview();
+    });
 
     totalFocusTimeLabel = new QLabel("0h 0m");
     totalFocusTimeLabel->setProperty("role", "metric");
 
-    weeklyHeaderLayout->addWidget(weeklyTitle);
+    weeklyHeaderLayout->addWidget(weekNav);
     weeklyHeaderLayout->addStretch();
     weeklyHeaderLayout->addWidget(totalFocusTimeLabel);
     weeklyLayout->addLayout(weeklyHeaderLayout);
+    weeklyLayout->addSpacing(4);
 
-    weeklyChart = new WeeklyBarChart();
-    weeklyChart->setMinimumHeight(170);
-    weeklyLayout->addWidget(weeklyChart);
+    heatmap = new FocusHeatmap();
+    weeklyLayout->addWidget(heatmap);
 
     mainLayout->addWidget(weeklyFrame);
 
@@ -185,8 +191,8 @@ void HistoryPage::loadWorkflowHistory() {
 }
 
 void HistoryPage::calculateWeeklyStats() {
-    QDate today = QDate::currentDate();
-    QDate weekStart = today.addDays(-(today.dayOfWeek() - 1));  // Monday of this week
+    const QDate weekStart = weekNav->weekStart();
+    const QDate today = weekNav->weekEnd();
 
     totalFocusTimeMs = 0;
 
@@ -201,21 +207,51 @@ void HistoryPage::calculateWeeklyStats() {
 }
 
 void HistoryPage::displayWeeklyOverview() {
-    const QDate today = QDate::currentDate();
-    const QDate weekStart = today.addDays(-(today.dayOfWeek() - 1)); // Monday
+    // Hour-by-hour focus for the selected week, from each session's log.
+    const QDate weekStart = weekNav->weekStart();
+    QVector<FocusHeatmap::Cell> cells(7 * 24);
 
-    QVector<double> minutesByDay(7, 0.0);
     for (const Workflow &wf : allWorkflows) {
-        const QDate d = workflowDate(wf);
-        if (!d.isValid())
+        const QDateTime start = QDateTime::fromString(QString::fromStdString(wf.getDate()),
+                                                      "yyyy-MM-dd HH:mm:ss");
+        const int day = weekStart.daysTo(start.date());
+        if (!start.isValid() || day < 0 || day > 6 || wf.getLogFile().empty())
             continue;
-        const int offset = weekStart.daysTo(d);
-        if (offset >= 0 && offset < 7)
-            minutesByDay[offset] += wf.sessionMinutes();
+
+        const QString log = AppPaths::logsDir() + "/" + QString::fromStdString(wf.getLogFile());
+        if (!segmentCache.contains(log)) {
+            QVector<SessionSegment> segments;
+            if (QFileInfo::exists(log)) {
+                try {
+                    segments = SessionReport::fromLog(log, wf.getApps()).segments;
+                } catch (const std::exception &e) {
+                    qWarning() << "[History] Could not read" << log << e.what();
+                }
+            }
+            segmentCache.insert(log, segments);
+        }
+
+        // Walk the session and split each segment at hour boundaries.
+        QDateTime t = start;
+        for (const SessionSegment &seg : segmentCache.value(log)) {
+            qint64 left = seg.ms;
+            while (left > 0) {
+                const QDateTime nextHour(t.date(), QTime(t.time().hour(), 0));
+                const qint64 room = t.msecsTo(nextHour.addSecs(3600));
+                const qint64 part = qMin(left, qMax<qint64>(1, room));
+                const int d = weekStart.daysTo(t.date());
+                if (d >= 0 && d < 7 && seg.kind != SessionSegment::Away) {
+                    FocusHeatmap::Cell &c = cells[d * 24 + t.time().hour()];
+                    (seg.kind == SessionSegment::OnTask ? c.onMs : c.offMs) += part;
+                }
+                t = t.addMSecs(part);
+                left -= part;
+            }
+        }
     }
 
-    const QStringList days = {"Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"};
-    weeklyChart->setData(days, minutesByDay, "m", today.dayOfWeek() - 1);
+    const int todayRow = weekNav->isCurrentWeek() ? QDate::currentDate().dayOfWeek() - 1 : -1;
+    heatmap->setData(weekStart, cells, todayRow);
 }
 
 void HistoryPage::displaySessionsList() {
@@ -415,8 +451,6 @@ void HistoryPage::onSearchTextChanged(const QString &text) {
 
 void HistoryPage::onDateFilterChanged(int index) {
     currentDateFilter = index;
-    calculateWeeklyStats();
-    displayWeeklyOverview();
     filterAndDisplaySessions();
 }
 
@@ -425,6 +459,7 @@ void HistoryPage::onSessionClicked(const Workflow &workflow) {
 }
 
 void HistoryPage::refreshHistory() {
+    segmentCache.clear();
     loadWorkflowHistory();
     calculateWeeklyStats();
     displayWeeklyOverview();

@@ -6,6 +6,7 @@
 #include "Workflow.h"
 
 class WeeklyBarChart;
+class PeriodNavigator;
 class QLabel;
 class QVBoxLayout;
 
@@ -34,6 +35,7 @@ private:
 
     QLabel *greetingLabel{};
     QLabel *todayLabel{};
+    PeriodNavigator *weekNav{};
     QLabel *weekFocusBig{};
     QLabel *weekFocusCaption{};
     WeeklyBarChart *chart{};

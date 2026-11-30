@@ -95,6 +95,10 @@ set(PROJECT_SOURCES
     src/ui/SummaryCard.h
     src/ui/WeeklyBarChart.cpp
     src/ui/WeeklyBarChart.h
+    src/ui/PeriodNavigator.cpp
+    src/ui/PeriodNavigator.h
+    src/ui/FocusHeatmap.cpp
+    src/ui/FocusHeatmap.h
     src/ui/ProgressRing.cpp
     src/ui/ProgressRing.h
     src/ui/DashboardPage.cpp

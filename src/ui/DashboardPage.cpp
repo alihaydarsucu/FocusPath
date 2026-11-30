@@ -1,6 +1,7 @@
 #include "DashboardPage.h"
 #include "AppPaths.h"
 
+#include "PeriodNavigator.h"
 #include "WeeklyBarChart.h"
 #include "Theme.h"
 #include "IconProvider.h"
@@ -127,9 +128,13 @@ DashboardPage::DashboardPage(QWidget *parent)
     weekLayout->setContentsMargins(18, 16, 18, 18);
     weekLayout->setSpacing(6);
 
-    auto *weekTitle = new QLabel("Your week");
-    weekTitle->setProperty("role", "section");
-    weekLayout->addWidget(weekTitle);
+    weekNav = new PeriodNavigator();
+    connect(weekNav, &PeriodNavigator::changed, this, &DashboardPage::refreshStats);
+    auto *weekHeader = new QHBoxLayout();
+    weekHeader->addWidget(weekNav);
+    weekHeader->addStretch();
+    weekLayout->addLayout(weekHeader);
+    weekLayout->addSpacing(4);
 
     weekFocusBig = new QLabel("0h 0m");
     weekFocusBig->setProperty("role", "metric");
@@ -186,7 +191,8 @@ void DashboardPage::loadWorkflows()
 void DashboardPage::refreshStats()
 {
     const QDate today = QDate::currentDate();
-    const QDate weekStart = today.addDays(-(today.dayOfWeek() - 1)); // Monday
+    const QDate weekStart = weekNav->weekStart();
+    const QDate weekEnd = weekNav->weekEnd();
 
     const int hour = QTime::currentTime().hour();
     const QString greeting = hour < 12 ? "Good morning"
@@ -208,7 +214,7 @@ void DashboardPage::refreshStats()
             continue;
 
         const int offset = weekStart.daysTo(d);
-        if (offset >= 0 && offset < 7 && d <= today) {
+        if (offset >= 0 && offset < 7 && d <= weekEnd) {
             const long minutes = wf.sessionMinutes();
             weekMinutes += minutes;
             minutesByDay[offset] += minutes;
@@ -224,7 +230,8 @@ void DashboardPage::refreshStats()
         facts << (weekSessions == 1 ? QString("1 session") : QString("%1 sessions").arg(weekSessions));
         facts << QString("longest %1").arg(formatMinutes(longest));
     } else {
-        facts << "No focus sessions yet this week";
+        facts << (weekNav->isCurrentWeek() ? QString("No focus sessions yet this week")
+                                           : QString("No focus sessions that week"));
     }
     facts << (favorites == 1 ? QString("1 saved template") : QString("%1 saved templates").arg(favorites));
 
@@ -232,7 +239,7 @@ void DashboardPage::refreshStats()
     weekFocusCaption->setText(facts.join("  ·  "));
 
     const QStringList days = {"Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"};
-    chart->setData(days, minutesByDay, "m", today.dayOfWeek() - 1);
+    chart->setData(days, minutesByDay, "m", weekNav->isCurrentWeek() ? today.dayOfWeek() - 1 : -1);
 }
 
 void DashboardPage::clearLayout(QLayout *layout)

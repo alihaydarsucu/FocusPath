@@ -15,7 +15,9 @@
 #include <memory>
 #include "Workflow.h"
 
-class WeeklyBarChart;
+class FocusHeatmap;
+class PeriodNavigator;
+struct SessionSegment;
 
 class HistoryPage : public QWidget
 {
@@ -57,7 +59,8 @@ private:
     
     // UI Components - Weekly Overview
     QLabel *totalFocusTimeLabel{};
-    WeeklyBarChart *weeklyChart{};
+    PeriodNavigator *weekNav{};
+    FocusHeatmap *heatmap{};
     
     // UI Components - Sessions List
     QScrollArea *scrollArea;
@@ -68,6 +71,7 @@ private:
     QVector<Workflow> allWorkflows;
     QVector<Workflow> filteredWorkflows;
     QHash<QString, QString> workflowFileMap;  // date -> absolute file path
+    QHash<QString, QVector<SessionSegment>> segmentCache; // log path -> parsed segments
     
     // Filter state
     QString currentSearchText;
