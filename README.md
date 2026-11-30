@@ -82,7 +82,7 @@ Needs Qt 6 (Widgets, SVG, D-Bus), CMake 3.16+ and a C++17 compiler. `nlohmann-js
 
 ```bash
 # Debian / Ubuntu / Pardus
-sudo apt install qt6-base-dev qt6-svg-dev qt6-tools-dev qt6-l10n-tools libx11-dev libwayland-dev cmake g++
+sudo apt install qt6-base-dev qt6-svg-dev qt6-tools-dev qt6-l10n-tools libx11-dev libwayland-dev pkg-config cmake g++
 
 git clone https://github.com/alihaydarsucu/FocusPath
 cd FocusPath
