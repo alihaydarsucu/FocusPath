@@ -24,6 +24,7 @@ class HistoryPage : public QWidget
     Q_OBJECT
 
 protected:
+    bool eventFilter(QObject *watched, QEvent *event) override;
     // Sessions and templates change while the app runs; reload when shown.
     void showEvent(QShowEvent *event) override { QWidget::showEvent(event); refreshHistory(); }
 
@@ -39,6 +40,8 @@ private slots:
     void onSearchTextChanged(const QString &text);
     void onDateFilterChanged(int index);
     void onSessionClicked(const Workflow &workflow);
+    void onDeleteSessionRequested(const Workflow &workflow);
+    void onClearHistoryRequested();
 
 private:
     void setupUI();
@@ -47,6 +50,7 @@ private:
     void displaySessionsList();
     void filterAndDisplaySessions();
     void calculateWeeklyStats();
+    void removeSessionFiles(const Workflow &workflow);
     
     // Helper functions
     long long getTotalFocusTime() const;
@@ -56,6 +60,7 @@ private:
     // UI Components - Header
     QLineEdit *searchBox;
     QComboBox *dateFilterCombo;
+    QPushButton *historyMenuButton{};
     
     // UI Components - Weekly Overview
     QLabel *totalFocusTimeLabel{};
