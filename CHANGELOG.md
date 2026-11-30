@@ -4,6 +4,14 @@ All notable changes to FocusPath are listed here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and versions follow
 [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Added
+- **Focus tracking on Hyprland, Sway, niri, river, labwc, Wayfire** and other
+  Wayland compositors that offer `wlr-foreign-toplevel-management`. Nothing to
+  install: FocusPath asks the compositor directly over its own Wayland
+  connection.
+
 ## [0.1.0] - 2026-11-30
 
 First public release.

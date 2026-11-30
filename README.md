@@ -25,14 +25,14 @@ Every [release](https://github.com/alihaydarsucu/FocusPath/releases/latest) has 
 On first launch a short welcome tour checks that window tracking works, offers to add FocusPath to your applications menu and walks you to your first session. You can open the tour again from **About** in the sidebar.
 
 - **Requirements:** x86_64 Linux with glibc 2.36 or newer (Debian 12, Pardus 23, Ubuntu 23.04, Fedora 37 and later).
-- **Desktops:** X11 sessions work as they are. **GNOME Wayland** needs the small FocusPath Tracker extension, which the tour installs for you; log out and back in once afterwards. Other Wayland desktops are not supported yet.
+- **Desktops:** X11 sessions work as they are. **GNOME Wayland** needs the small FocusPath Tracker extension, which the tour installs for you; log out and back in once afterwards. **Hyprland, Sway, niri, river, labwc, Wayfire** and other compositors with the `wlr-foreign-toplevel-management` protocol work with nothing to set up. KDE Plasma and COSMIC on Wayland are not supported yet; their X11 sessions work.
 - **Checksums:** every download has a `.sha256` file, e.g. `sha256sum -c FocusPath-*.AppImage.sha256`.
 - **Older systems or Ubuntu 22.04:** build from source (below).
 
 ## Features
 
 - **Session planning:** choose the allowed apps, the length, a name and an emoji; save it as a template to reuse it.
-- **Focus tracking on X11 and GNOME Wayland:** every change of the focused app or window title is logged (sampled every 250 ms), only while a session runs.
+- **Focus tracking on X11, GNOME Wayland and wlroots-style compositors (Hyprland, Sway, niri...):** every change of the focused app or window title is logged (sampled every 250 ms), only while a session runs.
 - **Live session screen:** a countdown ring, what is focused right now (on task or off task) and running totals. A desktop notification fires when time is up.
 - **Session report:** a two-or-three sentence summary, focus rate, focused and off-task time, distractions and the longest focus streak; an app-by-app activity grid with clock times and a lane for every distraction; time per app with app icons. Export it as an image.
 - **Dashboard and History:** week-by-week totals, a day × hour heat map of focused and distracted hours, and every past session with its report.
@@ -82,7 +82,7 @@ Needs Qt 6 (Widgets, SVG, D-Bus), CMake 3.16+ and a C++17 compiler. `nlohmann-js
 
 ```bash
 # Debian / Ubuntu / Pardus
-sudo apt install qt6-base-dev qt6-svg-dev qt6-tools-dev qt6-l10n-tools libx11-dev cmake g++
+sudo apt install qt6-base-dev qt6-svg-dev qt6-tools-dev qt6-l10n-tools libx11-dev libwayland-dev cmake g++
 
 git clone https://github.com/alihaydarsucu/FocusPath
 cd FocusPath
