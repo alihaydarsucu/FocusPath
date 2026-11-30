@@ -16,6 +16,10 @@
 #include <QLocale>
 #include <QFileInfo>
 #include <QFrame>
+#include <QFile>
+#include <QMessageBox>
+#include <QMenu>
+#include <QMouseEvent>
 #include <QTimer>
 #include <algorithm>
 
@@ -127,10 +131,29 @@ void HistoryPage::setupUI() {
     connect(dateFilterCombo, QOverload<int>::of(&QComboBox::currentIndexChanged),
             this, &HistoryPage::onDateFilterChanged);
 
+    // Clearing everything is rare: keep it in an overflow menu, not on show.
+    historyMenuButton = new QPushButton();
+    historyMenuButton->setProperty("variant", "flat");
+    historyMenuButton->setFixedSize(36, 36);
+    historyMenuButton->setCursor(Qt::PointingHandCursor);
+    historyMenuButton->setToolTip(tr("More options"));
+    historyMenuButton->setAccessibleName(tr("More options"));
+    historyMenuButton->setIcon(IconProvider::tintedIcon("view-more-symbolic",
+                                                        Theme::textSecondary(), 16));
+    historyMenuButton->setIconSize(QSize(16, 16));
+    historyMenuButton->setStyleSheet("QPushButton::menu-indicator { image:none; width:0; }");
+    QMenu *historyMenu = new QMenu(historyMenuButton);
+    QAction *clearAction = historyMenu->addAction(
+        IconProvider::tintedIcon("user-trash-symbolic", Theme::destructive(), 16),
+        tr("Clear history…"));
+    connect(clearAction, &QAction::triggered, this, &HistoryPage::onClearHistoryRequested);
+    historyMenuButton->setMenu(historyMenu);
+
     controlsLayout->addWidget(searchBox);
     controlsLayout->addStretch();
     controlsLayout->addWidget(filterLabel);
     controlsLayout->addWidget(dateFilterCombo);
+    controlsLayout->addWidget(historyMenuButton);
     mainLayout->addLayout(controlsLayout);
 
     // Sessions list section.
@@ -301,7 +324,8 @@ void HistoryPage::displaySessionsList() {
     }
 
     int row = 0;
-    for (Workflow &wf : filteredWorkflows) {
+    for (int index = 0; index < filteredWorkflows.size(); ++index) {
+        Workflow &wf = filteredWorkflows[index];
         const QString name = QString::fromStdString(wf.getName());
         const QString dateStr = QString::fromStdString(wf.getDate());
         const QDate wfDate = workflowDate(wf);
@@ -312,6 +336,10 @@ void HistoryPage::displaySessionsList() {
         // Natural height only; extra space must not stretch a single result.
         sessionFrame->setSizePolicy(QSizePolicy::Preferred, QSizePolicy::Fixed);
         sessionFrame->setCursor(Qt::PointingHandCursor);
+        sessionFrame->setToolTip(tr("Open report"));
+        // A click anywhere on the card opens its report (see eventFilter).
+        sessionFrame->setProperty("sessionIndex", index);
+        sessionFrame->installEventFilter(this);
 
         QHBoxLayout *sessionLayout = new QHBoxLayout(sessionFrame);
         sessionLayout->setContentsMargins(16, 12, 16, 12);
@@ -403,6 +431,21 @@ void HistoryPage::displaySessionsList() {
         });
         sessionLayout->addWidget(startButton);
 
+        // Delete button.
+        QPushButton *deleteButton = new QPushButton();
+        deleteButton->setProperty("variant", "flat");
+        deleteButton->setFixedSize(32, 32);
+        deleteButton->setCursor(Qt::PointingHandCursor);
+        deleteButton->setToolTip(tr("Delete session"));
+        deleteButton->setAccessibleName(tr("Delete session"));
+        deleteButton->setIcon(IconProvider::tintedIcon("user-trash-symbolic",
+                                                       Theme::textSecondary(), 16));
+        deleteButton->setIconSize(QSize(16, 16));
+        connect(deleteButton, &QPushButton::clicked, this, [this, wf]() {
+            onDeleteSessionRequested(wf);
+        });
+        sessionLayout->addWidget(deleteButton);
+
         sessionsLayout->addWidget(sessionFrame, row, 0);
         row++;
     }
@@ -446,6 +489,23 @@ void HistoryPage::filterAndDisplaySessions() {
     displaySessionsList();
 }
 
+bool HistoryPage::eventFilter(QObject *watched, QEvent *event) {
+    if (event->type() == QEvent::MouseButtonRelease) {
+        auto *mouse = static_cast<QMouseEvent *>(event);
+        auto *frame = qobject_cast<QWidget *>(watched);
+        const QVariant index = watched->property("sessionIndex");
+        if (mouse->button() == Qt::LeftButton && frame && index.isValid()
+            && frame->rect().contains(mouse->position().toPoint())) {
+            const int i = index.toInt();
+            if (i >= 0 && i < filteredWorkflows.size()) {
+                emit viewReportRequested(filteredWorkflows[i]);
+                return true;
+            }
+        }
+    }
+    return QWidget::eventFilter(watched, event);
+}
+
 void HistoryPage::onSearchTextChanged(const QString &text) {
     currentSearchText = text;
     filterAndDisplaySessions();
@@ -458,6 +518,66 @@ void HistoryPage::onDateFilterChanged(int index) {
 
 void HistoryPage::onSessionClicked(const Workflow &workflow) {
     qDebug() << "Session clicked:" << QString::fromStdString(workflow.getName());
+}
+
+void HistoryPage::removeSessionFiles(const Workflow &workflow) {
+    const QString path = workflowFileMap.value(QString::fromStdString(workflow.getDate()));
+    if (!path.isEmpty() && !QFile::remove(path))
+        qWarning() << "[History] Could not delete" << path;
+
+    // Each session writes its own log; keep it only if another session still uses it.
+    const std::string logFile = workflow.getLogFile();
+    if (logFile.empty())
+        return;
+    for (const Workflow &other : allWorkflows) {
+        if (other.getDate() != workflow.getDate() && other.getLogFile() == logFile)
+            return;
+    }
+    const QString log = AppPaths::logsDir() + "/" + QString::fromStdString(logFile);
+    if (QFileInfo::exists(log) && !QFile::remove(log))
+        qWarning() << "[History] Could not delete" << log;
+}
+
+void HistoryPage::onDeleteSessionRequested(const Workflow &workflow) {
+    QMessageBox msg(this);
+    msg.setWindowTitle(tr("Delete session"));
+    msg.setText(tr("Delete the session \u201c%1\u201d?")
+                    .arg(QString::fromStdString(workflow.getName())));
+    msg.setInformativeText(tr("Its report and activity log are removed. This can't be undone."));
+    msg.setIcon(QMessageBox::Warning);
+    QPushButton *yesBtn = msg.addButton(tr("Delete"), QMessageBox::DestructiveRole);
+    msg.addButton(tr("Cancel"), QMessageBox::RejectRole);
+    msg.exec();
+    if (msg.clickedButton() != yesBtn)
+        return;
+
+    removeSessionFiles(workflow);
+    refreshHistory();
+}
+
+void HistoryPage::onClearHistoryRequested() {
+    if (allWorkflows.isEmpty()) {
+        QMessageBox::information(this, tr("Clear history"), tr("There are no sessions to delete."));
+        return;
+    }
+
+    QMessageBox msg(this);
+    msg.setWindowTitle(tr("Clear history"));
+    msg.setText(tr("Delete all %n session(s)?", nullptr, allWorkflows.size()));
+    msg.setInformativeText(tr("Every past session, its report and activity log are removed. "
+                              "Templates are kept. This can't be undone."));
+    msg.setIcon(QMessageBox::Warning);
+    QPushButton *yesBtn = msg.addButton(tr("Delete all"), QMessageBox::DestructiveRole);
+    msg.addButton(tr("Cancel"), QMessageBox::RejectRole);
+    msg.exec();
+    if (msg.clickedButton() != yesBtn)
+        return;
+
+    const QVector<Workflow> sessions = allWorkflows;
+    allWorkflows.clear(); // no shared-log checks needed: everything goes
+    for (const Workflow &wf : sessions)
+        removeSessionFiles(wf);
+    refreshHistory();
 }
 
 void HistoryPage::refreshHistory() {
