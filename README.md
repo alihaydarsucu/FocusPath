@@ -1,5 +1,8 @@
 <p align="center">
-  <img src="pictures/FocusPath.png" alt="FocusPath logo" width="350" />
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="pictures/FocusPath-dark.svg" />
+    <img src="pictures/FocusPath.svg" alt="FocusPath logo" width="400" />
+  </picture>
 </p>
 
 # FocusPath
