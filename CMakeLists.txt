@@ -91,24 +91,12 @@ set(PROJECT_SOURCES
     src/ui/Sidebar.h
     src/ui/MainWindow.cpp
     src/ui/MainWindow.h
-    src/ui/ClickableLabel.cpp
-    src/ui/ClickableLabel.h
-    src/ui/FocusCard.cpp
-    src/ui/FocusCard.h
     src/ui/SummaryCard.cpp
     src/ui/SummaryCard.h
     src/ui/WeeklyBarChart.cpp
     src/ui/WeeklyBarChart.h
-    src/ui/AppCard.cpp
-    src/ui/AppCard.h
-    src/ui/ClickableFrame.cpp
-    src/ui/ClickableFrame.h
-    src/ui/CountdownWidget.cpp
-    src/ui/CountdownWidget.h
     src/ui/ProgressRing.cpp
     src/ui/ProgressRing.h
-    src/ui/ImageCard.cpp
-    src/ui/ImageCard.h
     src/ui/DashboardPage.cpp
     src/ui/DashboardPage.h
     src/ui/WorkflowSetupPage.cpp
