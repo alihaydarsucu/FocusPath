@@ -151,7 +151,7 @@ void TemplatesPage::displayWorkflows() {
         QLabel *emptyLabel = new QLabel("No templates yet");
         emptyLabel->setAlignment(Qt::AlignCenter);
         emptyLabel->setStyleSheet(
-            QString("font-size:16px; font-weight:700; color:%1;")
+            QString("font-size:16px; font-weight:600; color:%1;")
                 .arg(Theme::hex(Theme::textPrimary())));
 
         QLabel *emptyHint = new QLabel(

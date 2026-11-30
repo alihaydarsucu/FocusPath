@@ -27,7 +27,6 @@ signals:
 private:
     void setupUI();
     void setData();
-    QColor getColorForWorkflow(const QString &name);
 
     Workflow workflow;
     QString workflowName;

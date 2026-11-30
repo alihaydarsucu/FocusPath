@@ -23,6 +23,8 @@ public:
 
     void setValue(const QString &value);
     void setCaption(const QString &caption);
+    /// Drops the card surface, for a cell inside a larger panel.
+    void setFlat(bool flat);
 
 private:
     QLabel *valueLabel;

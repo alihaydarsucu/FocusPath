@@ -1,7 +1,6 @@
 #include "DashboardPage.h"
 #include "AppPaths.h"
 
-#include "SummaryCard.h"
 #include "WeeklyBarChart.h"
 #include "Theme.h"
 #include "IconProvider.h"
@@ -30,40 +29,6 @@ QString formatMinutes(long minutes)
     if (h > 0)
         return m > 0 ? QString("%1h %2m").arg(h).arg(m) : QString("%1h").arg(h);
     return QString("%1m").arg(m);
-}
-
-QColor colorForWorkflow(const QString &name)
-{
-    const QString lower = name.toLower();
-    if (lower.contains("code") || lower.contains("program")) return QColor(0x32, 0x32, 0x32);
-    if (lower.contains("design"))                              return QColor(0xff, 0x57, 0x22);
-    if (lower.contains("read"))                                return QColor(0xff, 0xc1, 0x07);
-    if (lower.contains("email") || lower.contains("mail"))     return QColor(0x42, 0x85, 0xf4);
-    const QColor palette[] = {
-        QColor(0x66, 0xbb, 0x6a), QColor(0x42, 0x85, 0xf4), QColor(0xab, 0x47, 0xbc),
-        QColor(0xff, 0x70, 0x43), QColor(0x26, 0xa6, 0x9a)
-    };
-    return palette[qHash(name) % 5];
-}
-
-/// Rounded accent badge holding a symbolic icon.
-QFrame *makeIconBadge(const QString &iconName, int size, const QColor &bg, const QColor &fg)
-{
-    auto *badge = new QFrame();
-    badge->setFixedSize(size, size);
-    badge->setStyleSheet(
-        QString("background:%1; border-radius:%2px; border:none;")
-            .arg(bg.name()).arg(size / 3));
-
-    auto *label = new QLabel(badge);
-    label->setAlignment(Qt::AlignCenter);
-    label->setStyleSheet("background:transparent; border:none;");
-    label->setPixmap(IconProvider::tintedPixmap(iconName, fg, size / 2));
-
-    auto *layout = new QVBoxLayout(badge);
-    layout->setContentsMargins(0, 0, 0, 0);
-    layout->addWidget(label);
-    return badge;
 }
 
 } // namespace
@@ -108,14 +73,11 @@ DashboardPage::DashboardPage(QWidget *parent)
     heroLayout->setContentsMargins(20, 18, 20, 18);
     heroLayout->setSpacing(18);
 
-    heroLayout->addWidget(makeIconBadge("media-playback-start-symbolic", 48,
-                                        Theme::accentSoft(), Theme::accent()));
-
     auto *heroText = new QVBoxLayout();
     heroText->setSpacing(3);
     auto *heroTitle = new QLabel("Start a focus session");
     heroTitle->setStyleSheet(
-        QString("font-size:17px; font-weight:700; color:%1;")
+        QString("font-size:16px; font-weight:600; color:%1;")
             .arg(Theme::hex(Theme::textPrimary())));
     auto *heroSub = new QLabel("Pick the apps to track, set a timer and dive in.");
     heroSub->setProperty("role", "subtitle");
@@ -131,7 +93,7 @@ DashboardPage::DashboardPage(QWidget *parent)
     connect(newSessionBtn, &QPushButton::clicked, this, [this]() { emit pageRequested(1); });
 
     auto *templatesBtn = new QPushButton("Templates");
-    templatesBtn->setProperty("variant", "pill");
+
     templatesBtn->setCursor(Qt::PointingHandCursor);
     templatesBtn->setMinimumHeight(36);
     connect(templatesBtn, &QPushButton::clicked, this, [this]() { emit pageRequested(3); });
@@ -140,20 +102,6 @@ DashboardPage::DashboardPage(QWidget *parent)
     heroLayout->addWidget(templatesBtn);
 
     left->addWidget(hero);
-
-    // Stats row.
-    auto *statsRow = new QHBoxLayout();
-    statsRow->setSpacing(16);
-    sessionsCard  = new SummaryCard("Sessions", "0", "this week",
-                                    "document-open-recent-symbolic");
-    longestCard   = new SummaryCard("Longest session", "0m", "this week",
-                                    "appointment-new-symbolic");
-    templatesCard = new SummaryCard("Saved templates", "0", "ready to reuse",
-                                    "starred-symbolic");
-    statsRow->addWidget(sessionsCard);
-    statsRow->addWidget(longestCard);
-    statsRow->addWidget(templatesCard);
-    left->addLayout(statsRow);
 
     // Recent sessions.
     auto *recentTitle = new QLabel("Recent sessions");
@@ -184,9 +132,7 @@ DashboardPage::DashboardPage(QWidget *parent)
     weekLayout->addWidget(weekTitle);
 
     weekFocusBig = new QLabel("0h 0m");
-    weekFocusBig->setStyleSheet(
-        QString("font-size:28px; font-weight:700; color:%1;")
-            .arg(Theme::hex(Theme::accent())));
+    weekFocusBig->setProperty("role", "metric");
     weekLayout->addWidget(weekFocusBig);
 
     weekFocusCaption = new QLabel("focused so far");
@@ -271,17 +217,19 @@ void DashboardPage::refreshStats()
         }
     }
 
-    sessionsCard->setValue(QString::number(weekSessions));
-    sessionsCard->setCaption(weekSessions == 1 ? "session this week"
-                                               : "sessions this week");
-    longestCard->setValue(longest > 0 ? formatMinutes(longest) : "—");
-    longestCard->setCaption("longest this week");
-    templatesCard->setValue(QString::number(favorites));
-    templatesCard->setCaption(favorites == 1 ? "saved template" : "saved templates");
+    // One line of supporting facts under the total, instead of a row of
+    // big-number cards competing with it.
+    QStringList facts;
+    if (weekSessions > 0) {
+        facts << (weekSessions == 1 ? QString("1 session") : QString("%1 sessions").arg(weekSessions));
+        facts << QString("longest %1").arg(formatMinutes(longest));
+    } else {
+        facts << "No focus sessions yet this week";
+    }
+    facts << (favorites == 1 ? QString("1 saved template") : QString("%1 saved templates").arg(favorites));
 
     weekFocusBig->setText(formatMinutes(weekMinutes));
-    weekFocusCaption->setText(weekMinutes > 0 ? "in focus sessions this week"
-                                              : "no focus sessions yet this week");
+    weekFocusCaption->setText(facts.join("  ·  "));
 
     const QStringList days = {"Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"};
     chart->setData(days, minutesByDay, "m", today.dayOfWeek() - 1);
@@ -331,12 +279,10 @@ void DashboardPage::buildRecentSessions()
         rowLayout->setContentsMargins(14, 12, 14, 12);
         rowLayout->setSpacing(14);
 
-        // Colored avatar.
+        // Session badge.
         auto *avatar = new QFrame();
         avatar->setFixedSize(40, 40);
-        avatar->setStyleSheet(
-            QString("background:%1; border-radius:12px; border:none;")
-                .arg(colorForWorkflow(name).name()));
+        avatar->setStyleSheet(Theme::badgeFrameCss(12));
         auto *avatarLabel = new QLabel(avatar);
         avatarLabel->setAlignment(Qt::AlignCenter);
         const QString emoji = QString::fromStdString(wf.getIcon());
@@ -353,7 +299,7 @@ void DashboardPage::buildRecentSessions()
         textBox->setSpacing(3);
         auto *nameLabel = new QLabel(name);
         nameLabel->setStyleSheet(
-            QString("font-size:14px; font-weight:700; color:%1;")
+            QString("font-size:14px; font-weight:600; color:%1;")
                 .arg(Theme::hex(Theme::textPrimary())));
 
         const QDate d = QDateTime::fromString(QString::fromStdString(wf.getDate()),
@@ -379,8 +325,8 @@ void DashboardPage::buildRecentSessions()
 
         auto *duration = new QLabel(formatMinutes(wf.sessionMinutes()));
         duration->setStyleSheet(
-            QString("font-size:14px; font-weight:700; color:%1;")
-                .arg(Theme::hex(Theme::accent())));
+            QString("font-size:14px; font-weight:600; color:%1;")
+                .arg(Theme::hex(Theme::textPrimary())));
         rowLayout->addWidget(duration);
 
         auto *reportBtn = new QPushButton("Report");
@@ -393,7 +339,7 @@ void DashboardPage::buildRecentSessions()
         rowLayout->addWidget(reportBtn);
 
         auto *startBtn = new QPushButton("Start");
-        startBtn->setProperty("variant", "suggested");
+        startBtn->setProperty("variant", "start");
         startBtn->setCursor(Qt::PointingHandCursor);
         connect(startBtn, &QPushButton::clicked, this, [this, wfCopy]() {
             activeWorkflow = std::make_unique<Workflow>(wfCopy);

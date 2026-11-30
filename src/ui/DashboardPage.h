@@ -5,7 +5,6 @@
 #include <memory>
 #include "Workflow.h"
 
-class SummaryCard;
 class WeeklyBarChart;
 class QLabel;
 class QVBoxLayout;
@@ -35,9 +34,6 @@ private:
 
     QLabel *greetingLabel{};
     QLabel *todayLabel{};
-    SummaryCard *sessionsCard{};
-    SummaryCard *longestCard{};
-    SummaryCard *templatesCard{};
     QLabel *weekFocusBig{};
     QLabel *weekFocusCaption{};
     WeeklyBarChart *chart{};

@@ -180,10 +180,12 @@ WorkflowSetupPage::WorkflowSetupPage(QWidget *parent)
         (mode == 0 ? appSetupTab : durationSetupTab)->setChecked(true);
         if (mode == 0) {
             actionButton->setText("Next");
+            Theme::setVariant(actionButton, "suggested");
             actionButton->setIcon(IconProvider::tintedIcon("go-next-symbolic",
                                                            QColor("#ffffff"), 16));
         } else {
             actionButton->setText("Start Tracking");
+            Theme::setVariant(actionButton, "start");
             actionButton->setIcon(IconProvider::tintedIcon("media-playback-start-symbolic",
                                                            QColor("#ffffff"), 16));
         }
@@ -232,7 +234,7 @@ void WorkflowSetupPage::setupAppSetupPage()
 
     QVBoxLayout *suggestionsContainer = new QVBoxLayout();
     suggestionsContainer->setSpacing(8);
-    QLabel *suggestionsLabel = new QLabel("SUGGESTIONS");
+    QLabel *suggestionsLabel = new QLabel("Suggestions");
     suggestionsLabel->setProperty("role", "caption");
     suggestionsContainer->addWidget(suggestionsLabel);
 
@@ -243,7 +245,7 @@ void WorkflowSetupPage::setupAppSetupPage()
 
     QVBoxLayout *selectedContainer = new QVBoxLayout();
     selectedContainer->setSpacing(8);
-    QLabel *selectedLabel = new QLabel("ALLOWED APPS");
+    QLabel *selectedLabel = new QLabel("Allowed apps");
     selectedLabel->setProperty("role", "caption");
     selectedContainer->addWidget(selectedLabel);
 
@@ -299,7 +301,7 @@ void WorkflowSetupPage::setupDurationSetupPage()
     durationLabel->setProperty("role", "section");
     timeLabel = new QLabel("45m");
     timeLabel->setStyleSheet(
-        QString("font-size:22px; font-weight:800; color:%1;")
+        QString("font-size:22px; font-weight:600; color:%1;")
             .arg(Theme::hex(Theme::accent())));
     durationHeader->addWidget(durationLabel);
     durationHeader->addStretch();

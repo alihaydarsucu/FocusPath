@@ -55,18 +55,18 @@ void WeeklyBarChart::paintEvent(QPaintEvent *)
         const int barH = int(ratio * (chartHeight - 8));
         const QRectF bar(centerX - barWidth / 2.0, chartBottom - barH, barWidth, barH);
 
-        // Track (faint background bar) so an empty week still reads as a chart.
-        QRectF track(bar.left(), chartTop + 4, barWidth, chartHeight - 12);
+        // Empty days get a short stub on the baseline, not a full-height
+        // placeholder bar: an empty week should look empty.
         p.setPen(Qt::NoPen);
-        p.setBrush(QColor(0, 0, 0, 14));
-        p.drawRoundedRect(track, 5, 5);
-
         if (barH > 0) {
             QColor c = barColor;
             if (m_highlight >= 0 && m_highlight != i)
-                c.setAlpha(190);
+                c.setAlpha(170);
             p.setBrush(c);
-            p.drawRoundedRect(bar, 5, 5);
+            p.drawRoundedRect(bar, 4, 4);
+        } else {
+            p.setBrush(Theme::border());
+            p.drawRoundedRect(QRectF(bar.left(), chartBottom - 3, barWidth, 3), 1.5, 1.5);
         }
 
         // Value above the bar.
@@ -78,9 +78,9 @@ void WeeklyBarChart::paintEvent(QPaintEvent *)
         }
 
         // Day label.
-        p.setPen(m_highlight == i ? Theme::accent() : Theme::textMuted());
+        p.setPen(m_highlight == i ? Theme::textPrimary() : Theme::textMuted());
         QFont f = labelFont;
-        f.setBold(m_highlight == i);
+        f.setWeight(m_highlight == i ? QFont::DemiBold : QFont::Normal);
         p.setFont(f);
         p.drawText(QRectF(centerX - slot / 2, chartBottom + 2, slot, labelArea - 2),
                    Qt::AlignHCenter | Qt::AlignTop,

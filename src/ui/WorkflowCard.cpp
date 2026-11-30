@@ -73,17 +73,15 @@ void WorkflowCard::setupUI() {
     // Workflow name + duration.
     nameLabel = new QLabel();
     nameLabel->setStyleSheet(
-        QString("font-size:16px; font-weight:700; color:%1; background:transparent;")
+        QString("font-size:16px; font-weight:600; color:%1; background:transparent;")
             .arg(Theme::hex(Theme::textPrimary())));
 
     durationLabel = new QLabel();
     durationLabel->setProperty("role", "dim");
 
     // Included apps caption + list.
-    QLabel *includedLabel = new QLabel("INCLUDED APPS");
-    includedLabel->setStyleSheet(
-        "font-size:10px; font-weight:700; letter-spacing:1px; background:transparent;");
-    includedLabel->setProperty("role", "dim");
+    QLabel *includedLabel = new QLabel("Included apps");
+    includedLabel->setProperty("role", "caption");
 
     appsLabel = new QLabel();
     appsLabel->setStyleSheet(
@@ -91,8 +89,8 @@ void WorkflowCard::setupUI() {
             .arg(Theme::hex(Theme::textSecondary())));
     appsLabel->setWordWrap(true);
 
-    startButton = new QPushButton("Start Session");
-    startButton->setProperty("variant", "suggested");
+    startButton = new QPushButton("Start session");
+    startButton->setProperty("variant", "start");
     startButton->setIcon(IconProvider::tintedIcon("media-playback-start-symbolic",
                                                   QColor("#ffffff"), 16));
     startButton->setIconSize(QSize(16, 16));
@@ -132,9 +130,7 @@ void WorkflowCard::setData() {
         appsText = "No apps selected";
     appsLabel->setText(appsText);
 
-    const QColor bgColor = getColorForWorkflow(workflowName);
-    iconCircle->setStyleSheet(
-        QString("background-color:%1; border-radius:12px; border:none;").arg(bgColor.name()));
+    iconCircle->setStyleSheet(Theme::badgeFrameCss(12));
 
     const QString iconFromWorkflow = QString::fromStdString(workflow.getIcon());
     if (!iconFromWorkflow.isEmpty()) {
@@ -147,21 +143,3 @@ void WorkflowCard::setData() {
     iconLabel->setStyleSheet(Theme::badgeTextCss(iconLabel->text(), 22));
 }
 
-QColor WorkflowCard::getColorForWorkflow(const QString &name) {
-    QString lowerName = name.toLower();
-
-    if (lowerName.contains("code") || lowerName.contains("program"))
-        return QColor(50, 50, 50);
-    if (lowerName.contains("design"))
-        return QColor(255, 87, 34);
-    if (lowerName.contains("read"))
-        return QColor(255, 193, 7);
-    if (lowerName.contains("email") || lowerName.contains("mail"))
-        return QColor(66, 133, 244);
-
-    const QColor defaultColors[] = {
-        QColor(102, 187, 106), QColor(66, 133, 244), QColor(171, 71, 188),
-        QColor(255, 112, 67),  QColor(38, 166, 154)
-    };
-    return defaultColors[qHash(name) % 5];
-}

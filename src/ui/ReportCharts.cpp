@@ -27,7 +27,7 @@ QString ReportFormat::duration(qint64 ms)
 QColor ReportFormat::colorFor(SessionSegment::Kind kind)
 {
     switch (kind) {
-    case SessionSegment::OnTask:  return Theme::accent();
+    case SessionSegment::OnTask:  return Theme::focus();   // on task = the logo green
     case SessionSegment::OffTask: return QColor(0xe0, 0x6c, 0x2e); // warm orange, distinct from accent
     case SessionSegment::Away:    break;
     }
@@ -138,7 +138,7 @@ bool SessionTimeline::event(QEvent *e)
             QString tip = QString("<b>%1</b> · %2<br>%3")
                               .arg(what.toHtmlEscaped(), ReportFormat::duration(s.ms), state);
             if (!s.title.isEmpty())
-                tip += "<br><span style='color:#8b8a8f'>" + s.title.left(80).toHtmlEscaped() + "</span>";
+                tip += "<br><span style='color:" + Theme::hex(Theme::textMuted()) + "'>" + s.title.left(80).toHtmlEscaped() + "</span>";
             QToolTip::showText(he->globalPos(), tip, this);
             return true;
         }
@@ -212,7 +212,7 @@ void AppUsageBars::paintEvent(QPaintEvent *)
         p.setBrush(QColor(0, 0, 0, 14));
         p.drawRoundedRect(track, 5, 5);
         const double w = qMax(6.0, barMaxW * double(r.ms) / double(maxMs));
-        p.setBrush(r.allowed ? Theme::accent() : ReportFormat::colorFor(SessionSegment::OffTask));
+        p.setBrush(r.allowed ? Theme::focus() : ReportFormat::colorFor(SessionSegment::OffTask));
         p.drawRoundedRect(QRectF(track.left(), track.top(), w, track.height()), 5, 5);
 
         const QRect valueRect(int(track.right()) + 12, y, valueW, kRowHeight);

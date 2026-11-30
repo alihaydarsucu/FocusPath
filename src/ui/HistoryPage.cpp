@@ -25,21 +25,6 @@ QDate workflowDate(const Workflow &wf)
                                  "yyyy-MM-dd HH:mm:ss").date();
 }
 
-QColor colorForWorkflow(const QString &name)
-{
-    const QString lower = name.toLower();
-    if (lower.contains("code") || lower.contains("program")) return QColor(50, 50, 50);
-    if (lower.contains("design"))                             return QColor(255, 87, 34);
-    if (lower.contains("read"))                               return QColor(255, 193, 7);
-    if (lower.contains("email") || lower.contains("mail"))    return QColor(66, 133, 244);
-
-    const QColor palette[] = {
-        QColor(102, 187, 106), QColor(66, 133, 244), QColor(171, 71, 188),
-        QColor(255, 112, 67),  QColor(38, 166, 154)
-    };
-    return palette[qHash(name) % 5];
-}
-
 QString formatMinutes(long long minutes)
 {
     const long long h = minutes / 60;
@@ -94,9 +79,7 @@ void HistoryPage::setupUI() {
     weeklyTitle->setProperty("role", "section");
 
     totalFocusTimeLabel = new QLabel("0h 0m");
-    totalFocusTimeLabel->setStyleSheet(
-        QString("font-size:26px; font-weight:800; color:%1;")
-            .arg(Theme::hex(Theme::accent())));
+    totalFocusTimeLabel->setProperty("role", "metric");
 
     weeklyHeaderLayout->addWidget(weeklyTitle);
     weeklyHeaderLayout->addStretch();
@@ -265,7 +248,7 @@ void HistoryPage::displaySessionsList() {
         QLabel *emptyLabel = new QLabel("No sessions found");
         emptyLabel->setAlignment(Qt::AlignCenter);
         emptyLabel->setStyleSheet(
-            QString("font-size:15px; font-weight:700; color:%1;")
+            QString("font-size:15px; font-weight:600; color:%1;")
                 .arg(Theme::hex(Theme::textPrimary())));
 
         QLabel *emptyHint = new QLabel("Try a wider date range or start a new session.");
@@ -300,9 +283,9 @@ void HistoryPage::displaySessionsList() {
         QVBoxLayout *dateTimeLayout = new QVBoxLayout();
         dateTimeLayout->setSpacing(2);
         QLabel *dateLabel = new QLabel(
-            wfDate.isValid() ? wfDate.toString("dd MMM").toUpper() : "—");
+            wfDate.isValid() ? wfDate.toString("d MMM") : "—");
         dateLabel->setStyleSheet(
-            QString("font-size:13px; font-weight:700; color:%1;")
+            QString("font-size:13px; font-weight:600; color:%1;")
                 .arg(Theme::hex(Theme::textPrimary())));
         QLabel *timeLabel = new QLabel(dateStr.mid(11, 5));
         timeLabel->setProperty("role", "dim");
@@ -311,12 +294,10 @@ void HistoryPage::displaySessionsList() {
         dateTimeLayout->addStretch();
         sessionLayout->addLayout(dateTimeLayout);
 
-        // Colored icon badge.
+        // Session badge.
         QFrame *iconCircle = new QFrame();
         iconCircle->setFixedSize(46, 46);
-        iconCircle->setStyleSheet(
-            QString("background:%1; border:none; border-radius:12px;")
-                .arg(colorForWorkflow(name).name()));
+        iconCircle->setStyleSheet(Theme::badgeFrameCss(12));
 
         QLabel *iconLabel = new QLabel();
         iconLabel->setAlignment(Qt::AlignCenter);
@@ -334,7 +315,7 @@ void HistoryPage::displaySessionsList() {
         contentLayout->setSpacing(3);
         QLabel *nameLabel = new QLabel(name);
         nameLabel->setStyleSheet(
-            QString("font-size:15px; font-weight:700; color:%1;")
+            QString("font-size:15px; font-weight:600; color:%1;")
                 .arg(Theme::hex(Theme::textPrimary())));
 
         const auto &apps = wf.getApps();
@@ -361,8 +342,8 @@ void HistoryPage::displaySessionsList() {
         // Duration.
         QLabel *durationLabel = new QLabel(formatMinutes(wf.sessionMinutes()));
         durationLabel->setStyleSheet(
-            QString("font-size:14px; font-weight:700; color:%1;")
-                .arg(Theme::hex(Theme::accent())));
+            QString("font-size:14px; font-weight:600; color:%1;")
+                .arg(Theme::hex(Theme::textPrimary())));
         sessionLayout->addWidget(durationLabel);
 
         // Report button.
@@ -376,7 +357,7 @@ void HistoryPage::displaySessionsList() {
 
         // Start button.
         QPushButton *startButton = new QPushButton("Start");
-        startButton->setProperty("variant", "suggested");
+        startButton->setProperty("variant", "start");
         startButton->setCursor(Qt::PointingHandCursor);
         connect(startButton, &QPushButton::clicked, this, [this, wf]() {
             activeWorkflowFromHistory = std::make_unique<Workflow>(wf);

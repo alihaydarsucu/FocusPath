@@ -22,24 +22,18 @@ SummaryCard::SummaryCard(const QString &title,
     auto *titleRow = new QHBoxLayout();
     titleRow->setSpacing(8);
 
-    if (!iconName.isEmpty()) {
-        auto *icon = new QLabel(this);
-        icon->setPixmap(IconProvider::tintedPixmap(iconName, Theme::accent(), 16));
-        titleRow->addWidget(icon);
-    }
+    // No icon tile: the label names the number, an icon would only repeat it.
+    Q_UNUSED(iconName);
 
     auto *titleLabel = new QLabel(title, this);
-    titleLabel->setProperty("role", "dim");
-    titleLabel->setStyleSheet(
-        QString("font-size:12px; font-weight:600; color:%1;")
-            .arg(Theme::hex(Theme::textSecondary())));
+    titleLabel->setProperty("role", "caption");
 
     titleRow->addWidget(titleLabel);
     titleRow->addStretch();
 
     valueLabel = new QLabel(value, this);
     valueLabel->setStyleSheet(
-        QString("font-size:24px; font-weight:700; color:%1;")
+        QString("font-size:22px; font-weight:600; color:%1;")
             .arg(Theme::hex(Theme::textPrimary())));
 
     captionLabel = new QLabel(caption, this);
@@ -55,6 +49,15 @@ SummaryCard::SummaryCard(const QString &title,
 void SummaryCard::setValue(const QString &value)
 {
     valueLabel->setText(value);
+}
+
+void SummaryCard::setFlat(bool flat)
+{
+    setProperty("card", !flat);
+    if (flat)
+        layout()->setContentsMargins(0, 4, 0, 4);
+    style()->unpolish(this);
+    style()->polish(this);
 }
 
 void SummaryCard::setCaption(const QString &caption)

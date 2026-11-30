@@ -57,7 +57,7 @@ void ProgressRing::paintEvent(QPaintEvent *event)
 
     // Progress arc (starts at the top, sweeps clockwise).
     if (progress_ > 0.0) {
-        p.setPen(QPen(Theme::accent(), kThickness, Qt::SolidLine, Qt::RoundCap));
+        p.setPen(QPen(color_.isValid() ? color_ : Theme::accent(), kThickness, Qt::SolidLine, Qt::RoundCap));
         p.drawArc(ring, 90 * 16, -static_cast<int>(progress_ * 360.0 * 16));
     }
 
@@ -88,4 +88,10 @@ void ProgressRing::paintEvent(QPaintEvent *event)
         p.drawText(QRectF(ring.left(), top + timeH + spacing, ring.width(), capH),
                    Qt::AlignHCenter | Qt::AlignTop, caption_);
     }
+}
+
+void ProgressRing::setColor(const QColor &color)
+{
+    color_ = color;
+    update();
 }

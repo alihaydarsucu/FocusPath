@@ -91,7 +91,7 @@ void ResultPage::setupUI()
     auto *title = new QLabel("Session report");
     title->setProperty("role", "heading");
     workflowNameLabel = new QLabel("—");
-    workflowNameLabel->setStyleSheet(QString("font-size:14px; font-weight:700; color:%1;")
+    workflowNameLabel->setStyleSheet(QString("font-size:14px; font-weight:600; color:%1;")
                                          .arg(Theme::hex(Theme::textSecondary())));
     metaLabel = new QLabel;
     metaLabel->setProperty("role", "dim");
@@ -111,22 +111,31 @@ void ResultPage::setupUI()
     body->setContentsMargins(0, 4, 0, 0);
     body->setSpacing(16);
 
-    auto *top = new QHBoxLayout;
-    top->setSpacing(16);
+    // One summary panel: the focus-rate ring and the four numbers that
+    // explain it, separated by a hairline instead of five separate cards.
+    auto *summary = card();
+    auto *top = new QHBoxLayout(summary);
+    top->setContentsMargins(20, 18, 24, 18);
+    top->setSpacing(24);
 
-    auto *ringCard = card();
-    auto *rl = new QVBoxLayout(ringCard);
-    rl->setContentsMargins(18, 16, 18, 16);
+    auto *rl = new QVBoxLayout;
+    rl->setSpacing(8);
     auto *ringTitle = sectionTitle("Focus rate");
-    focusRing = new ProgressRing(ringCard);
-    focusRing->setFixedSize(190, 190);
+    focusRing = new ProgressRing(summary);
+    focusRing->setFixedSize(176, 176);
+    focusRing->setColor(Theme::focus());
     rl->addWidget(ringTitle);
     rl->addWidget(focusRing, 1, Qt::AlignCenter);
-    ringCard->setMinimumWidth(240);
-    top->addWidget(ringCard);
+    top->addLayout(rl);
+
+    auto *divider = new QFrame(summary);
+    divider->setFixedWidth(1);
+    divider->setStyleSheet(QString("background:%1; border:none;").arg(Theme::hex(Theme::border())));
+    top->addWidget(divider);
 
     auto *metrics = new QGridLayout;
-    metrics->setSpacing(16);
+    metrics->setHorizontalSpacing(24);
+    metrics->setVerticalSpacing(12);
     focusCard = new SummaryCard("Focused", "—", "in allowed apps", "appointment-new-symbolic");
     offTaskCard = new SummaryCard("Off task", "—", "in other apps", "appointment-missed-symbolic");
     distractionCard = new SummaryCard("Distractions", "—", "switches away for 5 s or more",
@@ -139,8 +148,10 @@ void ResultPage::setupUI()
     metrics->addWidget(longestFocusCard, 1, 1);
     metrics->setColumnStretch(0, 1);
     metrics->setColumnStretch(1, 1);
+    for (SummaryCard *c : {focusCard, offTaskCard, distractionCard, longestFocusCard})
+        c->setFlat(true);
     top->addLayout(metrics, 1);
-    body->addLayout(top);
+    body->addWidget(summary);
 
     auto *tlCard = card();
     auto *tl = new QVBoxLayout(tlCard);

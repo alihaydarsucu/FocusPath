@@ -21,6 +21,8 @@ public:
     void setTimeText(const QString &text);
     /// Small text under the time text (e.g. "of 30:00").
     void setCaption(const QString &text);
+    /// Arc color; the accent by default.
+    void setColor(const QColor &color);
 
     QSize sizeHint() const override;
     QSize minimumSizeHint() const override;
@@ -29,6 +31,7 @@ protected:
     void paintEvent(QPaintEvent *event) override;
 
 private:
+    QColor color_;
     double progress_ = 0.0;
     QString timeText_;
     QString caption_;
