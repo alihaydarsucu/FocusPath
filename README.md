@@ -4,27 +4,84 @@
 
 # FocusPath
 
-FocusPath is a desktop utility designed to help you track your productivity by comparing your intended application usage with your actual focus. It follows which window is focused during a session, separates time in the apps you allowed from time elsewhere, and turns it into a session report.
+FocusPath is a Linux desktop app for focus sessions. You pick the apps a session allows and set a timer; FocusPath notes which app has focus while it runs and then shows how much of the session went where you meant it to, and what pulled you away.
 
-🎥 **To learn more about FocusPath:** [Watch our video here.](https://youtu.be/2Ad7iqPG2-s)
+<p align="center">
+  <img src="docs/screenshots/after-report.png" alt="Session report with a written summary, focus rate, activity grid and time per app" width="800" />
+</p>
 
----
+[Watch the project video](https://youtu.be/2Ad7iqPG2-s)
 
-### Key Capabilities
-- **Workflow Planning:** Pick the apps a session allows, set the duration and tag it with an emoji. Save it as a template to reuse it.
-- **Focus Tracking on X11 and GNOME Wayland:** Logs every change of the focused app or window title (sampled every 250 ms).
-- **Live Session Screen:** Countdown ring, what is focused right now (on task / off task) and running totals. A desktop notification fires when the time is up.
-- **Session Report:** Focus rate, focused vs. off-task time, distractions, longest focus streak, a timeline of the whole session and time per app. Export it as an image.
-- **History & Templates:** Browse past sessions by period and reopen any report.
+## Install
 
-### Prerequisites
-- **OS:** Linux. X11 sessions work directly. On **GNOME Wayland** FocusPath needs its small *FocusPath Tracker* GNOME Shell extension (see below); other Wayland desktops are not supported yet.
-- **Framework:** Qt 6 (Widgets, SVG, D-Bus).
-- **Build Tools:** CMake 3.16+ and a C++17 compiler. `nlohmann-json` is used from the system if installed, otherwise CMake downloads the pinned header.
-- **Packages (Debian/Ubuntu/Pardus):** `qt6-base-dev qt6-svg-dev libx11-dev cmake g++`
+Download `FocusPath-<version>-x86_64.AppImage` from the [latest release](https://github.com/alihaydarsucu/FocusPath/releases/latest), then:
 
-### Build & Installation
 ```bash
+chmod +x FocusPath-*-x86_64.AppImage
+./FocusPath-*-x86_64.AppImage
+```
+
+On first launch a short welcome tour checks that window tracking works, offers to add FocusPath to your applications menu and walks you to your first session. You can open the tour again from **About** in the sidebar.
+
+- **Requirements:** x86_64 Linux with glibc 2.36 or newer (Debian 12, Pardus 23, Ubuntu 23.04, Fedora 37 and later).
+- **Desktops:** X11 sessions work as they are. **GNOME Wayland** needs the small FocusPath Tracker extension, which the tour installs for you; log out and back in once afterwards. Other Wayland desktops are not supported yet.
+- **Checksum:** each release has a `.sha256` file: `sha256sum -c FocusPath-*.AppImage.sha256`.
+- **Older systems or Ubuntu 22.04:** build from source (below).
+
+## Features
+
+- **Session planning:** choose the allowed apps, the length, a name and an emoji; save it as a template to reuse it.
+- **Focus tracking on X11 and GNOME Wayland:** every change of the focused app or window title is logged (sampled every 250 ms), only while a session runs.
+- **Live session screen:** a countdown ring, what is focused right now (on task or off task) and running totals. A desktop notification fires when time is up.
+- **Session report:** a two-or-three sentence summary, focus rate, focused and off-task time, distractions and the longest focus streak; an app-by-app activity grid with clock times and a lane for every distraction; time per app with app icons. Export it as an image.
+- **Dashboard and History:** week-by-week totals, a day × hour heat map of focused and distracted hours, and every past session with its report.
+
+<table>
+  <tr>
+    <td><img src="docs/screenshots/after-dashboard.png" alt="Dashboard" /></td>
+    <td><img src="docs/screenshots/after-history.png" alt="History with the weekly focus heat map" /></td>
+  </tr>
+  <tr>
+    <td><img src="docs/screenshots/after-setup.png" alt="Choosing the allowed apps for a session" /></td>
+    <td><img src="docs/screenshots/after-running.png" alt="A running session" /></td>
+  </tr>
+</table>
+
+## How to use
+
+1. **Set up:** open **Workflow Setup**, add the apps you want to work in, then set the length, name and icon.
+2. **Focus:** click **Start Tracking**. The sidebar locks while the session runs so the timer stays visible. FocusPath's own window counts as neither focus nor distraction.
+3. **Review:** when time is up (or you end early) the report opens. Reopen any report from **Dashboard** or **History**.
+
+## Privacy and data
+
+Everything stays on your computer; FocusPath sends nothing anywhere.
+
+- **Location:** `~/.local/share/FocusPath/`, also shown in **About**.
+  - `workflows/`: one JSON file per session and per template.
+  - `logs/`: one JSONL focus log per session.
+  - `results/`: exported report images.
+- **Other folder:** set `FOCUSPATH_DATA_DIR` to keep data elsewhere.
+- **What a log line holds:** `window_class`, `window_title`, `app_id`, `app_name`, `duration_ms`, `ended_at`.
+- **Settings:** the welcome tour's state is kept in `~/.config/FocusPath/FocusPath.conf`.
+
+## GNOME Wayland: the tracker extension
+
+Wayland does not let applications see other applications' windows; only GNOME Shell knows which window is focused. The bundled extension publishes just that (app id, app name, WM class and window title of the focused window) on the session D-Bus so FocusPath can read it. It sends nothing anywhere else.
+
+- **From the app:** the welcome tour installs it, and so does starting a session when it is missing.
+- **From a terminal:** `extras/gnome-shell/install.sh`
+
+GNOME loads a newly installed extension only after you **log out and back in once**. To remove it: `gnome-extensions uninstall focuspath-tracker@focuspath`.
+
+## Build from source
+
+Needs Qt 6 (Widgets, SVG, D-Bus), CMake 3.16+ and a C++17 compiler. `nlohmann-json` is used from the system if installed, otherwise CMake downloads the pinned header.
+
+```bash
+# Debian / Ubuntu / Pardus
+sudo apt install qt6-base-dev qt6-svg-dev libx11-dev cmake g++
+
 git clone https://github.com/alihaydarsucu/FocusPath
 cd FocusPath
 cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
@@ -32,35 +89,59 @@ cmake --build build -j
 ./build/focuspath
 ```
 
-### GNOME Wayland: the tracker extension
-Wayland does not let applications see other applications' windows; only GNOME Shell knows which window is focused. The bundled extension publishes just that (app id, app name, WM class and window title of the focused window) on the session D-Bus so FocusPath can read it. It sends nothing anywhere else.
+To install it system-wide, with the menu entry, icon and AppStream metadata, run `sudo cmake --install build`. This installs under `/usr/local` unless you set `-DCMAKE_INSTALL_PREFIX`.
 
-- **From the app:** start a session; if the extension is missing FocusPath offers **Install tracker**.
-- **From a terminal:** `extras/gnome-shell/install.sh`
+### Build the AppImage
 
-GNOME loads a newly installed extension only after you **log out and back in once**. To remove it: `gnome-extensions uninstall focuspath-tracker@focuspath`.
+```bash
+sudo apt install qt6-wayland qt6-wayland-dev zsync file curl
+packaging/build-appimage.sh          # writes build-appimage/FocusPath-<version>-x86_64.AppImage
+```
 
-### How to Use
-1. **Setup:** Open **Workflow Setup**, search for the apps you want to allow and set the session length, name and icon.
-2. **Focus:** Click **Start Tracking**. The sidebar locks while the session runs so the timer stays visible; FocusPath's own window counts as neither focus nor distraction.
-3. **Review:** When the time is up (or you end the session early) the report opens. Reopen any report from **Dashboard** or **History**.
+The script installs into an AppDir and bundles Qt with [linuxdeploy](https://github.com/linuxdeploy/linuxdeploy). An AppImage runs on systems with the same or a newer glibc than the one it was built on, so build on the oldest distribution you want to support. CI does this in a Debian 12 container (`.github/workflows/appimage.yml`).
 
-### Data & Architecture
-- **Data:** `~/.local/share/FocusPath/` — `workflows/` (one JSON per session and per template), `logs/` (one JSONL focus log per session) and `results/` (exported report images). Set `FOCUSPATH_DATA_DIR` to use another folder.
-- **Log format:** one line per focus segment: `window_class`, `window_title`, `app_id`, `app_name`, `duration_ms`, `ended_at`.
-- **Engine (`focuspath_core`):**
-    - `FocusSource` → `X11FocusSource` (X11) or `GnomeShellFocusSource` (D-Bus, push-based).
-    - `WindowTracker`: turns focus samples into log segments, one log per session; the final segment is written when the session stops.
-    - `AppCatalog` / `AppMatcher`: read installed `.desktop` entries and match allowed apps by desktop id, `StartupWMClass`, executable and (localized) name.
-    - `LogParser`, `AppUsageAnalyzer`, `AttentionAnalyzer`, `SessionReport`: turn a log into the report. Time with nothing focused (overview, lock screen) is "away" and is not counted as a distraction; switches shorter than 5 s are not counted as distractions.
+### Making a release
 
-### Testing
-`tests/run_headless_check.sh` starts a private, headless GNOME Shell with only the tracker extension enabled, opens two windows that GNOME maps to real apps and checks the recorded log and analysis end to end. It does not touch your desktop session.
+1. Bump the version in `CMakeLists.txt` (`project(focuspath VERSION …)`) and add a `<release>` entry to `packaging/io.github.alihaydarsucu.FocusPath.metainfo.xml`.
+2. Add the changes to `CHANGELOG.md` and update `packaging/release-notes.md`.
+3. Tag and push: `git tag v0.1.0 && git push origin v0.1.0`. CI builds the AppImage and publishes the GitHub Release.
 
-### Troubleshooting
-- **"FocusPath can't track windows":** on GNOME Wayland install the tracker extension and log out and back in once.
+## Architecture
+
+- **`focuspath_core`** (no UI):
+  - `FocusSource` → `X11FocusSource` (X11) or `GnomeShellFocusSource` (D-Bus, push-based).
+  - `WindowTracker` turns focus samples into log segments: one log per session, with the final segment written when the session stops.
+  - `AppCatalog` / `AppMatcher` read installed `.desktop` entries and match allowed apps by desktop id, `StartupWMClass`, executable and localized name.
+  - `LogParser`, `AppUsageAnalyzer`, `AttentionAnalyzer` and `SessionReport` turn a log into the report.
+    - Time with nothing focused (overview, lock screen) counts as "away", not as a distraction.
+    - Switches shorter than 5 s are not counted as distractions.
+  - `TrackerExtension` installs the GNOME Shell extension.
+  - `DesktopIntegration` adds an AppImage to the applications menu.
+- **UI** (`src/ui`): Qt Widgets with a custom-drawn design system (`Theme.h`), a client-side header bar and sidebar, and QPainter charts (`ReportCharts`, `FocusHeatmap`, `WeeklyBarChart`).
+
+## Testing
+
+`tests/run_headless_check.sh` checks tracking end to end without touching your desktop session:
+
+1. Starts a private, headless GNOME Shell with only the tracker extension enabled.
+2. Opens two windows that GNOME maps to real apps.
+3. Checks the recorded log and the analysis.
+
+## Troubleshooting
+
+- **"FocusPath can't track windows":** on GNOME Wayland, install the tracker extension (About → Show welcome tour) and log out and back in once.
+- **The AppImage doesn't start:** make it executable (`chmod +x`). On distributions without FUSE 2, run it with `--appimage-extract-and-run`.
+- **FocusPath vanished from the menu after moving the AppImage:** open it once from its new location and the menu entry follows it.
 - **No apps counted as on task:** make sure the apps you use are in the session's allowed list; the report's *Time per app* shows exactly what was focused.
 - **Build errors about Qt SVG:** install `qt6-svg-dev`.
 
-### License
-Distributed under the terms found in the [LICENSE](LICENSE) file.
+## Contributors
+
+- [Ali Haydar Sucu](https://github.com/alihaydarsucu)
+- [Alpdoğan Kurt](https://github.com/AlpdoganK)
+- [Burak Semih Bileci](https://github.com/BurakBileci)
+- [Mehmet Fatih Şenal](https://github.com/MFSenal)
+
+## License
+
+MIT. See [LICENSE](LICENSE). The bundled Inter and Newsreader fonts are under the SIL Open Font License; see `resources/fonts/`.
