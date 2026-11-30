@@ -9,8 +9,13 @@ All notable changes to FocusPath are listed here. The format follows
 First public release.
 
 ### Added
-- **AppImage** for x86_64 Linux, built and published by CI on every `v*` tag,
-  with a `.sha256` checksum and a `.zsync` file for updates.
+- **Linux downloads**, built and published by CI on every `v*` tag, each with
+  a `.sha256` checksum: an **AppImage** (with a `.zsync` file for updates), a
+  **.deb** for Debian, Ubuntu and Pardus, and a portable **tar.gz** with an
+  `install.sh` for a menu entry.
+- **PRIVACY.md**: FocusPath collects no data; the page lists exactly what is
+  recorded during a session and where it is kept. The welcome tour and About
+  say the same.
 - **Welcome tour** on first launch: what FocusPath records, checking that
   window tracking works on this desktop (installs the GNOME Wayland tracker
   in place), adding the AppImage to the applications menu, and a first session.

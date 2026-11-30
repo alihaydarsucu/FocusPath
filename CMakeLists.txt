@@ -198,3 +198,29 @@ foreach(size 16 24 32 48 64 128 256 512)
     install(FILES packaging/icons/${size}x${size}/${FOCUSPATH_APP_ID}.png
         DESTINATION ${CMAKE_INSTALL_DATADIR}/icons/hicolor/${size}x${size}/apps)
 endforeach()
+
+# ================== PACKAGES ==================
+# .deb for Debian, Ubuntu and Pardus: packaging/build-deb.sh, or
+#   cmake --build build && cd build && cpack -G DEB
+set(CPACK_PACKAGE_NAME focuspath)
+set(CPACK_PACKAGE_VENDOR "FocusPath")
+set(CPACK_PACKAGE_CONTACT "Ali Haydar Sucu <alihaydarsucu@gmail.com>")
+set(CPACK_PACKAGE_DESCRIPTION_SUMMARY "Focus session tracker that keeps everything on your computer")
+set(CPACK_PACKAGE_HOMEPAGE_URL "https://github.com/alihaydarsucu/FocusPath")
+set(CPACK_PACKAGE_FILE_NAME "focuspath_${PROJECT_VERSION}_amd64")
+set(CPACK_RESOURCE_FILE_LICENSE "${CMAKE_CURRENT_SOURCE_DIR}/LICENSE")
+set(CPACK_DEBIAN_PACKAGE_SECTION utils)
+set(CPACK_DEBIAN_PACKAGE_DESCRIPTION
+"FocusPath times a focus session, notes which app has focus while it runs
+and shows afterwards how much time went to the apps you meant to use.
+It works on X11 and on GNOME Wayland (with its small tracker extension).
+.
+FocusPath does not collect data: it has no network code, no analytics and
+no accounts. Sessions, logs and reports stay in ~/.local/share/FocusPath.")
+set(CPACK_DEBIAN_PACKAGE_SHLIBDEPS ON)
+# Plugins are loaded at runtime, so dpkg-shlibdeps cannot see them: the X11
+# platform plugin lives in qt6-qpa-plugins on Debian 12 and in libqt6gui6t64
+# on Ubuntu 24.04.
+set(CPACK_DEBIAN_PACKAGE_DEPENDS "qt6-qpa-plugins | libqt6gui6t64, libqt6svg6 | libqt6svg6t64")
+set(CPACK_DEBIAN_PACKAGE_RECOMMENDS "qt6-wayland, qt6-translations-l10n")
+include(CPack)

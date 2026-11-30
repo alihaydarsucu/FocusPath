@@ -75,6 +75,10 @@
         <source>Add</source>
         <translation type="unfinished"></translation>
     </message>
+    <message>
+        <source>FocusPath collects no data. It never connects to the internet; your sessions stay in this folder.</source>
+        <translation type="unfinished"></translation>
+    </message>
 </context>
 <context>
     <name>ActivityGrid</name>
@@ -469,10 +473,6 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Everything stays on this computer. FocusPath records the name and window title of the focused app, and only while a session is running.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
         <source>Let FocusPath see the focused app</source>
         <translation type="unfinished"></translation>
     </message>
@@ -566,6 +566,14 @@
     </message>
     <message>
         <source>Not in the menu yet</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>FocusPath collects no data</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>It has no network access, accounts or analytics. It records the name and window title of the focused app only while a session runs, and keeps them on this computer.</source>
         <translation type="unfinished"></translation>
     </message>
 </context>

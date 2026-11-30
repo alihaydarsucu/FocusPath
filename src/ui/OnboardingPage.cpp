@@ -8,6 +8,7 @@
 #include "TrackerExtension.h"
 
 #include <QButtonGroup>
+#include <QFrame>
 #include <QHBoxLayout>
 #include <QIcon>
 #include <QLabel>
@@ -73,6 +74,33 @@ QWidget *statusRow(QLabel *&label, const QString &name)
     l->addWidget(icon, 0, Qt::AlignTop);
     l->addWidget(label, 1);
     return row;
+}
+
+/// A highlighted "collects no data" box with a lock icon.
+QWidget *privacyRow(const QString &title, const QString &text)
+{
+    auto *box = new QFrame;
+    box->setObjectName("PrivacyBox");
+    box->setStyleSheet(QString("#PrivacyBox { background:%1; border-radius:10px; }")
+                           .arg(Theme::rgba(Theme::focusStrong(), 0.08)));
+    auto *l = new QHBoxLayout(box);
+    l->setContentsMargins(14, 12, 14, 12);
+    l->setSpacing(12);
+    auto *icon = new QLabel;
+    icon->setPixmap(IconProvider::tintedPixmap("security-high-symbolic", Theme::focusStrong(), 20));
+    icon->setFixedSize(20, 20);
+    l->addWidget(icon, 0, Qt::AlignTop);
+    auto *texts = new QVBoxLayout;
+    texts->setSpacing(2);
+    auto *t = new QLabel(title);
+    t->setStyleSheet(QString("font-weight:600; color:%1;").arg(Theme::hex(Theme::focusStrong())));
+    auto *b = new QLabel(text);
+    b->setWordWrap(true);
+    b->setProperty("role", "dim");
+    texts->addWidget(t);
+    texts->addWidget(b);
+    l->addLayout(texts, 1);
+    return box;
 }
 
 } // namespace
@@ -223,8 +251,12 @@ QWidget *OnboardingPage::buildWelcome()
     l->addWidget(body(tr("FocusPath times a focus session and notes which app has focus while it "
                       "runs. Afterwards it shows how much of the session went to the apps you "
                       "meant to use, and what pulled you away.")));
-    l->addWidget(note(tr("Everything stays on this computer. FocusPath records the name and window "
-                      "title of the focused app, and only while a session is running.")));
+    l->addSpacing(4);
+    l->addWidget(privacyRow(
+        tr("FocusPath collects no data"),
+        tr("It has no network access, accounts or analytics. It records the name and window "
+           "title of the focused app only while a session runs, and keeps them on this "
+           "computer.")));
     l->addStretch();
     return w;
 }

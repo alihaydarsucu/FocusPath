@@ -54,6 +54,10 @@ fp_project1
 Debug/
 Release/
 
-# AppImage build output
+# AppImage and tar.gz build output
 build-appimage/
 *.AppImage
+
+# Linux package build output
+build-deb/
+*.deb

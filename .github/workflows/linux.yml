@@ -1,8 +1,8 @@
-name: AppImage
+name: Linux packages
 
-# Builds the AppImage on every push to main/release branches and on pull
-# requests (downloadable from the run), and publishes it to a GitHub Release
-# when a v* tag is pushed.
+# Builds the AppImage, the portable tar.gz and the .deb on every push to
+# main/release branches and on pull requests (downloadable from the run), and
+# publishes them to a GitHub Release when a v* tag is pushed.
 on:
   push:
     branches: [main, "release/**"]
@@ -14,7 +14,7 @@ permissions:
   contents: write
 
 jobs:
-  appimage:
+  linux:
     runs-on: ubuntu-latest
     # Debian 12: glibc 2.36 and Qt 6.4, so the AppImage runs on Debian 12,
     # Pardus 23 and newer, Ubuntu 23.04 and newer, Fedora 37 and newer.
@@ -24,23 +24,35 @@ jobs:
         run: |
           apt-get update
           apt-get install -y --no-install-recommends \
-            build-essential cmake git curl ca-certificates file zsync \
+            build-essential cmake git curl ca-certificates file zsync dpkg-dev \
             qt6-base-dev qt6-base-dev-tools qmake6 qt6-svg-dev qt6-wayland qt6-wayland-dev \
             qt6-tools-dev qt6-l10n-tools qt6-translations-l10n \
             libx11-dev libgl-dev nlohmann-json3-dev
 
       - uses: actions/checkout@v4
 
-      - name: Build AppImage
+      - name: Build AppImage and tar.gz
         run: packaging/build-appimage.sh
+
+      - name: Build .deb
+        run: packaging/build-deb.sh
+
+      - name: Check that the .deb installs and starts
+        run: |
+          apt-get install -y ./build-deb/focuspath_*.deb
+          QT_QPA_PLATFORM=offscreen timeout 5 focuspath || [ $? -eq 124 ]
 
       - uses: actions/upload-artifact@v4
         with:
-          name: FocusPath-AppImage
+          name: FocusPath-Linux
           path: |
             build-appimage/FocusPath-*.AppImage
             build-appimage/FocusPath-*.AppImage.sha256
             build-appimage/FocusPath-*.AppImage.zsync
+            build-appimage/FocusPath-*.tar.gz
+            build-appimage/FocusPath-*.tar.gz.sha256
+            build-deb/focuspath_*.deb
+            build-deb/focuspath_*.deb.sha256
 
       - name: Publish release
         if: startsWith(github.ref, 'refs/tags/v')
@@ -50,4 +62,8 @@ jobs:
             build-appimage/FocusPath-*.AppImage
             build-appimage/FocusPath-*.AppImage.sha256
             build-appimage/FocusPath-*.AppImage.zsync
+            build-appimage/FocusPath-*.tar.gz
+            build-appimage/FocusPath-*.tar.gz.sha256
+            build-deb/focuspath_*.deb
+            build-deb/focuspath_*.deb.sha256
           body_path: packaging/release-notes.md

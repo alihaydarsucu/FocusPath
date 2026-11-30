@@ -1,5 +1,7 @@
 #!/usr/bin/env bash
-# Builds FocusPath-<version>-x86_64.AppImage with linuxdeploy.
+# Builds FocusPath-<version>-x86_64.AppImage with linuxdeploy, and from the
+# same bundle FocusPath-<version>-x86_64.tar.gz for people who prefer a plain
+# folder (run ./focuspath, or ./install.sh for a menu entry).
 #
 #   packaging/build-appimage.sh            # output in build-appimage/
 #   BUILD_DIR=/tmp/fp packaging/build-appimage.sh
@@ -48,3 +50,16 @@ cd "$BUILD"
 
 sha256sum "$LDAI_OUTPUT" > "$LDAI_OUTPUT.sha256"
 echo "Built $BUILD/$LDAI_OUTPUT"
+
+# The AppDir linuxdeploy filled in is self-contained: libraries next to the
+# binary, plugins found through qt.conf.
+TARDIR="FocusPath-$VERSION-x86_64"
+rm -rf "$TARDIR"
+mkdir "$TARDIR"
+cp -a "$APPDIR/usr" "$TARDIR/"
+ln -s usr/bin/focuspath "$TARDIR/focuspath"
+cp "$ROOT/packaging/tarball/install.sh" "$ROOT/packaging/tarball/README.txt" "$ROOT/LICENSE" "$TARDIR/"
+tar -czf "$TARDIR.tar.gz" --owner=0 --group=0 "$TARDIR"
+rm -rf "$TARDIR"
+sha256sum "$TARDIR.tar.gz" > "$TARDIR.tar.gz.sha256"
+echo "Built $BUILD/$TARDIR.tar.gz"

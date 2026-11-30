@@ -14,18 +14,19 @@ FocusPath is a Linux desktop app for focus sessions. You pick the apps a session
 
 ## Install
 
-Download `FocusPath-<version>-x86_64.AppImage` from the [latest release](https://github.com/alihaydarsucu/FocusPath/releases/latest), then:
+Every [release](https://github.com/alihaydarsucu/FocusPath/releases/latest) has three downloads for x86_64 Linux. Pick one:
 
-```bash
-chmod +x FocusPath-*-x86_64.AppImage
-./FocusPath-*-x86_64.AppImage
-```
+| Download | For | How |
+| --- | --- | --- |
+| `FocusPath-<version>-x86_64.AppImage` | any distribution | `chmod +x FocusPath-*.AppImage` then run it |
+| `focuspath_<version>_amd64.deb` | Debian, Ubuntu, Pardus | `sudo apt install ./focuspath_*_amd64.deb` |
+| `FocusPath-<version>-x86_64.tar.gz` | a plain folder, no install | `tar xzf FocusPath-*.tar.gz`, then `./focuspath` inside it (`./install.sh` adds a menu entry) |
 
 On first launch a short welcome tour checks that window tracking works, offers to add FocusPath to your applications menu and walks you to your first session. You can open the tour again from **About** in the sidebar.
 
 - **Requirements:** x86_64 Linux with glibc 2.36 or newer (Debian 12, Pardus 23, Ubuntu 23.04, Fedora 37 and later).
 - **Desktops:** X11 sessions work as they are. **GNOME Wayland** needs the small FocusPath Tracker extension, which the tour installs for you; log out and back in once afterwards. Other Wayland desktops are not supported yet.
-- **Checksum:** each release has a `.sha256` file: `sha256sum -c FocusPath-*.AppImage.sha256`.
+- **Checksums:** every download has a `.sha256` file, e.g. `sha256sum -c FocusPath-*.AppImage.sha256`.
 - **Older systems or Ubuntu 22.04:** build from source (below).
 
 ## Features
@@ -56,7 +57,7 @@ On first launch a short welcome tour checks that window tracking works, offers t
 
 ## Privacy and data
 
-Everything stays on your computer; FocusPath sends nothing anywhere.
+**FocusPath does not collect any data.** It has no network code, no accounts, no analytics, no crash reporting and no update checks. It records which app has focus only while a session runs, and keeps that on your computer. See [PRIVACY.md](PRIVACY.md) for exactly what is recorded.
 
 - **Location:** `~/.local/share/FocusPath/`, also shown in **About**.
   - `workflows/`: one JSON file per session and per template.

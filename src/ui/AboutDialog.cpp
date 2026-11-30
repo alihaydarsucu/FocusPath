@@ -98,6 +98,11 @@ AboutDialog::AboutDialog(bool canChangeLanguage, QWidget *parent)
     dataBox->setSpacing(2);
     dataBox->addWidget(dataTitle);
     dataBox->addWidget(dataPath);
+    auto *privacy = dim(tr("FocusPath collects no data. It never connects to the internet; your "
+                           "sessions stay in this folder."));
+    privacy->setWordWrap(true);
+    dataBox->addSpacing(4);
+    dataBox->addWidget(privacy);
     grid->addLayout(dataBox, 0, 0, 1, 2);
     grid->addWidget(openData, 0, 2, Qt::AlignVCenter);
 

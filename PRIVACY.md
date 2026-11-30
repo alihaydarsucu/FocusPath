@@ -1,0 +1,49 @@
+# Privacy
+
+**FocusPath does not collect any data.** It has no servers, no accounts, no analytics, no crash reporting and no update checks. Everything it records stays on your computer, and only you can see it.
+
+*Türkçesi aşağıda.*
+
+## What FocusPath records, and when
+
+Only while a focus session is running, FocusPath notes which app has focus:
+
+| Field | Example |
+| --- | --- |
+| App name and id | `Firefox`, `firefox.desktop` |
+| Window class | `firefox` |
+| Window title | `main.cpp — FocusPath` |
+| How long it had focus | `90000` ms, ended at a timestamp |
+
+It does not record keystrokes, screenshots, screen contents, clipboard, files, browsing history or anything outside a running session.
+
+## Where it is kept
+
+- `~/.local/share/FocusPath/` (shown in **About**):
+  - `workflows/`: your sessions and templates,
+  - `logs/`: one focus log per session,
+  - `results/`: report images you export.
+- `~/.config/FocusPath/FocusPath.conf`: the chosen language and whether you finished the welcome tour.
+
+These are plain JSON and text files. Delete the folders and FocusPath forgets everything.
+
+## Nothing leaves your computer
+
+- **No network code.** FocusPath does not open network connections. You can check the source: there is no use of `QNetwork`, sockets or HTTP clients.
+- **Links you click** (Website in About) open in your browser; FocusPath itself sends nothing.
+- **The GNOME tracker extension** (GNOME Wayland only) reports the focused app and window title to FocusPath over your local session D-Bus, and nowhere else. Its source is in [`extras/gnome-shell`](extras/gnome-shell).
+- **AppImage updates:** the AppImage contains update information for tools like AppImageUpdate, but FocusPath never checks for updates on its own.
+
+If you find anything that contradicts this page, please [open an issue](https://github.com/alihaydarsucu/FocusPath/issues).
+
+---
+
+## Gizlilik (Türkçe)
+
+**FocusPath hiçbir veri toplamaz.** Sunucusu, hesabı, analitiği, çökme raporlaması ya da güncelleme denetimi yoktur. Kaydettiği her şey bilgisayarınızda kalır ve yalnızca siz görebilirsiniz.
+
+- **Ne kaydeder:** Yalnızca bir odak oturumu sürerken odaktaki uygulamanın adını, kimliğini, pencere sınıfını, pencere başlığını ve ne kadar süre odakta kaldığını. Tuş vuruşu, ekran görüntüsü, ekran içeriği, pano, dosya ya da tarama geçmişi kaydetmez.
+- **Nerede tutar:** `~/.local/share/FocusPath/` (Hakkında penceresinde gösterilir) ve ayarlar için `~/.config/FocusPath/FocusPath.conf`. Bu klasörleri silerseniz FocusPath her şeyi unutur.
+- **Hiçbir şey bilgisayardan çıkmaz:** FocusPath ağ bağlantısı açmaz. Hakkında'daki Web sitesi bağlantısı tarayıcınızda açılır. GNOME eklentisi odaktaki uygulamayı yalnızca yerel oturum D-Bus'ı üzerinden FocusPath'e bildirir. AppImage kendi kendine güncelleme denetimi yapmaz.
+
+Bu sayfayla çelişen bir şey görürseniz lütfen [bir issue açın](https://github.com/alihaydarsucu/FocusPath/issues).

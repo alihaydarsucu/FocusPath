@@ -75,6 +75,10 @@
         <source>Add</source>
         <translation>Ekle</translation>
     </message>
+    <message>
+        <source>FocusPath collects no data. It never connects to the internet; your sessions stay in this folder.</source>
+        <translation>FocusPath hiçbir veri toplamaz ve internete hiç bağlanmaz; oturumlarınız bu klasörde kalır.</translation>
+    </message>
 </context>
 <context>
     <name>ActivityGrid</name>
@@ -466,10 +470,6 @@
         <translation>FocusPath bir odak oturumunun süresini tutar ve bu sırada hangi uygulamanın odakta olduğunu not eder. Oturumdan sonra, sürenin ne kadarının kullanmak istediğiniz uygulamalara gittiğini ve sizi nelerin uzaklaştırdığını gösterir.</translation>
     </message>
     <message>
-        <source>Everything stays on this computer. FocusPath records the name and window title of the focused app, and only while a session is running.</source>
-        <translation>Her şey bu bilgisayarda kalır. FocusPath, odaktaki uygulamanın adını ve pencere başlığını yalnızca bir oturum sürerken kaydeder.</translation>
-    </message>
-    <message>
         <source>Let FocusPath see the focused app</source>
         <translation>FocusPath odaktaki uygulamayı görebilsin</translation>
     </message>
@@ -564,6 +564,14 @@
     <message>
         <source>Not in the menu yet</source>
         <translation>Henüz menüde değil</translation>
+    </message>
+    <message>
+        <source>FocusPath collects no data</source>
+        <translation>FocusPath hiçbir veri toplamaz</translation>
+    </message>
+    <message>
+        <source>It has no network access, accounts or analytics. It records the name and window title of the focused app only while a session runs, and keeps them on this computer.</source>
+        <translation>İnternete bağlanmaz; hesap ya da analitik yoktur. Odaktaki uygulamanın adını ve pencere başlığını yalnızca bir oturum sürerken kaydeder ve bu bilgisayarda tutar.</translation>
     </message>
 </context>
 <context>
