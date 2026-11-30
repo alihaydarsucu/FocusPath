@@ -7,7 +7,7 @@
 
 # FocusPath
 
-FocusPath is a Linux desktop app for focus sessions. You pick the apps a session allows and set a timer; FocusPath notes which app has focus while it runs and then shows how much of the session went where you meant it to, and what pulled you away.
+FocusPath is a desktop app for focus sessions on Linux, Windows and macOS. You pick the apps a session allows and set a timer; FocusPath notes which app has focus while it runs and then shows how much of the session went where you meant it to, and what pulled you away.
 
 <p align="center">
   <img src="docs/screenshots/after-report.png" alt="Session report with a written summary, focus rate, activity grid and time per app" width="800" />
@@ -17,25 +17,30 @@ FocusPath is a Linux desktop app for focus sessions. You pick the apps a session
 
 ## Install
 
-Every [release](https://github.com/alihaydarsucu/FocusPath/releases/latest) has three downloads for x86_64 Linux. Pick one:
+Every [release](https://github.com/alihaydarsucu/FocusPath/releases/latest) has downloads for Linux, Windows and macOS. Pick one:
 
 | Download | For | How |
 | --- | --- | --- |
 | `FocusPath-<version>-x86_64.AppImage` | any distribution | `chmod +x FocusPath-*.AppImage` then run it |
 | `focuspath_<version>_amd64.deb` | Debian, Ubuntu, Pardus | `sudo apt install ./focuspath_*_amd64.deb` |
 | `FocusPath-<version>-x86_64.tar.gz` | a plain folder, no install | `tar xzf FocusPath-*.tar.gz`, then `./focuspath` inside it (`./install.sh` adds a menu entry) |
+| `FocusPath-<version>-windows-x64-setup.exe` | Windows 10 and 11 (64-bit) | run it; installs for your user only, no admin rights needed |
+| `FocusPath-<version>-windows-x64.zip` | Windows, portable | unzip anywhere and run `FocusPath.exe` |
+| `FocusPath-<version>-macos.dmg` | macOS 12 or newer, Apple silicon and Intel | open it and drag FocusPath to Applications |
 
 On first launch a short welcome tour checks that window tracking works, offers to add FocusPath to your applications menu and walks you to your first session. You can open the tour again from **About** in the sidebar.
 
-- **Requirements:** x86_64 Linux with glibc 2.36 or newer (Debian 12, Pardus 23, Ubuntu 23.04, Fedora 37 and later).
-- **Desktops:** X11 sessions work as they are. **GNOME Wayland** needs the small FocusPath Tracker extension, which the tour installs for you; log out and back in once afterwards. Other Wayland desktops are not supported yet.
+- **Linux requirements:** x86_64 with glibc 2.36 or newer (Debian 12, Pardus 23, Ubuntu 23.04, Fedora 37 and later).
+- **Windows:** the builds are not code-signed yet, so SmartScreen may warn on first run: choose **More info → Run anyway**.
+- **macOS:** the app is not notarized yet. The first time, right-click FocusPath in Applications and choose **Open** (or allow it under **System Settings → Privacy & Security → Open Anyway**). FocusPath tracks the app in front without any permission; to record window titles too, allow it under **Privacy & Security → Accessibility**. The welcome tour has a button for this.
+- **Linux desktops:** X11 sessions work as they are. **GNOME Wayland** needs the small FocusPath Tracker extension, which the tour installs for you; log out and back in once afterwards. Other Wayland desktops are not supported yet.
 - **Checksums:** every download has a `.sha256` file, e.g. `sha256sum -c FocusPath-*.AppImage.sha256`.
 - **Older systems or Ubuntu 22.04:** build from source (below).
 
 ## Features
 
 - **Session planning:** choose the allowed apps, the length, a name and an emoji; save it as a template to reuse it.
-- **Focus tracking on X11 and GNOME Wayland:** every change of the focused app or window title is logged (sampled every 250 ms), only while a session runs.
+- **Focus tracking on Windows, macOS, X11 and GNOME Wayland:** every change of the focused app or window title is logged (sampled every 250 ms), only while a session runs.
 - **Live session screen:** a countdown ring, what is focused right now (on task or off task) and running totals. A desktop notification fires when time is up.
 - **Session report:** a two-or-three sentence summary, focus rate, focused and off-task time, distractions and the longest focus streak; an app-by-app activity grid with clock times and a lane for every distraction; time per app with app icons. Export it as an image.
 - **Dashboard and History:** week-by-week totals, a day × hour heat map of focused and distracted hours, and every past session with its report.
@@ -62,13 +67,13 @@ On first launch a short welcome tour checks that window tracking works, offers t
 
 **FocusPath does not collect any data.** It has no network code, no accounts, no analytics, no crash reporting and no update checks. It records which app has focus only while a session runs, and keeps that on your computer. See [PRIVACY.md](PRIVACY.md) for exactly what is recorded.
 
-- **Location:** `~/.local/share/FocusPath/`, also shown in **About**.
+- **Location** (also shown in **About**): `~/.local/share/FocusPath/` on Linux, `%LOCALAPPDATA%\FocusPath\` on Windows, `~/Library/Application Support/FocusPath/` on macOS.
   - `workflows/`: one JSON file per session and per template.
   - `logs/`: one JSONL focus log per session.
   - `results/`: exported report images.
 - **Other folder:** set `FOCUSPATH_DATA_DIR` to keep data elsewhere.
 - **What a log line holds:** `window_class`, `window_title`, `app_id`, `app_name`, `duration_ms`, `ended_at`.
-- **Settings:** the welcome tour's state is kept in `~/.config/FocusPath/FocusPath.conf`.
+- **Settings:** the language and the welcome tour's state are kept in `~/.config/FocusPath/FocusPath.conf` on Linux, the registry key `HKEY_CURRENT_USER\Software\FocusPath` on Windows and the FocusPath file in `~/Library/Preferences/` on macOS.
 
 ## GNOME Wayland: the tracker extension
 

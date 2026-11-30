@@ -627,6 +627,30 @@
         <source>It has no network access, accounts or analytics. It records the name and window title of the focused app only while a session runs, and keeps them on this computer.</source>
         <translation>İnternete bağlanmaz; hesap ya da analitik yoktur. Odaktaki uygulamanın adını ve pencere başlığını yalnızca bir oturum sürerken kaydeder ve bu bilgisayarda tutar.</translation>
     </message>
+    <message>
+        <source>Tracking works on macOS</source>
+        <translation>macOS&apos;ta izleme çalışıyor</translation>
+    </message>
+    <message>
+        <source>Nothing to set up. FocusPath reads the focused app and window title only while a session is running.</source>
+        <translation>Ayarlanacak bir şey yok. FocusPath odaktaki uygulamayı ve pencere başlığını yalnızca bir oturum sürerken okur.</translation>
+    </message>
+    <message>
+        <source>Tracking works on macOS, per app</source>
+        <translation>macOS&apos;ta izleme uygulama düzeyinde çalışıyor</translation>
+    </message>
+    <message>
+        <source>Open Accessibility settings</source>
+        <translation>Erişilebilirlik ayarlarını aç</translation>
+    </message>
+    <message>
+        <source>Tracking works on Windows</source>
+        <translation>Windows&apos;ta izleme çalışıyor</translation>
+    </message>
+    <message>
+        <source>FocusPath already sees which app is in front. To record window titles too, allow FocusPath under Privacy &amp; Security &gt; Accessibility. It reads only the title of the focused window, only while a session runs. This is optional.</source>
+        <translation>FocusPath öndeki uygulamayı zaten görüyor. Pencere başlıklarını da kaydetmek için Gizlilik ve Güvenlik &gt; Erişilebilirlik altında FocusPath&apos;e izin verin. Yalnızca odaktaki pencerenin başlığını ve yalnızca bir oturum sürerken okur. Bu isteğe bağlıdır.</translation>
+    </message>
 </context>
 <context>
     <name>OutputWindow</name>

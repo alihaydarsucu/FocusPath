@@ -4,6 +4,21 @@ All notable changes to FocusPath are listed here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and versions follow
 [Semantic Versioning](https://semver.org/).
 
+## [0.2.0] - Unreleased
+
+### Added
+- **Windows and macOS.** Focus tracking on Windows 10/11 (foreground window
+  and its program) and macOS 12+ (app in front; window titles too when the
+  Accessibility permission is granted, which the welcome tour asks for).
+  Installed apps are listed from the Start Menu and from `/Applications`.
+- **Windows downloads:** a per-user installer (no admin rights) and a portable
+  zip. **macOS download:** a universal (Apple silicon and Intel) `.dmg`.
+  Both are built by CI, with `.sha256` checksums.
+- Session-end notifications on Windows and macOS through the system tray.
+
+### Changed
+- App icons for the UI are bundled, so they look the same on every platform.
+
 ## [0.1.0] - 2026-11-30
 
 First public release.
