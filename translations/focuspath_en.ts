@@ -576,6 +576,30 @@
         <source>It has no network access, accounts or analytics. It records the name and window title of the focused app only while a session runs, and keeps them on this computer.</source>
         <translation type="unfinished"></translation>
     </message>
+    <message>
+        <source>Tracking works on macOS</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Nothing to set up. FocusPath reads the focused app and window title only while a session is running.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Tracking works on macOS, per app</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Open Accessibility settings</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Tracking works on Windows</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>FocusPath already sees which app is in front. To record window titles too, allow FocusPath under Privacy &amp; Security &gt; Accessibility. It reads only the title of the focused window, only while a session runs. This is optional.</source>
+        <translation type="unfinished"></translation>
+    </message>
 </context>
 <context>
     <name>OutputWindow</name>

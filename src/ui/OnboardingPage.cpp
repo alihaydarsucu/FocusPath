@@ -394,7 +394,7 @@ void OnboardingPage::refreshTracking()
     } else {
         setStatus(trackStatus, true, tr("Tracking works on macOS, per app"));
         trackText->setText(tr("FocusPath already sees which app is in front. To record window "
-                              "titles too, allow FocusPath under Privacy &amp; Security &gt; "
+                              "titles too, allow FocusPath under Privacy & Security > "
                               "Accessibility. It reads only the title of the focused window, "
                               "only while a session runs. This is optional."));
         trackAction->setText(tr("Open Accessibility settings"));
