@@ -15,4 +15,7 @@
         <file alias="metadata.json">extras/gnome-shell/focuspath-tracker@focuspath/metadata.json</file>
         <file alias="extension.js">extras/gnome-shell/focuspath-tracker@focuspath/extension.js</file>
     </qresource>
+    <qresource prefix="/icons">
+        <file alias="focuspath.svg">packaging/icons/io.github.alihaydarsucu.FocusPath.svg</file>
+    </qresource>
 </RCC>

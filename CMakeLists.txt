@@ -1,6 +1,8 @@
 cmake_minimum_required(VERSION 3.16)
 
-project(focuspath VERSION 0.1 LANGUAGES CXX)
+project(focuspath VERSION 0.1.0 LANGUAGES CXX)
+
+set(FOCUSPATH_APP_ID io.github.alihaydarsucu.FocusPath)
 
 # ================== C++ ==================
 set(CMAKE_CXX_STANDARD 17)
@@ -68,9 +70,13 @@ add_library(focuspath_core STATIC
     src/core/SessionReport.h
     src/core/TrackerExtension.cpp
     src/core/TrackerExtension.h
+    src/core/DesktopIntegration.cpp
+    src/core/DesktopIntegration.h
 )
+configure_file(src/core/AppInfo.h.in ${CMAKE_CURRENT_BINARY_DIR}/generated/AppInfo.h @ONLY)
 target_include_directories(focuspath_core PUBLIC
     ${CMAKE_CURRENT_SOURCE_DIR}/src/core
+    ${CMAKE_CURRENT_BINARY_DIR}/generated
     PRIVATE ${X11_INCLUDE_DIR}
 )
 target_link_libraries(focuspath_core
@@ -163,3 +169,13 @@ include(GNUInstallDirs)
 install(TARGETS focuspath
     RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR}
 )
+install(FILES packaging/${FOCUSPATH_APP_ID}.desktop
+    DESTINATION ${CMAKE_INSTALL_DATADIR}/applications)
+install(FILES packaging/${FOCUSPATH_APP_ID}.metainfo.xml
+    DESTINATION ${CMAKE_INSTALL_DATADIR}/metainfo)
+install(FILES packaging/icons/${FOCUSPATH_APP_ID}.svg
+    DESTINATION ${CMAKE_INSTALL_DATADIR}/icons/hicolor/scalable/apps)
+foreach(size 16 24 32 48 64 128 256 512)
+    install(FILES packaging/icons/${size}x${size}/${FOCUSPATH_APP_ID}.png
+        DESTINATION ${CMAKE_INSTALL_DATADIR}/icons/hicolor/${size}x${size}/apps)
+endforeach()

@@ -53,3 +53,7 @@ workflows/
 # Debug and Release folders
 Debug/
 Release/
+
+# AppImage build output
+build-appimage/
+*.AppImage
