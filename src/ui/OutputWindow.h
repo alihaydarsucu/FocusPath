@@ -1,42 +1,43 @@
-
 #pragma once
-#include <QWidget>
+
+#include "FocusSource.h"
+#include "ResultPage.h"
 #include "Workflow.h"
 #include "WorkflowPage.h"
-#include "ResultPage.h"
-#include <QLabel>
-#include <QListWidget>
+
 #include <QStackedWidget>
 #include <QString>
+#include <QWidget>
 
-#include "GraphicGeneratorStructs.h"
-#include "EfficiencyMeter.hpp"
+#include <functional>
+#include <memory>
 
+// Hosts the running-session page and the session report.
 class OutputWindow : public QWidget {
     Q_OBJECT
 public:
     explicit OutputWindow(QWidget *parent = nullptr);
+
+    void setFocusProvider(std::function<FocusInfo()> provider);
+
+public slots:
+    /// Shows the countdown for a session that MainWindow just started.
+    void startSession(const Workflow &session);
+    /// Shows the report of a finished (or past) session.
+    void showReportForWorkflow(const Workflow &workflow);
+
+signals:
+    void sessionFinished(qint64 elapsedSeconds, bool completed);
+    void backToDashboardRequested();
+    void sectionChanged(const QString &title, const QString &subtitle);
+
 private:
-    Workflow *workflow = nullptr;
-    std::unique_ptr<Workflow> ownedWorkflow;
-    bool hasWorkflow = false;
-    QListWidget *appsWorkflow = nullptr;
+    QString logFileFor(const Workflow &wf) const;
+    QString findLogByTimestamp(const Workflow &wf) const;
+    void loadResults();
+
+    std::unique_ptr<Workflow> workflow; // owned copy; never points into a caller's stack
     WorkflowPage *workflowPage{};
     ResultPage *resultPage{};
     QStackedWidget *stacked{};
-    QString logsDir;
-
-    QString findLatestLogFile() const;
-    QString findLogForWorkflow(const Workflow &wf) const;
-    void loadResultsForCurrentWorkflow();
-    SessionData buildSessionData(const EfficiencyMeter &meter) const;
-    void saveChartsToDisk(const SessionCharts &charts, const QString &wfDate);
-public slots:
-    void onWorkflowReady(Workflow &workflow);
-    void handleWorkflowCompleted();
-    void showReportForWorkflow(const Workflow &workflow);
-signals:
-    void workflowComplated();
-    void backToDashboardRequested();
-
 };

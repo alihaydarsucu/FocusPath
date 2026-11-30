@@ -1,6 +1,7 @@
 #ifndef HISTORYPAGE_H
 #define HISTORYPAGE_H
 
+#include <QShowEvent>
 #include <QWidget>
 #include <QLineEdit>
 #include <QComboBox>
@@ -11,13 +12,20 @@
 #include <QVector>
 #include <QHash>
 #include <QDate>
-#include <QtSvg/QSvgWidget>
 #include <memory>
 #include "Workflow.h"
+
+class FocusHeatmap;
+class PeriodNavigator;
+struct SessionSegment;
 
 class HistoryPage : public QWidget
 {
     Q_OBJECT
+
+protected:
+    // Sessions and templates change while the app runs; reload when shown.
+    void showEvent(QShowEvent *event) override { QWidget::showEvent(event); refreshHistory(); }
 
 public:
     explicit HistoryPage(QWidget *parent = nullptr);
@@ -50,8 +58,9 @@ private:
     QComboBox *dateFilterCombo;
     
     // UI Components - Weekly Overview
-    QLabel *totalFocusTimeLabel;
-    QSvgWidget *weeklyChartWidget{};
+    QLabel *totalFocusTimeLabel{};
+    PeriodNavigator *weekNav{};
+    FocusHeatmap *heatmap{};
     
     // UI Components - Sessions List
     QScrollArea *scrollArea;
@@ -62,6 +71,7 @@ private:
     QVector<Workflow> allWorkflows;
     QVector<Workflow> filteredWorkflows;
     QHash<QString, QString> workflowFileMap;  // date -> absolute file path
+    QHash<QString, QVector<SessionSegment>> segmentCache; // log path -> parsed segments
     
     // Filter state
     QString currentSearchText;

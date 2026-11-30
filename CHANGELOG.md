@@ -1,0 +1,48 @@
+# Changelog
+
+All notable changes to FocusPath are listed here. The format follows
+[Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and versions follow
+[Semantic Versioning](https://semver.org/).
+
+## [0.1.0] - 2026-11-30
+
+First public release.
+
+### Added
+- **Linux downloads**, built and published by CI on every `v*` tag, each with
+  a `.sha256` checksum: an **AppImage** (with a `.zsync` file for updates), a
+  **.deb** for Debian, Ubuntu and Pardus, and a portable **tar.gz** with an
+  `install.sh` for a menu entry.
+- **PRIVACY.md**: FocusPath collects no data; the page lists exactly what is
+  recorded during a session and where it is kept. The welcome tour and About
+  say the same.
+- **Welcome tour** on first launch: what FocusPath records, checking that
+  window tracking works on this desktop (installs the GNOME Wayland tracker
+  in place), adding the AppImage to the applications menu, and a first session.
+- **Turkish translation.** The welcome tour starts by asking for the language
+  (Türkçe or English); About can switch it later. Dates, day names and
+  durations follow the chosen language.
+- **About** dialog: version, credits, data folder, applications-menu entry and
+  a way back into the tour.
+- **Desktop integration**: app id `io.github.alihaydarsucu.FocusPath`, app icon,
+  `.desktop` entry, AppStream metadata and `cmake --install` rules.
+- **Focus tracking on GNOME Wayland** through the bundled *FocusPath Tracker*
+  GNOME Shell extension, next to X11.
+- **Session report**: a written summary, focus rate, an app-by-app activity grid
+  with clock times, a distractions lane and time per app with app icons.
+- **History**: a day x hour focus heat map built from each session's log, and
+  week-by-week navigation (also on the dashboard).
+- **Live session screen** with a countdown ring and what is focused right now.
+- Headless end-to-end tracking check (`tests/run_headless_check.sh`).
+
+### Changed
+- New design system: bundled Inter and Newsreader fonts, colors taken from the
+  logo, GNOME-style header bar and sidebar.
+- Sessions, logs and exported reports live in `~/.local/share/FocusPath`.
+- Allowed apps are matched by desktop id, WM class, executable and localized
+  name, so renamed or localized apps are still recognised.
+
+### Removed
+- Unused widgets, images and the old SVG report charts.
+
+[0.1.0]: https://github.com/alihaydarsucu/FocusPath/releases/tag/v0.1.0

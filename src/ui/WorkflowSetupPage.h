@@ -6,6 +6,8 @@
 #include <QWidget>
 #include <QStackedWidget>
 #include <QSlider>
+#include <QHash>
+#include <QIcon>
 #include <QLabel>
 #include <QFrame>
 #include <QPushButton>
@@ -40,6 +42,7 @@ private:
     
     // Duration Setup Page (Page 1)
     QLineEdit *workflowNameInput;
+    class QCheckBox *templateCheckbox = nullptr;
     CustomSlider *durationSlider;
     QLabel *timeLabel;
     QLabel *selectedEmojiLabel;
@@ -47,6 +50,7 @@ private:
     // Data
     QString selectedEmoji;
     QMap<QString, QString> appIconMap;
+    QHash<QString, QIcon> appIcons;
     QStringList selectedApps;
     
     // UI Setup Methods

@@ -2,10 +2,20 @@
 <RCC version="1.0">
     <qresource>
         <file>pictures/FocusPath.png</file>
-        <file>pictures/FocusPath_desk.png</file>
-        <file>pictures/icons8-play-48.png</file>
-        <file>pictures/history.png</file>
-        <file>pictures/lace.png</file>
-        <file>pictures/multimedia.png</file>
+        <file>pictures/check.svg</file>
+    </qresource>
+    <qresource prefix="/fonts">
+        <file alias="InterFP-Regular.ttf">resources/fonts/InterFP-Regular.ttf</file>
+        <file alias="InterFP-Medium.ttf">resources/fonts/InterFP-Medium.ttf</file>
+        <file alias="InterFP-SemiBold.ttf">resources/fonts/InterFP-SemiBold.ttf</file>
+        <file alias="InterFP-Bold.ttf">resources/fonts/InterFP-Bold.ttf</file>
+        <file alias="NewsreaderDisplay-Regular.ttf">resources/fonts/NewsreaderDisplay-Regular.ttf</file>
+    </qresource>
+    <qresource prefix="/gnome-shell-extension">
+        <file alias="metadata.json">extras/gnome-shell/focuspath-tracker@focuspath/metadata.json</file>
+        <file alias="extension.js">extras/gnome-shell/focuspath-tracker@focuspath/extension.js</file>
+    </qresource>
+    <qresource prefix="/icons">
+        <file alias="focuspath.svg">packaging/icons/io.github.alihaydarsucu.FocusPath.svg</file>
     </qresource>
 </RCC>

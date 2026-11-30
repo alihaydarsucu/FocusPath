@@ -1,28 +1,29 @@
 #include "AppUsageAnalyzer.hpp"
 
-AppUsageAnalyzer::AppUsageAnalyzer(
-    const UsageMap& usage,
-    const std::vector<std::string>& trackedApps
-) : usage_(usage),
-    trackedApps_(trackedApps.begin(), trackedApps.end()) {}
+#include "AppCatalog.h"
 
-AppUsageAnalyzer::AppUsageResult AppUsageAnalyzer::analyze() const {
-    long long listed = 0;
-    long long unlisted = 0;
+AppUsageAnalyzer::AppUsageAnalyzer(const std::vector<WindowEvent> &events,
+                                   const std::vector<std::string> &trackedApps)
+    : events_(events), trackedApps_(trackedApps)
+{
+}
 
-    for (const auto& [app, time] : usage_) {
-        (trackedApps_.find(app) !=  trackedApps_.end() ? listed : unlisted) += time;
+AppUsageAnalyzer::AppUsageResult AppUsageAnalyzer::analyze() const
+{
+    const AppMatcher matcher(trackedApps_);
+    AppUsageResult r;
+    for (const WindowEvent &e : events_) {
+        if (e.isNeutral())
+            continue;
+        const bool allowed = matcher.matches(QString::fromStdString(e.appId),
+                                             QString::fromStdString(e.windowClass),
+                                             QString::fromStdString(e.appName));
+        (allowed ? r.listedTime : r.unlistedTime) += e.durationMs;
     }
-
-    long long total = listed + unlisted;
-    if (total == 0) {
-        return {0, 0, 0.0, 0.0};
+    const long long total = r.listedTime + r.unlistedTime;
+    if (total > 0) {
+        r.listedPercent = 100.0 * double(r.listedTime) / double(total);
+        r.unlistedPercent = 100.0 - r.listedPercent;
     }
-
-    return {
-        listed,
-        unlisted,
-        100.0 * listed / total,
-        100.0 * unlisted / total
-    };
+    return r;
 }

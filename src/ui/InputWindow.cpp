@@ -1,211 +1,138 @@
 #include "InputWindow.h"
 
-#include "ClickableLabel.h"
+#include "Sidebar.h"
 #include "DashboardPage.h"
 #include "WorkflowSetupPage.h"
 #include "HistoryPage.h"
 #include "TemplatesPage.h"
 
 #include <QDebug>
-#include <QVBoxLayout>
 #include <QHBoxLayout>
-#include <QFrame>
-#include <QWidget>
-#include <QPushButton>
-#include <QLabel>
+#include <QStackedWidget>
 
-InputWindow::InputWindow(QWidget *parent) : QWidget(parent){
+namespace {
+const char *kSectionTitles[] = {
+    QT_TRANSLATE_NOOP("InputWindow", "Dashboard"), QT_TRANSLATE_NOOP("InputWindow", "Workflow Setup"),
+    QT_TRANSLATE_NOOP("InputWindow", "History"), QT_TRANSLATE_NOOP("InputWindow", "Templates")
+};
+const char *kSectionSubtitles[] = {
+    QT_TRANSLATE_NOOP("InputWindow", "Your focus at a glance"),
+    QT_TRANSLATE_NOOP("InputWindow", "Build and start a focus session"),
+    QT_TRANSLATE_NOOP("InputWindow", "Past sessions and weekly trends"),
+    QT_TRANSLATE_NOOP("InputWindow", "Saved workflows"),
+};
+} // namespace
 
+InputWindow::InputWindow(QWidget *parent) : QWidget(parent)
+{
     qDebug() << "[InputWindow] Initializing";
 
+    auto *layout = new QHBoxLayout(this);
+    layout->setContentsMargins(0, 0, 0, 0);
+    layout->setSpacing(0);
 
-    QVBoxLayout *mainLayout = new QVBoxLayout(this);
-    mainLayout->setContentsMargins(0,0,0,0);
-    mainLayout->setSpacing(0);
-
-
-    QWidget *topWidget = new QWidget(this);
-    QHBoxLayout *topLayout = new QHBoxLayout(topWidget);
-
-    QLabel *logoLabel = new QLabel(this);
-    QPixmap logo(":/pictures/FocusPath.png");
-    logoLabel->setPixmap(logo.scaledToHeight(40, Qt::SmoothTransformation));
-    topLayout->addSpacing(10);
-    topLayout->addWidget(logoLabel);
-    topLayout->addSpacing(15);
-    topLayout->addStretch();
-
-    dashboard = new ClickableLabel(this);
-    workflowSetup = new ClickableLabel(this);
-    history = new ClickableLabel(this);
-    templates = new ClickableLabel(this);
-
-    dashboard->setText("Dashboard");
-    workflowSetup->setText("Workflow Setup");
-    history->setText("History");
-    templates->setText("Templates");
-
-    QList<ClickableLabel*> menus {
-        dashboard, workflowSetup, history, templates
-    };
-
-    for (auto *m : menus) {
-        m->setStyleSheet("font-size:16px; font-weight:450; color:#5F6368;");
-        topLayout->addWidget(m);
-        topLayout->addStretch();
-
-        connect(m, &ClickableLabel::clicked, this, [=]() {
-            qDebug() << "[InputWindow] Menu clicked" << m->text();
-            if (current) {
-                current->setSelected(false);
-                current->setStyleSheet(
-                    "font-size:16px; font-weight:450; color:#5F6368;"
-                    );
-            }
-
-            m->setSelected(true);
-            m->setStyleSheet(
-                "font-size:16px; font-weight:600; color:#0288D1; "
-                "text-decoration: underline; "
-                );
-            current = m;
-        });
-    }
-
-
-    dashboard->setSelected(true);
-    dashboard->setStyleSheet(
-        "font-size:16px; font-weight:600; color:#0288D1; "
-        "text-decoration: underline; "
-        );
-    current = dashboard;
-
-
-    QFrame *line = new QFrame(this);
-    line->setFrameShape(QFrame::HLine);
-    line->setFixedHeight(2);
-    line->setStyleSheet("background: qlineargradient(x1:0, y1:0, x2:1, y2:0, stop:0 #E0F7FF, stop:0.5 #0288D1, stop:1 #E0F7FF);");
-
+    sidebar = new Sidebar(this);
 
     stack = new QStackedWidget(this);
-    stack->setStyleSheet("background: qlineargradient(x1:0, y1:0, x2:1, y2:1, stop:0 #FAFBFF, stop:1 #F0F6FF);");
+    stack->setObjectName("ContentArea");
 
-    DashboardPage *dashboardPage = new DashboardPage(this);
-    WorkflowSetupPage *workflowPage  = new WorkflowSetupPage(this);
-    HistoryPage *historyPage   = new HistoryPage(this);
-    TemplatesPage *templatesPage = new TemplatesPage(this);
+    auto *dashboardPage  = new DashboardPage(this);
+    auto *workflowPage   = new WorkflowSetupPage(this);
+    auto *historyPage    = new HistoryPage(this);
+    auto *templatesPage  = new TemplatesPage(this);
 
     stack->addWidget(dashboardPage);
     stack->addWidget(workflowPage);
     stack->addWidget(historyPage);
     stack->addWidget(templatesPage);
-
     stack->setCurrentIndex(0);
 
+    layout->addWidget(sidebar);
+    layout->addWidget(stack, 1);
 
-    connect(dashboard, &ClickableLabel::clicked, this, [=]() {
-        qDebug() << "[InputWindow] Switching to dashboard";
-        stack->setCurrentIndex(0);
+    // Navigation ---------------------------------------------------------
+    connect(sidebar, &Sidebar::pageRequested, this, [=](int index) {
+        qDebug() << "[InputWindow] Sidebar requested page" << index;
+        stack->setCurrentIndex(index);
+        emit sectionChanged(tr(kSectionTitles[index]), tr(kSectionSubtitles[index]));
     });
-
-    connect(workflowSetup, &ClickableLabel::clicked, this, [=]() {
-        qDebug() << "[InputWindow] Switching to workflow setup";
-        stack->setCurrentIndex(1);
-    });
-
-    connect(history, &ClickableLabel::clicked, this, [=]() {
-        qDebug() << "[InputWindow] Switching to history";
-        stack->setCurrentIndex(2);
-    });
-
-    connect(templates, &ClickableLabel::clicked, this, [=]() {
-        qDebug() << "[InputWindow] Switching to templates";
-        stack->setCurrentIndex(3);
-    });
-
-
 
     connect(workflowPage, &WorkflowSetupPage::startWorkflow,
             this, [=](Workflow &workflow) {
-
-                qDebug() << "[InputWindow] Workflow start requested from setup page";
-                emit requestOutputPage(workflow);   // 🔥 VERİ BURADAN YUKARI ÇIKIYOR
-                emit startRequested();     // sayfa geçişi
+                emit requestOutputPage(workflow);
             });
 
-    // Connect templates page start workflow signal
     connect(templatesPage, &TemplatesPage::startWorkflow,
             this, [=](Workflow &workflow) {
-                qDebug() << "[InputWindow] Workflow start requested from templates";
                 emit requestOutputPage(workflow);
-                emit startRequested();
             });
 
-    // Connect history page start workflow signal
     connect(historyPage, &HistoryPage::startWorkflow,
             this, [=](Workflow &workflow) {
-                qDebug() << "[InputWindow] Workflow start requested from history";
                 emit requestOutputPage(workflow);
-                emit startRequested();
             });
 
     connect(historyPage, &HistoryPage::viewReportRequested,
             this, [=](const Workflow &workflow) {
-                qDebug() << "[InputWindow] View report requested from history";
                 emit reportRequested(workflow);
             });
 
     connect(workflowPage, &WorkflowSetupPage::backToDashboard, this, [=]() {
-        qDebug() << "[InputWindow] Back to dashboard triggered";
         stack->setCurrentIndex(0);
-        if (current != dashboard) {
-            current->setSelected(false);
-            current->setStyleSheet("font-size:16px; font-weight:450; color:#5F6368;");
-            dashboard->setSelected(true);
-            dashboard->setStyleSheet("font-size:16px; font-weight:600; color:#0078d4;");
-            current = dashboard;
-        }
+        sidebar->setCurrentIndex(0);
+        emit sectionChanged(tr(kSectionTitles[0]), tr(kSectionSubtitles[0]));
     });
-
 
     connect(dashboardPage, &DashboardPage::pageRequested,
             this, [=](int index) {
                 qDebug() << "[InputWindow] Dashboard requested page" << index;
                 stack->setCurrentIndex(index);
-
-
-                ClickableLabel* menu = nullptr;
-
-                switch (index) {
-                case 0: menu = dashboard; break;
-                case 1: menu = workflowSetup; break;
-                case 2: menu = history; break;
-                case 3: menu = templates; break;
-                }
-
-                if (menu && current != menu) {
-                    current->setSelected(false);
-                    current->setStyleSheet("font-size:16px; font-weight:450; color:#5F6368;");
-                    menu->setSelected(true);
-                    menu->setStyleSheet("font-size:16px; font-weight:600; color:#0078d4;");
-                    current = menu;
-                }
+                sidebar->setCurrentIndex(index);
+                if (index >= 0 && index < 4)
+                    emit sectionChanged(tr(kSectionTitles[index]), tr(kSectionSubtitles[index]));
             });
 
-    mainLayout->addWidget(topWidget);
-    mainLayout->addWidget(line);
-    mainLayout->addWidget(stack, 1);
+    connect(dashboardPage, &DashboardPage::startWorkflowRequested,
+            this, [=](Workflow &workflow) {
+                emit requestOutputPage(workflow);
+            });
+
+    connect(dashboardPage, &DashboardPage::reportRequested,
+            this, [=](const Workflow &workflow) {
+                emit reportRequested(workflow);
+            });
+}
+
+void InputWindow::addOutputPage(QWidget *page)
+{
+    outputPage = page;
+    stack->addWidget(page);
+}
+
+void InputWindow::showOutputPage()
+{
+    if (!outputPage)
+        return;
+    stack->setCurrentWidget(outputPage);
+    sidebar->clearSelection();
+}
+
+void InputWindow::setNavigationLocked(bool locked)
+{
+    sidebar->setEnabled(!locked);
+}
+
+void InputWindow::showPage(int index)
+{
+    stack->setCurrentIndex(index);
+    sidebar->setCurrentIndex(index);
+    emit sectionChanged(tr(kSectionTitles[index]), tr(kSectionSubtitles[index]));
 }
 
 void InputWindow::showDashboard()
 {
     qDebug() << "[InputWindow] showDashboard called";
     stack->setCurrentIndex(0);
-    if (current != dashboard) {
-        current->setSelected(false);
-        current->setStyleSheet("font-size:16px; font-weight:450; color:#5F6368;");
-        dashboard->setSelected(true);
-        dashboard->setStyleSheet("font-size:16px; font-weight:600; color:#0078d4;");
-        current = dashboard;
-    }
+    sidebar->setCurrentIndex(0);
+    emit sectionChanged(tr(kSectionTitles[0]), tr(kSectionSubtitles[0]));
 }

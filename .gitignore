@@ -42,8 +42,8 @@ ui_*.h
 fp_project1
 
 # User generated data
-logs/
-workflows/
+/logs/
+/workflows/
 
 # Qt Creator
 *.autosave
@@ -53,3 +53,11 @@ workflows/
 # Debug and Release folders
 Debug/
 Release/
+
+# AppImage and tar.gz build output
+build-appimage/
+*.AppImage
+
+# Linux package build output
+build-deb/
+*.deb

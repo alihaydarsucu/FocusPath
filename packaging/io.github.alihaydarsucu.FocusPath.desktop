@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=Application
+Name=FocusPath
+GenericName=Focus Tracker
+Comment=Track focus sessions and see where your attention went
+Exec=focuspath
+Icon=io.github.alihaydarsucu.FocusPath
+Terminal=false
+Categories=Utility;Office;
+Keywords=focus;productivity;pomodoro;timer;tracking;
+StartupNotify=true
+StartupWMClass=FocusPath

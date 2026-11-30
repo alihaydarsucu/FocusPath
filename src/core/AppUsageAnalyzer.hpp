@@ -1,32 +1,29 @@
 #ifndef APP_USAGE_ANALYZER_HPP
 #define APP_USAGE_ANALYZER_HPP
 
-#include <unordered_map>
-#include <unordered_set>
-#include <vector>
-#include <string>
+#include "LogParser.hpp"
 
+#include <string>
+#include <vector>
+
+// Splits focused time into "in allowed apps" and "elsewhere".
 class AppUsageAnalyzer {
 public:
-    using UsageMap = std::unordered_map<std::string, long long>;
-
     struct AppUsageResult {
-        long long listedTime;
-        long long unlistedTime;
-        double listedPercent;
-        double unlistedPercent;
+        long long listedTime = 0;
+        long long unlistedTime = 0;
+        double listedPercent = 0.0;
+        double unlistedPercent = 0.0;
     };
 
-    AppUsageAnalyzer(
-        const UsageMap& usage,
-        const std::vector<std::string>& trackedApps
-    );
+    AppUsageAnalyzer(const std::vector<WindowEvent> &events,
+                     const std::vector<std::string> &trackedApps);
 
     AppUsageResult analyze() const;
 
 private:
-    const UsageMap& usage_;
-    std::unordered_set<std::string> trackedApps_;
+    const std::vector<WindowEvent> &events_;
+    const std::vector<std::string> &trackedApps_;
 };
 
 #endif // APP_USAGE_ANALYZER_HPP

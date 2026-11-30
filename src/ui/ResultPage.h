@@ -1,17 +1,21 @@
 #ifndef RESULTPAGE_H
 #define RESULTPAGE_H
 
+#include "SessionReport.h"
+
 #include <QWidget>
-#include <QLabel>
-#include <vector>
-#include <string>
 
-#include "AppUsageAnalyzer.hpp"
-#include "AttentionAnalyzer.hpp"
-#include "GraphicGeneratorStructs.h"
+class QLabel;
+class QPushButton;
+class QStackedWidget;
+class AppUsageBars;
+class ProgressRing;
+class ActivityGrid;
+class SummaryCard;
+class Workflow;
 
-#include <QtSvg/QSvgWidget>
-
+// Session report: a short written summary, focus ratio, key numbers,
+// activity grid and per-app usage.
 class ResultPage : public QWidget
 {
     Q_OBJECT
@@ -19,12 +23,8 @@ class ResultPage : public QWidget
 public:
     explicit ResultPage(QWidget *parent = nullptr);
 
-    void showResults(const AppUsageAnalyzer::AppUsageResult &usage,
-                     const AttentionAnalyzer::AttentionStats &attention,
-                     const QString &logFile,
-                     const std::vector<std::string> &trackedApps,
-                     const SessionCharts &charts);
-
+    void showReport(const Workflow &session, const SessionReport &report);
+    /// Replaces the report with an explanation (no data, analysis failed...).
     void showMessage(const QString &message);
     void setWorkflowName(const QString &name);
 
@@ -33,24 +33,26 @@ signals:
 
 private:
     void setupUI();
-    static QString formatMs(long long ms);
+    void saveImage();
 
     QLabel *workflowNameLabel{};
-    QLabel *statusLabel{};
-    QLabel *focusLabel{};
-    QLabel *unfocusLabel{};
-    QLabel *focusPercentLabel{};
-    QLabel *distractPercentLabel{};
-    QLabel *distractionCountLabel{};
-    QLabel *longestFocusLabel{};
-    QLabel *longestDistractLabel{};
+    QLabel *metaLabel{};
+    QStackedWidget *bodyStack{};
+    QWidget *reportBody{};
+    QLabel *emptyText{};
+
+    ProgressRing *focusRing{};
+    SummaryCard *focusCard{};
+    SummaryCard *offTaskCard{};
+    SummaryCard *distractionCard{};
+    SummaryCard *longestFocusCard{};
+    ActivityGrid *timeline{};
+    QLabel *storyLabel{};
+    AppUsageBars *appBars{};
     QLabel *appsLabel{};
     QLabel *logPathLabel{};
-
-    QSvgWidget *usageChart{};
-    QSvgWidget *timelineChart{};
-    QSvgWidget *pieChart{};
-    QSvgWidget *statsChart{};
+    QPushButton *saveBtn{};
+    QString imageStamp;
 };
 
 #endif // RESULTPAGE_H

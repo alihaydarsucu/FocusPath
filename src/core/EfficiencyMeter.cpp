@@ -12,7 +12,7 @@ EfficiencyMeter::EfficiencyMeter(
 void EfficiencyMeter::analyze() {
     // App usage
     AppUsageAnalyzer usageAnalyzer(
-        parser.totalsByApp(),
+        parser.events(),
         trackedApps
     );
     appUsageResult = usageAnalyzer.analyze();

@@ -1,0 +1,8 @@
+{
+  "uuid": "focuspath-tracker@focuspath",
+  "name": "FocusPath Tracker",
+  "description": "Lets the FocusPath desktop app see which application is focused on Wayland. Publishes the focused window's app id, app name, WM class and title on the session bus. Sends nothing anywhere else.",
+  "shell-version": ["45", "46", "47", "48", "49"],
+  "url": "https://github.com/alihaydarsucu/FocusPath",
+  "version": 1
+}
