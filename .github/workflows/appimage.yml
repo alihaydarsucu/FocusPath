@@ -1,0 +1,52 @@
+name: AppImage
+
+# Builds the AppImage on every push to main/release branches and on pull
+# requests (downloadable from the run), and publishes it to a GitHub Release
+# when a v* tag is pushed.
+on:
+  push:
+    branches: [main, "release/**"]
+    tags: ["v*"]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  appimage:
+    runs-on: ubuntu-latest
+    # Debian 12: glibc 2.36 and Qt 6.4, so the AppImage runs on Debian 12,
+    # Pardus 23 and newer, Ubuntu 23.04 and newer, Fedora 37 and newer.
+    container: debian:12
+    steps:
+      - name: Install build dependencies
+        run: |
+          apt-get update
+          apt-get install -y --no-install-recommends \
+            build-essential cmake git curl ca-certificates file zsync \
+            qt6-base-dev qt6-base-dev-tools qmake6 qt6-svg-dev qt6-wayland qt6-wayland-dev \
+            libx11-dev libgl-dev nlohmann-json3-dev
+
+      - uses: actions/checkout@v4
+
+      - name: Build AppImage
+        run: packaging/build-appimage.sh
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: FocusPath-AppImage
+          path: |
+            build-appimage/FocusPath-*.AppImage
+            build-appimage/FocusPath-*.AppImage.sha256
+            build-appimage/FocusPath-*.AppImage.zsync
+
+      - name: Publish release
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            build-appimage/FocusPath-*.AppImage
+            build-appimage/FocusPath-*.AppImage.sha256
+            build-appimage/FocusPath-*.AppImage.zsync
+          body_path: packaging/release-notes.md

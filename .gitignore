@@ -42,8 +42,8 @@ ui_*.h
 fp_project1
 
 # User generated data
-logs/
-workflows/
+/logs/
+/workflows/
 
 # Qt Creator
 *.autosave
