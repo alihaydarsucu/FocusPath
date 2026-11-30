@@ -19,6 +19,8 @@ public:
 
 public slots:
     void showDashboard();
+    /// Shows a section by sidebar index (0 dashboard, 1 setup, 2 history, 3 templates).
+    void showPage(int index);
     /// Hosts the session/report screens next to the sidebar.
     void addOutputPage(QWidget *page);
     void showOutputPage();

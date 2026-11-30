@@ -21,10 +21,12 @@ public:
 
 signals:
     void pageRequested(int index);
+    void aboutRequested();
 
 private:
     QPushButton *makeNavButton(const QString &icon, const QString &text, int index);
 
     QVector<QPushButton *> buttons;
+    QPushButton *aboutButton{};
     int currentIndex = 0;
 };

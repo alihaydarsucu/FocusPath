@@ -121,6 +121,13 @@ void InputWindow::setNavigationLocked(bool locked)
     sidebar->setEnabled(!locked);
 }
 
+void InputWindow::showPage(int index)
+{
+    stack->setCurrentIndex(index);
+    sidebar->setCurrentIndex(index);
+    emit sectionChanged(kSectionTitles[index], kSectionSubtitles[index]);
+}
+
 void InputWindow::showDashboard()
 {
     qDebug() << "[InputWindow] showDashboard called";

@@ -51,6 +51,16 @@ Sidebar::Sidebar(QWidget *parent)
 
     layout->addStretch();
 
+    // About sits apart from the sections: it opens a dialog, not a page.
+    aboutButton = new QPushButton("About", this);
+    aboutButton->setProperty("nav", true);
+    aboutButton->setCursor(Qt::PointingHandCursor);
+    aboutButton->setIcon(IconProvider::tintedIcon("help-about-symbolic", Theme::textSecondary(), 17));
+    aboutButton->setIconSize(QSize(17, 17));
+    aboutButton->setMinimumHeight(36);
+    connect(aboutButton, &QPushButton::clicked, this, &Sidebar::aboutRequested);
+    layout->addWidget(aboutButton);
+
     setCurrentIndex(0);
 }
 

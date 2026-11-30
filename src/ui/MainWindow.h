@@ -14,6 +14,7 @@
 class InputWindow;
 class OutputWindow;
 class HeaderBar;
+class OnboardingPage;
 
 class MainWindow : public QMainWindow {
     Q_OBJECT
@@ -32,12 +33,15 @@ private:
     Qt::Edges edgesAt(const QPoint &pos) const;
     void finishSession(qint64 elapsedSeconds);
     void saveSession() const;
+    void showOnboarding();
+    void showAbout();
 
     HeaderBar *header{};
     QWidget *frame{};
     QStackedWidget *stack;
     InputWindow *input;
     OutputWindow *output;
+    OnboardingPage *onboarding{};
     SystemController* controller;
     std::unique_ptr<Workflow> session; // the running (or last) session record
     QDateTime sessionStartedAt;

@@ -1,6 +1,9 @@
 
 #include "MainWindow.h"
 #include "HeaderBar.h"
+#include "AboutDialog.h"
+#include "OnboardingPage.h"
+#include "Sidebar.h"
 #include "AppPaths.h"
 #include "TrackerExtension.h"
 #include "Theme.h"
@@ -115,6 +118,36 @@ MainWindow::MainWindow(QWidget *parent)
     connect(output, &OutputWindow::backToDashboardRequested, this, [=]() {
         input->showDashboard();
     });
+
+    // First run ------------------------------------------------------------
+    onboarding = new OnboardingPage(controller);
+    stack->addWidget(onboarding);
+    connect(onboarding, &OnboardingPage::finished, this, [this](bool startSession) {
+        stack->setCurrentWidget(input);
+        if (startSession)
+            input->showPage(1);
+        else
+            input->showDashboard();
+    });
+    if (auto *sidebar = input->findChild<Sidebar *>())
+        connect(sidebar, &Sidebar::aboutRequested, this, &MainWindow::showAbout);
+    if (!OnboardingPage::isDone())
+        showOnboarding();
+}
+
+void MainWindow::showOnboarding()
+{
+    onboarding->restart();
+    stack->setCurrentWidget(onboarding);
+    header->setTitle("Welcome");
+    header->setSubtitle("Set up FocusPath in a minute");
+}
+
+void MainWindow::showAbout()
+{
+    AboutDialog dialog(this);
+    connect(&dialog, &AboutDialog::tourRequested, this, &MainWindow::showOnboarding);
+    dialog.exec();
 }
 
 Qt::Edges MainWindow::edgesAt(const QPoint &pos) const

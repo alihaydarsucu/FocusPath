@@ -132,6 +132,10 @@ set(PROJECT_SOURCES
 
     src/ui/ReportCharts.cpp
     src/ui/ReportCharts.h
+    src/ui/OnboardingPage.cpp
+    src/ui/OnboardingPage.h
+    src/ui/AboutDialog.cpp
+    src/ui/AboutDialog.h
 
     resources.qrc
 )
