@@ -38,6 +38,9 @@ public:
     /// user picked by this name (or desktop id). Always contains the name.
     QSet<QString> aliasesFor(const QString &nameOrId) const;
 
+    /// Entry for a display name, desktop id, WM class or exec name; null if unknown.
+    const AppEntry *find(const QString &nameOrId) const;
+
     /// Display name for a tracker identity, falling back to the raw value.
     QString displayName(const QString &appId, const QString &wmClass) const;
 

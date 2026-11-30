@@ -30,48 +30,6 @@
 #include <QFont>
 
 // Resolve icon paths from .desktop entries, handling env vars and common icon locations.
-static QString resolveIconPath(const QString &rawIcon, const QString &desktopDir)
-{
-    if (rawIcon.isEmpty()) return QString();
-
-    QString icon = rawIcon;
-
-    const QString snap = qEnvironmentVariable("SNAP");
-    if (!snap.isEmpty()) {
-        icon.replace("${SNAP}", snap);
-        icon.replace("$SNAP", snap);
-    }
-    const QString home = QDir::homePath();
-    icon.replace("${HOME}", home);
-    icon.replace("$HOME", home);
-
-    auto exists = [](const QString &path) { return !path.isEmpty() && QFile::exists(path); };
-
-    if (QDir::isAbsolutePath(icon) && exists(icon)) return icon;
-
-    if (!QDir::isAbsolutePath(icon) && icon.contains('/')) {
-        const QString candidate = QDir(desktopDir).filePath(icon);
-        if (exists(candidate)) return candidate;
-    }
-
-    QStringList searchRoots = {
-        desktopDir,
-        "/usr/share/pixmaps",
-        "/usr/share/icons/hicolor/64x64/apps",
-        "/usr/share/icons/hicolor/48x48/apps",
-        "/var/lib/snapd/desktop/icons"
-    };
-    QStringList extensions = {"", ".png", ".svg", ".xpm"};
-
-    for (const QString &root : searchRoots) {
-        for (const QString &ext : extensions) {
-            const QString candidate = QDir(root).filePath(icon + ext);
-            if (exists(candidate)) return candidate;
-        }
-    }
-
-    return rawIcon;  // Fallback to theme name; handled by QIcon::fromTheme
-}
 
 WorkflowSetupPage::WorkflowSetupPage(QWidget *parent)
     : QWidget(parent), selectedEmoji("🚀")
@@ -410,7 +368,7 @@ void WorkflowSetupPage::loadLinuxApps()
     for (const AppEntry &app : AppCatalog::instance().apps()) {
         if (appIconMap.contains(app.name))
             continue;
-        const QString icon = resolveIconPath(app.icon, app.dir);
+        const QString icon = IconProvider::resolveAppIconPath(app.icon, app.dir);
         appIconMap.insert(app.name, icon);
 
         // Built once; filtering only hides rows (rebuilding 200 rows with

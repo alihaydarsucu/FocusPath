@@ -31,4 +31,12 @@ QIcon toggleIcon(const QString &name, const QColor &off, const QColor &on, int s
 /// Convenience: single-color icon.
 QIcon tintedIcon(const QString &name, const QColor &color, int size);
 
+/// Full-color icon of an installed app, looked up by display name, desktop id
+/// or WM class. Returns a null icon when the app is unknown.
+QIcon appIcon(const QString &nameOrId);
+
+/// Resolves a .desktop Icon= value to a file path when it names a file,
+/// otherwise returns it unchanged (a theme icon name).
+QString resolveAppIconPath(const QString &rawIcon, const QString &desktopDir);
+
 } // namespace IconProvider

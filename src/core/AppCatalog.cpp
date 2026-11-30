@@ -195,6 +195,12 @@ QSet<QString> AppCatalog::aliasesFor(const QString &nameOrId) const
     return out;
 }
 
+const AppEntry *AppCatalog::find(const QString &nameOrId) const
+{
+    const auto it = m_byKey.constFind(normalize(nameOrId));
+    return it == m_byKey.cend() ? nullptr : &m_all.at(*it);
+}
+
 QString AppCatalog::displayName(const QString &appId, const QString &wmClass) const
 {
     for (const QString &key : {appId, wmClass}) {

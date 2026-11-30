@@ -1,4 +1,5 @@
 #include "IconProvider.h"
+#include "AppCatalog.h"
 
 #include <QDir>
 #include <QDirIterator>
@@ -129,6 +130,64 @@ QIcon tintedIcon(const QString &name, const QColor &color, int size)
 {
     QIcon icon;
     icon.addPixmap(tintedPixmap(name, color, size));
+    return icon;
+}
+
+QString resolveAppIconPath(const QString &rawIcon, const QString &desktopDir)
+{
+    if (rawIcon.isEmpty()) return QString();
+
+    QString icon = rawIcon;
+
+    const QString snap = qEnvironmentVariable("SNAP");
+    if (!snap.isEmpty()) {
+        icon.replace("${SNAP}", snap);
+        icon.replace("$SNAP", snap);
+    }
+    const QString home = QDir::homePath();
+    icon.replace("${HOME}", home);
+    icon.replace("$HOME", home);
+
+    auto exists = [](const QString &path) { return !path.isEmpty() && QFile::exists(path); };
+
+    if (QDir::isAbsolutePath(icon) && exists(icon)) return icon;
+
+    if (!QDir::isAbsolutePath(icon) && icon.contains('/')) {
+        const QString candidate = QDir(desktopDir).filePath(icon);
+        if (exists(candidate)) return candidate;
+    }
+
+    QStringList searchRoots = {
+        desktopDir,
+        "/usr/share/pixmaps",
+        "/usr/share/icons/hicolor/64x64/apps",
+        "/usr/share/icons/hicolor/48x48/apps",
+        "/var/lib/snapd/desktop/icons"
+    };
+    QStringList extensions = {"", ".png", ".svg", ".xpm"};
+
+    for (const QString &root : searchRoots) {
+        for (const QString &ext : extensions) {
+            const QString candidate = QDir(root).filePath(icon + ext);
+            if (exists(candidate)) return candidate;
+        }
+    }
+
+    return rawIcon;  // Fallback to theme name; handled by QIcon::fromTheme
+}
+
+QIcon appIcon(const QString &nameOrId)
+{
+    static QHash<QString, QIcon> cache;
+    const auto cached = cache.constFind(nameOrId);
+    if (cached != cache.cend())
+        return *cached;
+    QIcon icon;
+    if (const AppEntry *e = AppCatalog::instance().find(nameOrId)) {
+        const QString path = resolveAppIconPath(e->icon, e->dir);
+        icon = QFile::exists(path) ? QIcon(path) : QIcon::fromTheme(path);
+    }
+    cache.insert(nameOrId, icon);
     return icon;
 }
 
