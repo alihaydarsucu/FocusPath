@@ -238,8 +238,8 @@ set(CPACK_DEBIAN_PACKAGE_SECTION utils)
 set(CPACK_DEBIAN_PACKAGE_DESCRIPTION
 "FocusPath times a focus session, notes which app has focus while it runs
 and shows afterwards how much time went to the apps you meant to use.
-It works on X11, on GNOME Wayland (with its small tracker extension) and on
-Hyprland, Sway, niri and other wlroots-style Wayland compositors.
+It works on X11, on GNOME Wayland (with its small tracker extension), on KDE
+Plasma and on Hyprland, Sway, niri and other wlroots-style compositors.
 .
 FocusPath does not collect data: it has no network code, no analytics and
 no accounts. Sessions, logs and reports stay in ~/.local/share/FocusPath.")

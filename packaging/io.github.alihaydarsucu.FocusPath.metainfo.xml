@@ -17,7 +17,7 @@
       <li>Pick the apps a session allows and set a timer</li>
       <li>See a written summary, an app-by-app timeline and every distraction</li>
       <li>Browse past sessions and a weekly focus heat map</li>
-      <li>Works on X11, GNOME Wayland, Hyprland, Sway and other wlroots-style compositors</li>
+      <li>Works on X11, GNOME, KDE Plasma, Hyprland, Sway and other wlroots-style compositors</li>
       <li>Collects no data: no network access, accounts or analytics; everything stays on your computer</li>
       <li>Available in English and Turkish</li>
     </ul>
