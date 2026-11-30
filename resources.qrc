@@ -9,6 +9,7 @@
         <file alias="InterFP-Medium.ttf">resources/fonts/InterFP-Medium.ttf</file>
         <file alias="InterFP-SemiBold.ttf">resources/fonts/InterFP-SemiBold.ttf</file>
         <file alias="InterFP-Bold.ttf">resources/fonts/InterFP-Bold.ttf</file>
+        <file alias="InstrumentSerif-Regular.ttf">resources/fonts/InstrumentSerif-Regular.ttf</file>
     </qresource>
     <qresource prefix="/gnome-shell-extension">
         <file alias="metadata.json">extras/gnome-shell/focuspath-tracker@focuspath/metadata.json</file>

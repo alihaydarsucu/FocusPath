@@ -90,6 +90,9 @@ inline constexpr int headerHeight = 48;
 // Applied once on the QApplication. Widgets with their own stylesheet override
 // these rules locally, so pages should avoid inline styling where possible.
 
+/// Display serif for page titles (bundled, OFL).
+inline QString displayFamily() { return QStringLiteral("Instrument Serif"); }
+
 inline QString appStyleSheet()
 {
     const QString A       = hex(accent());
@@ -117,15 +120,17 @@ inline QString appStyleSheet()
     // QLabel -------------------------------------------------------------
     qss += QString(
         "QLabel { background:transparent; }"
-        // One scale (12 / 13 / 14 / 15 / 20 / 24) and two weights (400, 600).
-        "QLabel[role=\"heading\"]  { font-size:24px; font-weight:600; color:%1; }"
-        "QLabel[role=\"title\"]    { font-size:20px; font-weight:600; color:%1; }"
+        // One sans scale (12 / 13 / 14 / 15 / 24) and two weights (400, 600).
+        // Page titles use a display serif (regular weight, never italic);
+        // everything else stays in the UI sans.
+        "QLabel[role=\"heading\"]  { font-family:'%4'; font-size:34px; font-weight:400; color:%1; }"
+        "QLabel[role=\"title\"]    { font-family:'%4'; font-size:30px; font-weight:400; color:%1; }"
         "QLabel[role=\"subtitle\"] { font-size:13px; color:%2; }"
         "QLabel[role=\"section\"]  { font-size:15px; font-weight:600; color:%1; }"
         "QLabel[role=\"caption\"]  { font-size:12px; font-weight:600; color:%2; }"
         "QLabel[role=\"dim\"]      { font-size:13px; color:%3; }"
         "QLabel[role=\"metric\"]   { font-size:24px; font-weight:600; color:%1; }"
-    ).arg(Txt, Txt2, TxtM);
+    ).arg(Txt, Txt2, TxtM, displayFamily());
 
     // Cards --------------------------------------------------------------
     qss += QString(
@@ -223,7 +228,11 @@ inline QString appStyleSheet()
         "QPushButton[variant=\"start\"]:pressed{ background:%3; border-color:%3; }"
         "QPushButton:focus { outline:none; }"
         "QPushButton[variant=\"pill\"] { border-radius:16px; padding:6px 16px; }"
-    ).arg(hex(focusStrong()), hex(focusHover()), hex(focusPressed()));
+        // Round prev/next arrows of the week navigator.
+        "QPushButton[variant=\"step\"] { border-radius:14px; padding:0; background:transparent; }"
+        "QPushButton[variant=\"step\"]:hover { background:%4; }"
+        "QPushButton[variant=\"step\"]:disabled { background:transparent; border-color:transparent; }"
+    ).arg(hex(focusStrong()), hex(focusHover()), hex(focusPressed()), rgba(QColor(0,0,0), 0.05));
 
     // Inputs -------------------------------------------------------------
     qss += QString(
@@ -349,6 +358,7 @@ inline void loadBundledFonts()
 {
     for (const char *weight : {"Regular", "Medium", "SemiBold", "Bold"})
         QFontDatabase::addApplicationFont(QString(":/fonts/InterFP-%1.ttf").arg(weight));
+    QFontDatabase::addApplicationFont(":/fonts/InstrumentSerif-Regular.ttf");
 }
 
 inline void applyFont(QApplication *app)
