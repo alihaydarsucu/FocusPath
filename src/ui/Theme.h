@@ -91,7 +91,7 @@ inline constexpr int headerHeight = 48;
 // these rules locally, so pages should avoid inline styling where possible.
 
 /// Display serif for page titles (bundled, OFL).
-inline QString displayFamily() { return QStringLiteral("Instrument Serif"); }
+inline QString displayFamily() { return QStringLiteral("Newsreader Display"); }
 
 inline QString appStyleSheet()
 {
@@ -123,8 +123,8 @@ inline QString appStyleSheet()
         // One sans scale (12 / 13 / 14 / 15 / 24) and two weights (400, 600).
         // Page titles use a display serif (regular weight, never italic);
         // everything else stays in the UI sans.
-        "QLabel[role=\"heading\"]  { font-family:'%4'; font-size:34px; font-weight:400; color:%1; }"
-        "QLabel[role=\"title\"]    { font-family:'%4'; font-size:30px; font-weight:400; color:%1; }"
+        "QLabel[role=\"heading\"]  { font-family:'%4'; font-size:32px; font-weight:400; color:%1; }"
+        "QLabel[role=\"title\"]    { font-family:'%4'; font-size:28px; font-weight:400; color:%1; }"
         "QLabel[role=\"subtitle\"] { font-size:13px; color:%2; }"
         "QLabel[role=\"section\"]  { font-size:15px; font-weight:600; color:%1; }"
         "QLabel[role=\"caption\"]  { font-size:12px; font-weight:600; color:%2; }"
@@ -358,7 +358,7 @@ inline void loadBundledFonts()
 {
     for (const char *weight : {"Regular", "Medium", "SemiBold", "Bold"})
         QFontDatabase::addApplicationFont(QString(":/fonts/InterFP-%1.ttf").arg(weight));
-    QFontDatabase::addApplicationFont(":/fonts/InstrumentSerif-Regular.ttf");
+    QFontDatabase::addApplicationFont(":/fonts/NewsreaderDisplay-Regular.ttf");
 }
 
 inline void applyFont(QApplication *app)
