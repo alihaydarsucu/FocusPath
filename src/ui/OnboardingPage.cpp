@@ -2,10 +2,12 @@
 
 #include "DesktopIntegration.h"
 #include "IconProvider.h"
+#include "Language.h"
 #include "SystemController.hpp"
 #include "Theme.h"
 #include "TrackerExtension.h"
 
+#include <QButtonGroup>
 #include <QHBoxLayout>
 #include <QIcon>
 #include <QLabel>
@@ -108,6 +110,7 @@ OnboardingPage::OnboardingPage(SystemController *controller, QWidget *parent)
     progress->addSpacing(10);
 
     steps = new QStackedWidget;
+    steps->addWidget(buildLanguage());
     steps->addWidget(buildWelcome());
     steps->addWidget(buildTracking());
     if (DesktopIntegration::isAppImage())
@@ -127,14 +130,16 @@ OnboardingPage::OnboardingPage(SystemController *controller, QWidget *parent)
     col->addSpacing(28);
 
     auto *buttons = new QHBoxLayout;
-    backBtn = new QPushButton("Back");
+    backBtn = new QPushButton(tr("Back"));
     backBtn->setProperty("variant", "flat");
     backBtn->setCursor(Qt::PointingHandCursor);
-    nextBtn = new QPushButton("Continue");
+    nextBtn = new QPushButton(tr("Continue"));
+    nextBtn->setObjectName("onboardingNext");
     nextBtn->setProperty("variant", "suggested");
     nextBtn->setCursor(Qt::PointingHandCursor);
     nextBtn->setMinimumHeight(36);
-    skipBtn = new QPushButton("Skip to dashboard");
+    skipBtn = new QPushButton(tr("Skip to dashboard"));
+    skipBtn->setObjectName("onboardingSkip");
     skipBtn->setProperty("variant", "flat");
     skipBtn->setCursor(Qt::PointingHandCursor);
     connect(skipBtn, &QPushButton::clicked, this, [this] {
@@ -152,8 +157,55 @@ OnboardingPage::OnboardingPage(SystemController *controller, QWidget *parent)
     outer->addStretch();
 
     connect(backBtn, &QPushButton::clicked, this, [this] { goTo(steps->currentIndex() - 1); });
-    connect(nextBtn, &QPushButton::clicked, this, [this] { goTo(steps->currentIndex() + 1); });
+    connect(nextBtn, &QPushButton::clicked, this, [this] {
+        if (steps->currentIndex() == 0) {
+            const QString code = languageGroup->checkedButton()->property("code").toString();
+            Language::save(code);
+            if (code != Language::applied()) {
+                emit languageChosen(code, 1);
+                return;
+            }
+        }
+        goTo(steps->currentIndex() + 1);
+    });
     goTo(0);
+}
+
+QWidget *OnboardingPage::buildLanguage()
+{
+    auto *w = new QWidget;
+    auto *l = new QVBoxLayout(w);
+    l->setContentsMargins(0, 0, 0, 0);
+    l->setSpacing(14);
+
+    auto *logo = new QLabel;
+    logo->setPixmap(QIcon(":/icons/focuspath.svg").pixmap(QSize(72, 72), devicePixelRatioF()));
+    l->addWidget(logo);
+    l->addSpacing(4);
+    // Asked before anything is translated, so it reads in both languages.
+    l->addWidget(heading(QStringLiteral("Dil seçin \u00b7 Choose a language")));
+    l->addWidget(note(QStringLiteral("Bunu daha sonra Hakkında penceresinden değiştirebilirsiniz.<br>"
+                                     "You can change this later from About.")));
+    l->addSpacing(6);
+
+    languageGroup = new QButtonGroup(w);
+    auto *row = new QHBoxLayout;
+    row->setSpacing(12);
+    const QString current = Language::current();
+    for (const QString &code : Language::available()) {
+        auto *b = new QPushButton(Language::nativeName(code));
+        b->setProperty("code", code);
+        b->setProperty("variant", "choice");
+        b->setCheckable(true);
+        b->setChecked(code == current);
+        b->setCursor(Qt::PointingHandCursor);
+        b->setMinimumHeight(56);
+        languageGroup->addButton(b);
+        row->addWidget(b, 1);
+    }
+    l->addLayout(row);
+    l->addStretch();
+    return w;
 }
 
 QWidget *OnboardingPage::buildWelcome()
@@ -167,12 +219,12 @@ QWidget *OnboardingPage::buildWelcome()
     logo->setPixmap(QIcon(":/icons/focuspath.svg").pixmap(QSize(72, 72), devicePixelRatioF()));
     l->addWidget(logo);
     l->addSpacing(4);
-    l->addWidget(heading("Welcome to FocusPath"));
-    l->addWidget(body("FocusPath times a focus session and notes which app has focus while it "
+    l->addWidget(heading(tr("Welcome to FocusPath")));
+    l->addWidget(body(tr("FocusPath times a focus session and notes which app has focus while it "
                       "runs. Afterwards it shows how much of the session went to the apps you "
-                      "meant to use, and what pulled you away."));
-    l->addWidget(note("Everything stays on this computer. FocusPath records the name and window "
-                      "title of the focused app, and only while a session is running."));
+                      "meant to use, and what pulled you away.")));
+    l->addWidget(note(tr("Everything stays on this computer. FocusPath records the name and window "
+                      "title of the focused app, and only while a session is running.")));
     l->addStretch();
     return w;
 }
@@ -183,18 +235,18 @@ QWidget *OnboardingPage::buildTracking()
     auto *l = new QVBoxLayout(w);
     l->setContentsMargins(0, 0, 0, 0);
     l->setSpacing(14);
-    l->addWidget(heading("Let FocusPath see the focused app"));
+    l->addWidget(heading(tr("Let FocusPath see the focused app")));
     l->addWidget(statusRow(trackStatus, "trackStatus"));
     trackText = body(QString());
     l->addWidget(trackText);
 
-    trackAction = new QPushButton("Install tracker");
+    trackAction = new QPushButton(tr("Install tracker"));
     trackAction->setCursor(Qt::PointingHandCursor);
     trackAction->setMinimumHeight(36);
     connect(trackAction, &QPushButton::clicked, this, [this] {
         const QString error = TrackerExtension::install();
         if (!error.isEmpty()) {
-            setStatus(trackStatus, false, "The tracker could not be installed");
+            setStatus(trackStatus, false, tr("The tracker could not be installed"));
             trackText->setText(error.toHtmlEscaped());
             return;
         }
@@ -211,11 +263,11 @@ QWidget *OnboardingPage::buildMenu()
     auto *l = new QVBoxLayout(w);
     l->setContentsMargins(0, 0, 0, 0);
     l->setSpacing(14);
-    l->addWidget(heading("Add FocusPath to your apps"));
-    l->addWidget(body("FocusPath is running from an AppImage, so it isn't in your applications "
-                      "menu yet. Add it to open FocusPath like any other app."));
+    l->addWidget(heading(tr("Add FocusPath to your apps")));
+    l->addWidget(body(tr("FocusPath is running from an AppImage, so it isn't in your applications "
+                      "menu yet. Add it to open FocusPath like any other app.")));
     l->addWidget(statusRow(menuStatus, "menuStatus"));
-    menuAction = new QPushButton("Add to applications menu");
+    menuAction = new QPushButton(tr("Add to applications menu"));
     menuAction->setCursor(Qt::PointingHandCursor);
     menuAction->setMinimumHeight(36);
     connect(menuAction, &QPushButton::clicked, this, [this] {
@@ -226,8 +278,8 @@ QWidget *OnboardingPage::buildMenu()
             refreshMenu();
     });
     l->addWidget(menuAction, 0, Qt::AlignLeft);
-    l->addWidget(note("Keep the AppImage where it is; if you move it, FocusPath updates the menu "
-                      "entry the next time you open it. You can remove the entry from About."));
+    l->addWidget(note(tr("Keep the AppImage where it is; if you move it, FocusPath updates the menu "
+                      "entry the next time you open it. You can remove the entry from About.")));
     l->addStretch();
     return w;
 }
@@ -238,18 +290,18 @@ QWidget *OnboardingPage::buildReady()
     auto *l = new QVBoxLayout(w);
     l->setContentsMargins(0, 0, 0, 0);
     l->setSpacing(14);
-    l->addWidget(heading("Your first session"));
-    l->addWidget(body("A session needs two things: the apps you want to work in, and how long. "
-                      "Anything else that takes focus counts as off task."));
-    l->addWidget(note("Try a short one first, 10 minutes is enough, to see what the report "
-                      "looks like."));
+    l->addWidget(heading(tr("Your first session")));
+    l->addWidget(body(tr("A session needs two things: the apps you want to work in, and how long. "
+                      "Anything else that takes focus counts as off task.")));
+    l->addWidget(note(tr("Try a short one first, 10 minutes is enough, to see what the report "
+                      "looks like.")));
     l->addStretch();
     return w;
 }
 
-void OnboardingPage::restart()
+void OnboardingPage::restart(int step)
 {
-    goTo(0);
+    goTo(step);
 }
 
 void OnboardingPage::goTo(int index)
@@ -263,7 +315,7 @@ void OnboardingPage::goTo(int index)
     steps->setCurrentIndex(index);
 
     const bool last = index == steps->count() - 1;
-    stepLabel->setText(QString("Step %1 of %2").arg(index + 1).arg(steps->count()));
+    stepLabel->setText(QString(tr("Step %1 of %2")).arg(index + 1).arg(steps->count()));
     for (int i = 0; i < dots.size(); ++i)
         dots[i]->setStyleSheet(QString("background:%1; border-radius:2px;")
                                    .arg(i <= index ? Theme::hex(Theme::accent())
@@ -271,7 +323,7 @@ void OnboardingPage::goTo(int index)
     backBtn->setVisible(index > 0);
 
     skipBtn->setVisible(last);
-    nextBtn->setText(last ? "Start first session" : index == 0 ? "Get started" : "Continue");
+    nextBtn->setText(last ? tr("Start first session") : index == 1 ? tr("Get started") : tr("Continue"));
     Theme::setVariant(nextBtn, last ? "start" : "suggested");
 
     if (steps->currentWidget()->isAncestorOf(trackStatus))
@@ -287,37 +339,37 @@ void OnboardingPage::refreshTracking()
     trackAction->hide();
 
     if (ok) {
-        setStatus(trackStatus, true, backend == "gnome-shell" ? "Tracking works on GNOME Wayland"
-                                                               : "Tracking works on this desktop");
-        trackText->setText("Nothing to set up. FocusPath reads the focused window only while a "
-                           "session is running.");
+        setStatus(trackStatus, true, backend == "gnome-shell" ? tr("Tracking works on GNOME Wayland")
+                                                               : tr("Tracking works on this desktop"));
+        trackText->setText(tr("Nothing to set up. FocusPath reads the focused window only while a "
+                           "session is running."));
         return;
     }
     if (backend == "gnome-shell") {
         if (TrackerExtension::isInstalled()) {
-            setStatus(trackStatus, false, "Log out and back in once");
-            trackText->setText("The FocusPath Tracker extension is installed. GNOME loads new "
+            setStatus(trackStatus, false, tr("Log out and back in once"));
+            trackText->setText(tr("The FocusPath Tracker extension is installed. GNOME loads new "
                                "extensions at login, so log out and back in before your first "
-                               "session. You can finish this tour first.");
+                               "session. You can finish this tour first."));
         } else {
-            setStatus(trackStatus, false, "One step needed on GNOME Wayland");
-            trackText->setText("Wayland keeps apps from seeing each other's windows, so FocusPath "
+            setStatus(trackStatus, false, tr("One step needed on GNOME Wayland"));
+            trackText->setText(tr("Wayland keeps apps from seeing each other's windows, so FocusPath "
                                "uses a small GNOME Shell extension that reports only the focused "
                                "app and its window title to FocusPath, and nothing anywhere else. "
-                               "After installing it, log out and back in once.");
+                               "After installing it, log out and back in once."));
             trackAction->show();
         }
         return;
     }
-    setStatus(trackStatus, false, "This desktop isn't supported yet");
-    trackText->setText("FocusPath can track windows on X11 sessions and on GNOME Wayland. Other "
+    setStatus(trackStatus, false, tr("This desktop isn't supported yet"));
+    trackText->setText(tr("FocusPath can track windows on X11 sessions and on GNOME Wayland. Other "
                        "Wayland desktops don't let apps see the focused window yet. Logging in "
-                       "to an X11 session works today.");
+                       "to an X11 session works today."));
 }
 
 void OnboardingPage::refreshMenu()
 {
     const bool in = DesktopIntegration::isInMenu();
-    setStatus(menuStatus, in, in ? "FocusPath is in your applications menu" : "Not in the menu yet");
+    setStatus(menuStatus, in, in ? tr("FocusPath is in your applications menu") : tr("Not in the menu yet"));
     menuAction->setVisible(!in);
 }

@@ -8,6 +8,7 @@
 #include "Theme.h"
 #include "Workflow.h"
 
+#include <QCoreApplication>
 #include <QDateTime>
 #include <QDesktopServices>
 #include <QDir>
@@ -44,9 +45,9 @@ QWidget *legend()
     l->setContentsMargins(0, 0, 0, 0);
     l->setSpacing(16);
     const struct { SessionSegment::Kind kind; const char *text; } items[] = {
-        {SessionSegment::OnTask, "On task"},
-        {SessionSegment::OffTask, "Off task"},
-        {SessionSegment::Away, "Not used"},
+        {SessionSegment::OnTask, QT_TRANSLATE_NOOP("ResultPage", "On task")},
+        {SessionSegment::OffTask, QT_TRANSLATE_NOOP("ResultPage", "Off task")},
+        {SessionSegment::Away, QT_TRANSLATE_NOOP("ResultPage", "Not used")},
     };
     for (const auto &it : items) {
         // Same rounded squares as the grid cells.
@@ -55,7 +56,7 @@ QWidget *legend()
         const QString fill = it.kind == SessionSegment::Away ? QString("rgba(0,0,0,0.05)")
                                                              : Theme::hex(ReportFormat::colorFor(it.kind));
         dot->setStyleSheet(QString("background:%1; border-radius:3px;").arg(fill));
-        auto *t = new QLabel(it.text);
+        auto *t = new QLabel(QCoreApplication::translate("ResultPage", it.text));
         t->setProperty("role", "dim");
         l->addWidget(dot);
         l->addWidget(t);
@@ -76,11 +77,11 @@ QString storyFor(const SessionReport &report)
 {
     QStringList s;
     const int rate = qRound(report.usage.listedPercent);
-    s << QString("You were on task for %1 of this %2 session.")
-             .arg(strong(QString("%1%").arg(rate)), strong(ReportFormat::duration(report.trackedMs)));
+    s << QCoreApplication::translate("ResultPage", "You were on task for %1 of this %2 session.")
+             .arg(strong(QCoreApplication::translate("Percent", "%1%").arg(rate)), strong(ReportFormat::duration(report.trackedMs)));
 
     if (report.attention.longestFocusMs >= 60000)
-        s << QString("Your longest unbroken stretch was %1.")
+        s << QCoreApplication::translate("ResultPage", "Your longest unbroken stretch was %1.")
                  .arg(strong(ReportFormat::duration(report.attention.longestFocusMs)));
 
     // The app that took the most time away, and how often it did.
@@ -90,26 +91,26 @@ QString storyFor(const SessionReport &report)
             top = &a;
     const int switches = report.attention.distractionCount;
     if (!top || switches == 0) {
-        s << "Nothing pulled you away for more than a few seconds.";
+        s << QCoreApplication::translate("ResultPage", "Nothing pulled you away for more than a few seconds.");
     } else {
         int visits = 0;
         for (const SessionSegment &seg : report.segments)
             if (seg.kind == SessionSegment::OffTask && seg.app == top->app && seg.ms >= 5000)
                 ++visits;
         QString line = visits <= 1
-                           ? QString("%1 took the most time away: %2 in one stretch")
+                           ? QCoreApplication::translate("ResultPage", "%1 took the most time away: %2 in one stretch")
                                  .arg(strong(top->app), strong(ReportFormat::duration(top->ms)))
-                           : QString("%1 took the most time away: %2 over %3 visits")
+                           : QCoreApplication::translate("ResultPage", "%1 took the most time away: %2 over %3 visits")
                                  .arg(strong(top->app), strong(ReportFormat::duration(top->ms)))
                                  .arg(visits);
         if (switches > visits)
-            line += QString(", and you switched away %1 in total").arg(strong(
-                        switches == 1 ? QString("once") : QString("%1 times").arg(switches)));
+            line += QCoreApplication::translate("ResultPage", ", and you switched away %1 in total").arg(strong(
+                        switches == 1 ? QCoreApplication::translate("ResultPage", "once") : QCoreApplication::translate("ResultPage", "%1 times").arg(switches)));
         s << line + ".";
     }
 
     if (report.awayMs >= 60000)
-        s << QString("You were away from the computer for %1.")
+        s << QCoreApplication::translate("ResultPage", "You were away from the computer for %1.")
                  .arg(strong(ReportFormat::duration(report.awayMs)));
     return QString("<p style='line-height:150%;'>%1</p>").arg(s.join(" "));
 }
@@ -140,7 +141,7 @@ void ResultPage::setupUI()
     layout->setSpacing(16);
 
     // Header ------------------------------------------------------------
-    auto *title = new QLabel("Session report");
+    auto *title = new QLabel(tr("Session report"));
     title->setProperty("role", "heading");
     workflowNameLabel = new QLabel("—");
     workflowNameLabel->setStyleSheet(QString("font-size:14px; font-weight:600; color:%1;")
@@ -179,7 +180,7 @@ void ResultPage::setupUI()
 
     auto *rl = new QVBoxLayout;
     rl->setSpacing(8);
-    auto *ringTitle = sectionTitle("Focus rate");
+    auto *ringTitle = sectionTitle(tr("Focus rate"));
     focusRing = new ProgressRing(summary);
     focusRing->setFixedSize(176, 176);
     focusRing->setColor(Theme::focus());
@@ -195,11 +196,11 @@ void ResultPage::setupUI()
     auto *metrics = new QGridLayout;
     metrics->setHorizontalSpacing(24);
     metrics->setVerticalSpacing(12);
-    focusCard = new SummaryCard("Focused", "—", "in allowed apps", "appointment-new-symbolic");
-    offTaskCard = new SummaryCard("Off task", "—", "in other apps", "appointment-missed-symbolic");
-    distractionCard = new SummaryCard("Distractions", "—", "switches away for 5 s or more",
+    focusCard = new SummaryCard(tr("Focused"), "—", tr("in allowed apps"), "appointment-new-symbolic");
+    offTaskCard = new SummaryCard(tr("Off task"), "—", tr("in other apps"), "appointment-missed-symbolic");
+    distractionCard = new SummaryCard(tr("Distractions"), "—", tr("switches away for 5 s or more"),
                                       "dialog-warning-symbolic");
-    longestFocusCard = new SummaryCard("Longest focus", "—", "without leaving allowed apps",
+    longestFocusCard = new SummaryCard(tr("Longest focus"), "—", tr("without leaving allowed apps"),
                                        "media-playback-start-symbolic");
     metrics->addWidget(focusCard, 0, 0);
     metrics->addWidget(offTaskCard, 0, 1);
@@ -216,7 +217,7 @@ void ResultPage::setupUI()
     auto *tl = new QVBoxLayout(tlCard);
     tl->setContentsMargins(18, 16, 18, 16);
     tl->setSpacing(14);
-    tl->addWidget(sectionTitle("Timeline"));
+    tl->addWidget(sectionTitle(tr("Timeline")));
     timeline = new ActivityGrid(tlCard);
     tl->addWidget(timeline);
     tl->addWidget(legend());
@@ -226,7 +227,7 @@ void ResultPage::setupUI()
     auto *al = new QVBoxLayout(appCard);
     al->setContentsMargins(18, 16, 18, 16);
     al->setSpacing(10);
-    al->addWidget(sectionTitle("Time per app"));
+    al->addWidget(sectionTitle(tr("Time per app")));
     appBars = new AppUsageBars(appCard);
     al->addWidget(appBars);
     body->addWidget(appCard);
@@ -237,11 +238,11 @@ void ResultPage::setupUI()
     dl->setHorizontalSpacing(16);
     dl->setVerticalSpacing(8);
     dl->setColumnStretch(1, 1);
-    auto *appsTitle = new QLabel("Allowed apps");
+    auto *appsTitle = new QLabel(tr("Allowed apps"));
     appsTitle->setProperty("role", "dim");
     appsLabel = new QLabel("—");
     appsLabel->setWordWrap(true);
-    auto *logTitle = new QLabel("Log file");
+    auto *logTitle = new QLabel(tr("Log file"));
     logTitle->setProperty("role", "dim");
     logPathLabel = new QLabel("—");
     logPathLabel->setWordWrap(true);
@@ -263,7 +264,7 @@ void ResultPage::setupUI()
     emptyIcon->setPixmap(IconProvider::tintedPixmap("document-open-recent-symbolic",
                                                     Theme::textMuted(), 32));
     emptyIcon->setAlignment(Qt::AlignCenter);
-    auto *emptyTitle = new QLabel("Nothing to report");
+    auto *emptyTitle = new QLabel(tr("Nothing to report"));
     emptyTitle->setProperty("role", "section");
     emptyTitle->setAlignment(Qt::AlignCenter);
     emptyText = new QLabel;
@@ -287,11 +288,11 @@ void ResultPage::setupUI()
     auto *footer = new QWidget(this);
     auto *fl = new QHBoxLayout(footer);
     fl->setContentsMargins(28, 12, 28, 18);
-    saveBtn = new QPushButton("Save image");
+    saveBtn = new QPushButton(tr("Save image"));
     saveBtn->setIcon(IconProvider::tintedIcon("document-save-symbolic", Theme::textPrimary(), 16));
     saveBtn->setCursor(Qt::PointingHandCursor);
     connect(saveBtn, &QPushButton::clicked, this, &ResultPage::saveImage);
-    auto *backBtn = new QPushButton("Back to dashboard");
+    auto *backBtn = new QPushButton(tr("Back to dashboard"));
     backBtn->setProperty("variant", "suggested");
     backBtn->setIcon(IconProvider::tintedIcon("go-previous-symbolic", QColor("#ffffff"), 16));
     backBtn->setCursor(Qt::PointingHandCursor);
@@ -317,24 +318,24 @@ void ResultPage::showReport(const Workflow &session, const SessionReport &report
     QStringList meta;
     if (started.isValid())
         meta << QLocale().toString(started, "d MMM yyyy, HH:mm");
-    meta << QString("%1 planned").arg(ReportFormat::duration(qint64(session.getDuration()) * 60000));
-    meta << QString("%1 tracked").arg(ReportFormat::duration(report.trackedMs));
+    meta << tr("%1 planned").arg(ReportFormat::duration(qint64(session.getDuration()) * 60000));
+    meta << tr("%1 tracked").arg(ReportFormat::duration(report.trackedMs));
     metaLabel->setText("·  " + meta.join("  ·  "));
 
     const double rate = report.usage.listedPercent;
     focusRing->setProgress(rate / 100.0);
-    focusRing->setTimeText(QString("%1%").arg(qRound(rate)));
-    focusRing->setCaption("on task");
+    focusRing->setTimeText(QCoreApplication::translate("Percent", "%1%").arg(qRound(rate)));
+    focusRing->setCaption(tr("on task"));
 
     focusCard->setValue(ReportFormat::duration(report.usage.listedTime));
     offTaskCard->setValue(ReportFormat::duration(report.usage.unlistedTime));
     distractionCard->setValue(QString::number(report.attention.distractionCount));
     longestFocusCard->setValue(ReportFormat::duration(report.attention.longestFocusMs));
     if (report.attention.longestDistractionMs > 0)
-        offTaskCard->setCaption(QString("longest stretch %1")
+        offTaskCard->setCaption(tr("longest stretch %1")
                                     .arg(ReportFormat::duration(report.attention.longestDistractionMs)));
     else
-        offTaskCard->setCaption("in other apps");
+        offTaskCard->setCaption(tr("in other apps"));
 
     timeline->setSegments(report.segments, started);
     storyLabel->setText(storyFor(report));

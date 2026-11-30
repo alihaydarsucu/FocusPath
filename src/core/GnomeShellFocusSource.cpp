@@ -1,5 +1,7 @@
 #include "GnomeShellFocusSource.h"
 
+#include <QCoreApplication>
+
 #include <QDBusConnection>
 #include <QDBusConnectionInterface>
 #include <QDBusPendingCallWatcher>
@@ -37,8 +39,7 @@ QString GnomeShellFocusSource::problem() const
 {
     if (m_available)
         return {};
-    return QStringLiteral(
-        "FocusPath can't see other windows on Wayland without its GNOME Shell "
+    return QCoreApplication::translate("FocusSource", "FocusPath can't see other windows on Wayland without its GNOME Shell "
         "extension. Run extras/gnome-shell/install.sh, then log out and back in.");
 }
 

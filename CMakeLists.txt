@@ -136,6 +136,8 @@ set(PROJECT_SOURCES
     src/ui/OnboardingPage.h
     src/ui/AboutDialog.cpp
     src/ui/AboutDialog.h
+    src/ui/Language.cpp
+    src/ui/Language.h
 
     resources.qrc
 )
@@ -159,6 +161,19 @@ target_link_libraries(focuspath PRIVATE
 if(QT_VERSION_MAJOR GREATER_EQUAL 6)
     target_link_libraries(focuspath PRIVATE Qt${QT_VERSION_MAJOR}::SvgWidgets)
 endif()
+
+# ================== TRANSLATIONS ==================
+# English is the source language; focuspath_en.ts only holds its plural forms
+# ("%n session(s)"). Both are compiled into the binary under :/i18n/. Refresh it after changing UI text with
+#   cmake --build build --target update_translations
+find_package(Qt6 REQUIRED COMPONENTS LinguistTools)
+get_target_property(FOCUSPATH_CORE_SOURCES focuspath_core SOURCES)
+qt_add_translations(focuspath
+    TS_FILES translations/focuspath_tr.ts translations/focuspath_en.ts
+    SOURCES ${PROJECT_SOURCES} ${FOCUSPATH_CORE_SOURCES}
+    RESOURCE_PREFIX /i18n
+    LUPDATE_OPTIONS -no-obsolete -locations none
+)
 
 # ================== CHECKS ==================
 # tests/tracker_check.cpp drives the real tracking pipeline; see tests/README.md.

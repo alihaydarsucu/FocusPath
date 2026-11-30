@@ -5,6 +5,7 @@
 
 #include <QHBoxLayout>
 #include <QLabel>
+#include <QLocale>
 #include <QPushButton>
 
 namespace {
@@ -31,8 +32,8 @@ PeriodNavigator::PeriodNavigator(QWidget *parent)
     l->setContentsMargins(0, 0, 0, 0);
     l->setSpacing(6);
 
-    m_prev = stepButton("go-previous-symbolic", "Previous week");
-    m_next = stepButton("go-next-symbolic", "Next week");
+    m_prev = stepButton("go-previous-symbolic", tr("Previous week"));
+    m_next = stepButton("go-next-symbolic", tr("Next week"));
     m_label = new QLabel;
     m_label->setProperty("role", "section");
     m_label->setAlignment(Qt::AlignCenter);
@@ -72,14 +73,14 @@ QDate PeriodNavigator::weekEnd() const
 QString PeriodNavigator::label() const
 {
     if (m_offset == 0)
-        return "This week";
+        return tr("This week");
     if (m_offset == -1)
-        return "Last week";
+        return tr("Last week");
     const QDate a = weekStart();
     const QDate b = a.addDays(6);
     return a.month() == b.month()
-               ? QString("%1 – %2").arg(a.day()).arg(b.toString("d MMM"))
-               : QString("%1 – %2").arg(a.toString("d MMM"), b.toString("d MMM"));
+               ? QString("%1 – %2").arg(a.day()).arg(QLocale().toString(b, "d MMM"))
+               : QString("%1 – %2").arg(QLocale().toString(a, "d MMM"), QLocale().toString(b, "d MMM"));
 }
 
 void PeriodNavigator::refresh()

@@ -5,6 +5,7 @@
 
 #include <QHelpEvent>
 #include <QLinearGradient>
+#include <QLocale>
 #include <QPainter>
 #include <QToolTip>
 
@@ -18,7 +19,6 @@ constexpr double kGap = 3.0;
 constexpr double kCellH = 18.0;
 constexpr qint64 kHourMs = 3600 * 1000;
 
-const char *const kDays[] = {"Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"};
 
 QColor mix(const QColor &a, const QColor &b, double t)
 {
@@ -112,8 +112,8 @@ void FocusHeatmap::paintEvent(QPaintEvent *)
         p.drawRoundedRect(bar, 3, 3);
         p.setPen(Theme::textSecondary());
         const QRectF text(bar.left(), bar.bottom() + 2, w, 16);
-        p.drawText(text, Qt::AlignLeft | Qt::AlignVCenter, "Focused");
-        p.drawText(text, Qt::AlignRight | Qt::AlignVCenter, "Distracted");
+        p.drawText(text, Qt::AlignLeft | Qt::AlignVCenter, tr("Focused"));
+        p.drawText(text, Qt::AlignRight | Qt::AlignVCenter, tr("Distracted"));
     }
 
     // Rows.
@@ -124,7 +124,8 @@ void FocusHeatmap::paintEvent(QPaintEvent *)
             lf.setWeight(QFont::DemiBold);
         p.setFont(lf);
         p.setPen(d == m_today ? Theme::textPrimary() : Theme::textSecondary());
-        p.drawText(QRectF(0, y, kLabelW - 8, g.cellH), Qt::AlignLeft | Qt::AlignVCenter, kDays[d]);
+        p.drawText(QRectF(0, y, kLabelW - 8, g.cellH), Qt::AlignLeft | Qt::AlignVCenter,
+                   QLocale().dayName(d + 1, QLocale::ShortFormat));
 
         p.setPen(Qt::NoPen);
         for (int h = 0; h < g.hours; ++h) {
@@ -167,15 +168,15 @@ bool FocusHeatmap::event(QEvent *e)
             const Cell &c = m_cells[d * 24 + hour];
             const QString when = QString("%1 %2:00–%3:00")
                                      .arg(m_weekStart.isValid()
-                                              ? m_weekStart.addDays(d).toString("ddd d MMM")
-                                              : QString(kDays[d]))
+                                              ? QLocale().toString(m_weekStart.addDays(d), "ddd d MMM")
+                                              : QLocale().dayName(d + 1, QLocale::ShortFormat))
                                      .arg(hour, 2, 10, QChar('0'))
                                      .arg(hour + 1, 2, 10, QChar('0'));
             QString tip = "<b>" + when + "</b><br>";
             if (c.onMs + c.offMs <= 0)
-                tip += "No session";
+                tip += tr("No session");
             else
-                tip += QString("%1 on task · %2 off task")
+                tip += tr("%1 on task · %2 off task")
                            .arg(ReportFormat::duration(c.onMs), ReportFormat::duration(c.offMs));
             QToolTip::showText(he->globalPos(), tip, this);
             return true;

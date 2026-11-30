@@ -19,7 +19,14 @@ class OnboardingPage;
 class MainWindow : public QMainWindow {
     Q_OBJECT
 public:
-    explicit MainWindow(QWidget *parent = nullptr);
+    /// `onboardingStep` >= 0 opens the welcome tour at that step (used when
+    /// the window is rebuilt after a language change).
+    explicit MainWindow(int onboardingStep = -1, QWidget *parent = nullptr);
+
+signals:
+    /// Ask main() to rebuild the window in another language. `onboardingStep`
+    /// is where the tour should resume, or -1 for the dashboard.
+    void languageChangeRequested(const QString &code, int onboardingStep);
 
 public slots:
     /// Starts a new focus session from a plan, template or past session.
@@ -33,7 +40,7 @@ private:
     Qt::Edges edgesAt(const QPoint &pos) const;
     void finishSession(qint64 elapsedSeconds);
     void saveSession() const;
-    void showOnboarding();
+    void showOnboarding(int step = 0);
     void showAbout();
 
     HeaderBar *header{};

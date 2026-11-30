@@ -58,7 +58,7 @@ void WorkflowCard::setupUI() {
     menuButton->setStyleSheet("QPushButton::menu-indicator { image:none; width:0; }");
 
     QMenu *menu = new QMenu(this);
-    QAction *deleteAction = new QAction("Delete", menu);
+    QAction *deleteAction = new QAction(tr("Delete"), menu);
     menu->addAction(deleteAction);
     menuButton->setMenu(menu);
 
@@ -80,7 +80,7 @@ void WorkflowCard::setupUI() {
     durationLabel->setProperty("role", "dim");
 
     // Included apps caption + list.
-    QLabel *includedLabel = new QLabel("Included apps");
+    QLabel *includedLabel = new QLabel(tr("Included apps"));
     includedLabel->setProperty("role", "caption");
 
     appsLabel = new QLabel();
@@ -89,7 +89,7 @@ void WorkflowCard::setupUI() {
             .arg(Theme::hex(Theme::textSecondary())));
     appsLabel->setWordWrap(true);
 
-    startButton = new QPushButton("Start session");
+    startButton = new QPushButton(tr("Start session"));
     startButton->setProperty("variant", "start");
     startButton->setIcon(IconProvider::tintedIcon("media-playback-start-symbolic",
                                                   QColor("#ffffff"), 16));
@@ -113,7 +113,7 @@ void WorkflowCard::setupUI() {
 
 void WorkflowCard::setData() {
     nameLabel->setText(workflowName);
-    durationLabel->setText(QString("%1 minutes").arg(duration));
+    durationLabel->setText(tr("%n minute(s)", nullptr, int(duration)));
 
     QString appsText;
     int count = qMin(static_cast<int>(apps.size()), 3);
@@ -125,9 +125,9 @@ void WorkflowCard::setData() {
         appsText += "• " + appName;
     }
     if (apps.size() > 3)
-        appsText += QString("\n• +%1 more").arg(apps.size() - 3);
+        appsText += tr("\n• +%1 more").arg(apps.size() - 3);
     if (appsText.isEmpty())
-        appsText = "No apps selected";
+        appsText = tr("No apps selected");
     appsLabel->setText(appsText);
 
     iconCircle->setStyleSheet(Theme::badgeFrameCss(12));

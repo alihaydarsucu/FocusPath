@@ -13,6 +13,7 @@
 #include <QDebug>
 #include <QDate>
 #include <QDateTime>
+#include <QLocale>
 #include <QFileInfo>
 #include <QFrame>
 #include <QTimer>
@@ -33,8 +34,9 @@ QString formatMinutes(long long minutes)
     const long long h = minutes / 60;
     const long long m = minutes % 60;
     if (h > 0)
-        return m > 0 ? QString("%1h %2m").arg(h).arg(m) : QString("%1h").arg(h);
-    return QString("%1m").arg(m);
+        return m > 0 ? QCoreApplication::translate("Duration", "%1h %2m").arg(h).arg(m)
+                     : QCoreApplication::translate("Duration", "%1h").arg(h);
+    return QCoreApplication::translate("Duration", "%1m").arg(m);
 }
 
 } // namespace
@@ -60,10 +62,10 @@ void HistoryPage::setupUI() {
     QVBoxLayout *titleLayout = new QVBoxLayout();
     titleLayout->setSpacing(2);
 
-    QLabel *title = new QLabel("History");
+    QLabel *title = new QLabel(tr("History"));
     title->setProperty("role", "heading");
 
-    QLabel *subtitle = new QLabel("Review your focus time and browse past sessions.");
+    QLabel *subtitle = new QLabel(tr("Review your focus time and browse past sessions."));
     subtitle->setProperty("role", "subtitle");
 
     titleLayout->addWidget(title);
@@ -103,7 +105,7 @@ void HistoryPage::setupUI() {
     controlsLayout->setSpacing(10);
 
     searchBox = new QLineEdit();
-    searchBox->setPlaceholderText("Search sessions…");
+    searchBox->setPlaceholderText(tr("Search sessions…"));
     searchBox->setClearButtonEnabled(true);
     searchBox->setFixedHeight(36);
     searchBox->setMaximumWidth(340);
@@ -112,13 +114,13 @@ void HistoryPage::setupUI() {
                          QLineEdit::LeadingPosition);
     connect(searchBox, &QLineEdit::textChanged, this, &HistoryPage::onSearchTextChanged);
 
-    QLabel *filterLabel = new QLabel("Period");
+    QLabel *filterLabel = new QLabel(tr("Period"));
     filterLabel->setProperty("role", "dim");
 
     dateFilterCombo = new QComboBox();
-    dateFilterCombo->addItem("Last 7 days");
-    dateFilterCombo->addItem("Last 30 days");
-    dateFilterCombo->addItem("All time");
+    dateFilterCombo->addItem(tr("Last 7 days"));
+    dateFilterCombo->addItem(tr("Last 30 days"));
+    dateFilterCombo->addItem(tr("All time"));
     dateFilterCombo->setFixedHeight(36);
     dateFilterCombo->setFixedWidth(160);
     dateFilterCombo->setCursor(Qt::PointingHandCursor);
@@ -132,7 +134,7 @@ void HistoryPage::setupUI() {
     mainLayout->addLayout(controlsLayout);
 
     // Sessions list section.
-    QLabel *sessionsTitle = new QLabel("Sessions");
+    QLabel *sessionsTitle = new QLabel(tr("Sessions"));
     sessionsTitle->setProperty("role", "section");
     mainLayout->addWidget(sessionsTitle);
 
@@ -281,13 +283,13 @@ void HistoryPage::displaySessionsList() {
                                                         Theme::textMuted(), 32));
         emptyIcon->setAlignment(Qt::AlignCenter);
 
-        QLabel *emptyLabel = new QLabel("No sessions found");
+        QLabel *emptyLabel = new QLabel(tr("No sessions found"));
         emptyLabel->setAlignment(Qt::AlignCenter);
         emptyLabel->setStyleSheet(
             QString("font-size:15px; font-weight:600; color:%1;")
                 .arg(Theme::hex(Theme::textPrimary())));
 
-        QLabel *emptyHint = new QLabel("Try a wider date range or start a new session.");
+        QLabel *emptyHint = new QLabel(tr("Try a wider date range or start a new session."));
         emptyHint->setAlignment(Qt::AlignCenter);
         emptyHint->setProperty("role", "dim");
 
@@ -319,7 +321,7 @@ void HistoryPage::displaySessionsList() {
         QVBoxLayout *dateTimeLayout = new QVBoxLayout();
         dateTimeLayout->setSpacing(2);
         QLabel *dateLabel = new QLabel(
-            wfDate.isValid() ? wfDate.toString("d MMM") : "—");
+            wfDate.isValid() ? QLocale().toString(wfDate, "d MMM") : "—");
         dateLabel->setStyleSheet(
             QString("font-size:13px; font-weight:600; color:%1;")
                 .arg(Theme::hex(Theme::textPrimary())));
@@ -357,7 +359,7 @@ void HistoryPage::displaySessionsList() {
         const auto &apps = wf.getApps();
         QString appsStr;
         if (apps.empty()) {
-            appsStr = "No apps tracked";
+            appsStr = tr("No apps tracked");
         } else {
             const size_t shown = std::min<size_t>(3, apps.size());
             for (size_t i = 0; i < shown; ++i) {
@@ -383,7 +385,7 @@ void HistoryPage::displaySessionsList() {
         sessionLayout->addWidget(durationLabel);
 
         // Report button.
-        QPushButton *viewButton = new QPushButton("Report");
+        QPushButton *viewButton = new QPushButton(tr("Report"));
         viewButton->setProperty("variant", "flat");
         viewButton->setCursor(Qt::PointingHandCursor);
         connect(viewButton, &QPushButton::clicked, this, [this, wf]() {
@@ -392,7 +394,7 @@ void HistoryPage::displaySessionsList() {
         sessionLayout->addWidget(viewButton);
 
         // Start button.
-        QPushButton *startButton = new QPushButton("Start");
+        QPushButton *startButton = new QPushButton(tr("Start"));
         startButton->setProperty("variant", "start");
         startButton->setCursor(Qt::PointingHandCursor);
         connect(startButton, &QPushButton::clicked, this, [this, wf]() {

@@ -37,7 +37,7 @@ Qt::CursorShape cursorForEdges(Qt::Edges edges)
 }
 } // namespace
 
-MainWindow::MainWindow(QWidget *parent)
+MainWindow::MainWindow(int onboardingStep, QWidget *parent)
     : QMainWindow(parent)
 {
     setWindowTitle("FocusPath");
@@ -66,8 +66,8 @@ MainWindow::MainWindow(QWidget *parent)
     rootLayout->setSpacing(0);
 
     header = new HeaderBar(root);
-    header->setTitle("Dashboard");
-    header->setSubtitle("Your focus at a glance");
+    header->setTitle(tr("Dashboard"));
+    header->setSubtitle(tr("Your focus at a glance"));
 
     stack = new QStackedWidget(root);
     stack->setObjectName("Stack");
@@ -131,23 +131,34 @@ MainWindow::MainWindow(QWidget *parent)
     });
     if (auto *sidebar = input->findChild<Sidebar *>())
         connect(sidebar, &Sidebar::aboutRequested, this, &MainWindow::showAbout);
-    if (!OnboardingPage::isDone())
+    connect(onboarding, &OnboardingPage::languageChosen, this,
+            &MainWindow::languageChangeRequested);
+    if (onboardingStep >= 0)
+        showOnboarding(onboardingStep);
+    else if (!OnboardingPage::isDone())
         showOnboarding();
 }
 
-void MainWindow::showOnboarding()
+void MainWindow::showOnboarding(int step)
 {
-    onboarding->restart();
+    onboarding->restart(step);
     stack->setCurrentWidget(onboarding);
-    header->setTitle("Welcome");
-    header->setSubtitle("Set up FocusPath in a minute");
+    header->setTitle(tr("Welcome"));
+    header->setSubtitle(tr("Set up FocusPath in a minute"));
 }
 
 void MainWindow::showAbout()
 {
-    AboutDialog dialog(this);
-    connect(&dialog, &AboutDialog::tourRequested, this, &MainWindow::showOnboarding);
+    AboutDialog dialog(!controller->isRunning(), this);
+    connect(&dialog, &AboutDialog::tourRequested, this, [this] { showOnboarding(); });
+    QString language;
+    connect(&dialog, &AboutDialog::languageChosen, this,
+            [&language](const QString &code) { language = code; });
     dialog.exec();
+    // Rebuild after the dialog is gone, so it isn't destroyed with its parent
+    // while still on the stack.
+    if (!language.isEmpty())
+        emit languageChangeRequested(language, -1);
 }
 
 Qt::Edges MainWindow::edgesAt(const QPoint &pos) const
@@ -200,27 +211,27 @@ bool MainWindow::eventFilter(QObject *watched, QEvent *event)
 void MainWindow::beginSession(const Workflow &plan)
 {
     if (controller->isRunning()) {
-        QMessageBox::information(this, "Session in progress",
-                                 "Finish the current focus session before starting another one.");
+        QMessageBox::information(this, tr("Session in progress"),
+                                 tr("Finish the current focus session before starting another one."));
         return;
     }
     const QString problem = controller->trackingProblem();
     if (!problem.isEmpty()) {
         QMessageBox box(this);
         box.setIcon(QMessageBox::Warning);
-        box.setWindowTitle("FocusPath can't track windows");
+        box.setWindowTitle(tr("FocusPath can't track windows"));
         QPushButton *install = nullptr;
         if (controller->backendName() == QLatin1String("gnome-shell")) {
             const bool installed = TrackerExtension::isInstalled();
-            box.setText(installed ? "The FocusPath Tracker extension is installed but not running yet."
-                                  : "On GNOME Wayland, FocusPath needs its small Tracker extension "
-                                    "to see which app is focused.");
-            box.setInformativeText(installed ? "Log out and back in once, then start the session again."
-                                             : "It only reports the focused window to FocusPath and "
-                                               "sends nothing anywhere else. After installing, log out "
-                                               "and back in once.");
+            box.setText(installed ? tr("The FocusPath Tracker extension is installed but not running yet.")
+                                  : tr("On GNOME Wayland, FocusPath needs its small Tracker extension "
+                                       "to see which app is focused."));
+            box.setInformativeText(installed ? tr("Log out and back in once, then start the session again.")
+                                             : tr("It only reports the focused window to FocusPath and "
+                                                  "sends nothing anywhere else. After installing, log out "
+                                                  "and back in once."));
             if (!installed)
-                install = box.addButton("Install tracker", QMessageBox::AcceptRole);
+                install = box.addButton(tr("Install tracker"), QMessageBox::AcceptRole);
         } else {
             box.setText(problem);
         }
@@ -229,11 +240,11 @@ void MainWindow::beginSession(const Workflow &plan)
         if (install && box.clickedButton() == static_cast<QAbstractButton *>(install)) {
             const QString error = TrackerExtension::install();
             if (error.isEmpty())
-                QMessageBox::information(this, "Tracker installed",
-                                         "Log out and back in once. FocusPath will then track "
-                                         "focused apps automatically.");
+                QMessageBox::information(this, tr("Tracker installed"),
+                                         tr("Log out and back in once. FocusPath will then track "
+                                            "focused apps automatically."));
             else
-                QMessageBox::warning(this, "Could not install the tracker", error);
+                QMessageBox::warning(this, tr("Could not install the tracker"), error);
         }
         return;
     }
@@ -243,8 +254,8 @@ void MainWindow::beginSession(const Workflow &plan)
 
     const QString logPath = AppPaths::logsDir() + "/" + QString::fromStdString(session->getLogFile());
     if (!controller->start(logPath)) {
-        QMessageBox::warning(this, "Can't start session",
-                             QString("Could not create the session log:\n%1").arg(logPath));
+        QMessageBox::warning(this, tr("Can't start session"),
+                             tr("Could not create the session log:\n%1").arg(logPath));
         session.reset();
         return;
     }

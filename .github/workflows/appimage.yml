@@ -26,6 +26,7 @@ jobs:
           apt-get install -y --no-install-recommends \
             build-essential cmake git curl ca-certificates file zsync \
             qt6-base-dev qt6-base-dev-tools qmake6 qt6-svg-dev qt6-wayland qt6-wayland-dev \
+            qt6-tools-dev qt6-l10n-tools qt6-translations-l10n \
             libx11-dev libgl-dev nlohmann-json3-dev
 
       - uses: actions/checkout@v4

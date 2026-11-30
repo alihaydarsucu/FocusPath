@@ -12,13 +12,14 @@
 
 namespace {
 const char *kSectionTitles[] = {
-    "Dashboard", "Workflow Setup", "History", "Templates"
+    QT_TRANSLATE_NOOP("InputWindow", "Dashboard"), QT_TRANSLATE_NOOP("InputWindow", "Workflow Setup"),
+    QT_TRANSLATE_NOOP("InputWindow", "History"), QT_TRANSLATE_NOOP("InputWindow", "Templates")
 };
 const char *kSectionSubtitles[] = {
-    "Your focus at a glance",
-    "Build and start a focus session",
-    "Past sessions and weekly trends",
-    "Saved workflows",
+    QT_TRANSLATE_NOOP("InputWindow", "Your focus at a glance"),
+    QT_TRANSLATE_NOOP("InputWindow", "Build and start a focus session"),
+    QT_TRANSLATE_NOOP("InputWindow", "Past sessions and weekly trends"),
+    QT_TRANSLATE_NOOP("InputWindow", "Saved workflows"),
 };
 } // namespace
 
@@ -53,7 +54,7 @@ InputWindow::InputWindow(QWidget *parent) : QWidget(parent)
     connect(sidebar, &Sidebar::pageRequested, this, [=](int index) {
         qDebug() << "[InputWindow] Sidebar requested page" << index;
         stack->setCurrentIndex(index);
-        emit sectionChanged(kSectionTitles[index], kSectionSubtitles[index]);
+        emit sectionChanged(tr(kSectionTitles[index]), tr(kSectionSubtitles[index]));
     });
 
     connect(workflowPage, &WorkflowSetupPage::startWorkflow,
@@ -79,7 +80,7 @@ InputWindow::InputWindow(QWidget *parent) : QWidget(parent)
     connect(workflowPage, &WorkflowSetupPage::backToDashboard, this, [=]() {
         stack->setCurrentIndex(0);
         sidebar->setCurrentIndex(0);
-        emit sectionChanged(kSectionTitles[0], kSectionSubtitles[0]);
+        emit sectionChanged(tr(kSectionTitles[0]), tr(kSectionSubtitles[0]));
     });
 
     connect(dashboardPage, &DashboardPage::pageRequested,
@@ -88,7 +89,7 @@ InputWindow::InputWindow(QWidget *parent) : QWidget(parent)
                 stack->setCurrentIndex(index);
                 sidebar->setCurrentIndex(index);
                 if (index >= 0 && index < 4)
-                    emit sectionChanged(kSectionTitles[index], kSectionSubtitles[index]);
+                    emit sectionChanged(tr(kSectionTitles[index]), tr(kSectionSubtitles[index]));
             });
 
     connect(dashboardPage, &DashboardPage::startWorkflowRequested,
@@ -125,7 +126,7 @@ void InputWindow::showPage(int index)
 {
     stack->setCurrentIndex(index);
     sidebar->setCurrentIndex(index);
-    emit sectionChanged(kSectionTitles[index], kSectionSubtitles[index]);
+    emit sectionChanged(tr(kSectionTitles[index]), tr(kSectionSubtitles[index]));
 }
 
 void InputWindow::showDashboard()
@@ -133,5 +134,5 @@ void InputWindow::showDashboard()
     qDebug() << "[InputWindow] showDashboard called";
     stack->setCurrentIndex(0);
     sidebar->setCurrentIndex(0);
-    emit sectionChanged(kSectionTitles[0], kSectionSubtitles[0]);
+    emit sectionChanged(tr(kSectionTitles[0]), tr(kSectionSubtitles[0]));
 }

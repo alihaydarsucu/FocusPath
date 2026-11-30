@@ -34,7 +34,7 @@ QString emojiTileStyle(bool selected)
 EmojiSelector::EmojiSelector(const QString &selectedEmoji, QWidget *parent)
     : QDialog(parent), m_selectedEmoji(selectedEmoji)
 {
-    setWindowTitle("Select Emoji");
+    setWindowTitle(tr("Select Emoji"));
     setWindowModality(Qt::ApplicationModal);
     setMinimumWidth(500);
     setMinimumHeight(400);
@@ -51,7 +51,7 @@ void EmojiSelector::setupUI()
 
     // Search input with a leading symbolic icon.
     searchInput = new QLineEdit(this);
-    searchInput->setPlaceholderText("Search emojis…");
+    searchInput->setPlaceholderText(tr("Search emojis…"));
     searchInput->setClearButtonEnabled(true);
     searchInput->setFixedHeight(38);
     searchInput->addAction(IconProvider::tintedIcon("edit-find-symbolic",
@@ -78,13 +78,13 @@ void EmojiSelector::setupUI()
     QHBoxLayout *buttonLayout = new QHBoxLayout();
     buttonLayout->addStretch();
 
-    QPushButton *cancelButton = new QPushButton("Cancel", this);
+    QPushButton *cancelButton = new QPushButton(tr("Cancel"), this);
     cancelButton->setMinimumHeight(36);
     cancelButton->setCursor(Qt::PointingHandCursor);
     connect(cancelButton, &QPushButton::clicked, this, &QDialog::reject);
     buttonLayout->addWidget(cancelButton);
 
-    QPushButton *okButton = new QPushButton("Select", this);
+    QPushButton *okButton = new QPushButton(tr("Select"), this);
     okButton->setProperty("variant", "suggested");
     okButton->setMinimumHeight(36);
     okButton->setCursor(Qt::PointingHandCursor);

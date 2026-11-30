@@ -3,8 +3,10 @@
 #include "AppInfo.h"
 #include "AppPaths.h"
 #include "DesktopIntegration.h"
+#include "Language.h"
 #include "Theme.h"
 
+#include <QComboBox>
 #include <QDesktopServices>
 #include <QDir>
 #include <QFrame>
@@ -36,10 +38,10 @@ QString shortPath(QString path)
 
 } // namespace
 
-AboutDialog::AboutDialog(QWidget *parent)
+AboutDialog::AboutDialog(bool canChangeLanguage, QWidget *parent)
     : QDialog(parent)
 {
-    setWindowTitle("About FocusPath");
+    setWindowTitle(tr("About FocusPath"));
     setModal(true);
     setFixedWidth(480);
 
@@ -57,18 +59,18 @@ AboutDialog::AboutDialog(QWidget *parent)
     name->setAlignment(Qt::AlignHCenter);
     root->addWidget(name);
 
-    auto *version = dim(QString("Version %1").arg(AppInfo::Version));
+    auto *version = dim(QString(tr("Version %1")).arg(AppInfo::Version));
     version->setAlignment(Qt::AlignHCenter);
     root->addWidget(version);
     root->addSpacing(10);
 
-    auto *blurb = new QLabel("Track focus sessions and see where your attention went.");
+    auto *blurb = new QLabel(tr("Track focus sessions and see where your attention went."));
     blurb->setWordWrap(true);
     blurb->setAlignment(Qt::AlignHCenter);
     root->addWidget(blurb);
 
-    auto *credits = dim("Made by Ali Haydar Sucu, Alpdoğan Kurt, Burak Semih Bileci and "
-                        "Mehmet Fatih Şenal. Released under the MIT licence.");
+    auto *credits = dim(tr("Made by Ali Haydar Sucu, Alpdoğan Kurt, Burak Semih Bileci and "
+                        "Mehmet Fatih Şenal. Released under the MIT licence."));
     credits->setAlignment(Qt::AlignHCenter);
     root->addWidget(credits);
     root->addSpacing(16);
@@ -82,11 +84,11 @@ AboutDialog::AboutDialog(QWidget *parent)
     grid->setVerticalSpacing(10);
     grid->setColumnStretch(1, 1);
 
-    auto *dataTitle = new QLabel("Your data");
+    auto *dataTitle = new QLabel(tr("Your data"));
     dataTitle->setStyleSheet("font-weight:600;");
     auto *dataPath = dim(shortPath(AppPaths::dataDir()));
     dataPath->setTextInteractionFlags(Qt::TextSelectableByMouse);
-    auto *openData = new QPushButton("Open");
+    auto *openData = new QPushButton(tr("Open"));
     openData->setProperty("variant", "flat");
     openData->setCursor(Qt::PointingHandCursor);
     connect(openData, &QPushButton::clicked, this, [] {
@@ -100,7 +102,7 @@ AboutDialog::AboutDialog(QWidget *parent)
     grid->addWidget(openData, 0, 2, Qt::AlignVCenter);
 
     if (DesktopIntegration::isAppImage()) {
-        auto *menuTitle = new QLabel("Applications menu");
+        auto *menuTitle = new QLabel(tr("Applications menu"));
         menuTitle->setStyleSheet("font-weight:600;");
         menuState = dim(QString());
         menuButton = new QPushButton;
@@ -112,7 +114,7 @@ AboutDialog::AboutDialog(QWidget *parent)
             } else {
                 const QString error = DesktopIntegration::addToMenu();
                 if (!error.isEmpty())
-                    QMessageBox::warning(this, "Could not add FocusPath", error);
+                    QMessageBox::warning(this, tr("Could not add FocusPath"), error);
             }
             refreshMenuRow();
         });
@@ -124,24 +126,48 @@ AboutDialog::AboutDialog(QWidget *parent)
         grid->addWidget(menuButton, 1, 2, Qt::AlignVCenter);
         refreshMenuRow();
     }
+
+    auto *languageTitle = new QLabel(tr("Language"));
+    languageTitle->setStyleSheet("font-weight:600;");
+    auto *languageNote = dim(canChangeLanguage ? tr("FocusPath reopens this window in the new language.")
+                                               : tr("Available after the current session ends."));
+    auto *language = new QComboBox;
+    for (const QString &code : Language::available())
+        language->addItem(Language::nativeName(code), code);
+    language->setCurrentIndex(language->findData(Language::applied()));
+    language->setEnabled(canChangeLanguage);
+    connect(language, &QComboBox::activated, this, [this, language] {
+        const QString code = language->currentData().toString();
+        if (code == Language::applied())
+            return;
+        emit languageChosen(code);
+        accept();
+    });
+    auto *languageBox = new QVBoxLayout;
+    languageBox->setSpacing(2);
+    languageBox->addWidget(languageTitle);
+    languageBox->addWidget(languageNote);
+    const int languageRow = grid->rowCount();
+    grid->addLayout(languageBox, languageRow, 0, 1, 2);
+    grid->addWidget(language, languageRow, 2, Qt::AlignVCenter);
     root->addWidget(details);
     root->addSpacing(18);
 
     // Actions ------------------------------------------------------------
     auto *actions = new QHBoxLayout;
-    auto *tour = new QPushButton("Show welcome tour");
+    auto *tour = new QPushButton(tr("Show welcome tour"));
     tour->setCursor(Qt::PointingHandCursor);
     connect(tour, &QPushButton::clicked, this, [this] {
         emit tourRequested();
         accept();
     });
-    auto *site = new QPushButton("Website");
+    auto *site = new QPushButton(tr("Website"));
     site->setProperty("variant", "flat");
     site->setCursor(Qt::PointingHandCursor);
     connect(site, &QPushButton::clicked, this, [] {
         QDesktopServices::openUrl(QUrl(QString::fromLatin1(AppInfo::Homepage)));
     });
-    auto *close = new QPushButton("Close");
+    auto *close = new QPushButton(tr("Close"));
     close->setProperty("variant", "suggested");
     close->setCursor(Qt::PointingHandCursor);
     close->setDefault(true);
@@ -156,7 +182,7 @@ AboutDialog::AboutDialog(QWidget *parent)
 void AboutDialog::refreshMenuRow()
 {
     const bool in = DesktopIntegration::isInMenu();
-    menuState->setText(in ? "FocusPath is in your applications menu."
-                          : "Add this AppImage to your applications menu.");
-    menuButton->setText(in ? "Remove" : "Add");
+    menuState->setText(in ? tr("FocusPath is in your applications menu.")
+                          : tr("Add this AppImage to your applications menu."));
+    menuButton->setText(in ? tr("Remove") : tr("Add"));
 }

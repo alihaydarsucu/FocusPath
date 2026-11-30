@@ -14,6 +14,7 @@
 #include <QFrame>
 #include <QHBoxLayout>
 #include <QLabel>
+#include <QLocale>
 #include <QPushButton>
 #include <QScrollArea>
 #include <QShowEvent>
@@ -28,8 +29,9 @@ QString formatMinutes(long minutes)
     const long h = minutes / 60;
     const long m = minutes % 60;
     if (h > 0)
-        return m > 0 ? QString("%1h %2m").arg(h).arg(m) : QString("%1h").arg(h);
-    return QString("%1m").arg(m);
+        return m > 0 ? QCoreApplication::translate("Duration", "%1h %2m").arg(h).arg(m)
+                     : QCoreApplication::translate("Duration", "%1h").arg(h);
+    return QCoreApplication::translate("Duration", "%1m").arg(m);
 }
 
 } // namespace
@@ -76,24 +78,24 @@ DashboardPage::DashboardPage(QWidget *parent)
 
     auto *heroText = new QVBoxLayout();
     heroText->setSpacing(3);
-    auto *heroTitle = new QLabel("Start a focus session");
+    auto *heroTitle = new QLabel(tr("Start a focus session"));
     heroTitle->setStyleSheet(
         QString("font-size:16px; font-weight:600; color:%1;")
             .arg(Theme::hex(Theme::textPrimary())));
-    auto *heroSub = new QLabel("Pick the apps to track, set a timer and dive in.");
+    auto *heroSub = new QLabel(tr("Pick the apps to track, set a timer and dive in."));
     heroSub->setProperty("role", "subtitle");
     heroSub->setWordWrap(true);
     heroText->addWidget(heroTitle);
     heroText->addWidget(heroSub);
     heroLayout->addLayout(heroText, 1);
 
-    auto *newSessionBtn = new QPushButton("New Session");
+    auto *newSessionBtn = new QPushButton(tr("New Session"));
     newSessionBtn->setProperty("variant", "suggested");
     newSessionBtn->setCursor(Qt::PointingHandCursor);
     newSessionBtn->setMinimumHeight(36);
     connect(newSessionBtn, &QPushButton::clicked, this, [this]() { emit pageRequested(1); });
 
-    auto *templatesBtn = new QPushButton("Templates");
+    auto *templatesBtn = new QPushButton(tr("Templates"));
 
     templatesBtn->setCursor(Qt::PointingHandCursor);
     templatesBtn->setMinimumHeight(36);
@@ -105,7 +107,7 @@ DashboardPage::DashboardPage(QWidget *parent)
     left->addWidget(hero);
 
     // Recent sessions.
-    auto *recentTitle = new QLabel("Recent sessions");
+    auto *recentTitle = new QLabel(tr("Recent sessions"));
     recentTitle->setProperty("role", "section");
     left->addWidget(recentTitle);
 
@@ -140,7 +142,7 @@ DashboardPage::DashboardPage(QWidget *parent)
     weekFocusBig->setProperty("role", "metric");
     weekLayout->addWidget(weekFocusBig);
 
-    weekFocusCaption = new QLabel("focused so far");
+    weekFocusCaption = new QLabel(tr("focused so far"));
     weekFocusCaption->setProperty("role", "dim");
     weekLayout->addWidget(weekFocusCaption);
 
@@ -195,11 +197,11 @@ void DashboardPage::refreshStats()
     const QDate weekEnd = weekNav->weekEnd();
 
     const int hour = QTime::currentTime().hour();
-    const QString greeting = hour < 12 ? "Good morning"
-                           : hour < 18 ? "Good afternoon"
-                                       : "Good evening";
+    const QString greeting = hour < 12 ? tr("Good morning")
+                           : hour < 18 ? tr("Good afternoon")
+                                       : tr("Good evening");
     greetingLabel->setText(greeting);
-    todayLabel->setText(today.toString("dddd, d MMMM yyyy"));
+    todayLabel->setText(QLocale().toString(today, "dddd, d MMMM yyyy"));
 
     long weekMinutes = 0;
     long longest = 0;
@@ -227,19 +229,21 @@ void DashboardPage::refreshStats()
     // big-number cards competing with it.
     QStringList facts;
     if (weekSessions > 0) {
-        facts << (weekSessions == 1 ? QString("1 session") : QString("%1 sessions").arg(weekSessions));
-        facts << QString("longest %1").arg(formatMinutes(longest));
+        facts << tr("%n session(s)", nullptr, weekSessions);
+        facts << tr("longest %1").arg(formatMinutes(longest));
     } else {
-        facts << (weekNav->isCurrentWeek() ? QString("No focus sessions yet this week")
-                                           : QString("No focus sessions that week"));
+        facts << (weekNav->isCurrentWeek() ? tr("No focus sessions yet this week")
+                                           : tr("No focus sessions that week"));
     }
-    facts << (favorites == 1 ? QString("1 saved template") : QString("%1 saved templates").arg(favorites));
+    facts << tr("%n saved template(s)", nullptr, favorites);
 
     weekFocusBig->setText(formatMinutes(weekMinutes));
     weekFocusCaption->setText(facts.join("  ·  "));
 
-    const QStringList days = {"Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"};
-    chart->setData(days, minutesByDay, "m", weekNav->isCurrentWeek() ? today.dayOfWeek() - 1 : -1);
+    QStringList days;
+    for (int i = 1; i <= 7; ++i)
+        days << QLocale().dayName(i, QLocale::ShortFormat);
+    chart->setData(days, minutesByDay, QCoreApplication::translate("Duration", "%1m"), weekNav->isCurrentWeek() ? today.dayOfWeek() - 1 : -1);
 }
 
 void DashboardPage::clearLayout(QLayout *layout)
@@ -265,7 +269,7 @@ void DashboardPage::buildRecentSessions()
         auto *emptyLayout = new QVBoxLayout(empty);
         emptyLayout->setContentsMargins(24, 28, 24, 28);
         auto *emptyLabel = new QLabel(
-            "No sessions yet. Start your first focus session to see it here.");
+            tr("No sessions yet. Start your first focus session to see it here."));
         emptyLabel->setAlignment(Qt::AlignCenter);
         emptyLabel->setProperty("role", "dim");
         emptyLayout->addWidget(emptyLabel);
@@ -311,7 +315,7 @@ void DashboardPage::buildRecentSessions()
 
         const QDate d = QDateTime::fromString(QString::fromStdString(wf.getDate()),
                                               "yyyy-MM-dd HH:mm:ss").date();
-        QString meta = d.isValid() ? d.toString("dd MMM yyyy") : QString::fromStdString(wf.getDate());
+        QString meta = d.isValid() ? QLocale().toString(d, "d MMM yyyy") : QString::fromStdString(wf.getDate());
         const auto &apps = wf.getApps();
         if (!apps.empty()) {
             meta += "  •  ";
@@ -336,7 +340,7 @@ void DashboardPage::buildRecentSessions()
                 .arg(Theme::hex(Theme::textPrimary())));
         rowLayout->addWidget(duration);
 
-        auto *reportBtn = new QPushButton("Report");
+        auto *reportBtn = new QPushButton(tr("Report"));
         reportBtn->setProperty("variant", "flat");
         reportBtn->setCursor(Qt::PointingHandCursor);
         const Workflow wfCopy = wf;
@@ -345,7 +349,7 @@ void DashboardPage::buildRecentSessions()
         });
         rowLayout->addWidget(reportBtn);
 
-        auto *startBtn = new QPushButton("Start");
+        auto *startBtn = new QPushButton(tr("Start"));
         startBtn->setProperty("variant", "start");
         startBtn->setCursor(Qt::PointingHandCursor);
         connect(startBtn, &QPushButton::clicked, this, [this, wfCopy]() {

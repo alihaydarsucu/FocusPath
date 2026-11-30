@@ -234,6 +234,19 @@ inline QString appStyleSheet()
         "QPushButton[variant=\"step\"]:disabled { background:transparent; border-color:transparent; }"
     ).arg(hex(focusStrong()), hex(focusHover()), hex(focusPressed()), rgba(QColor(0,0,0), 0.05));
 
+    // "choice" = a large selectable option (onboarding language cards).
+    qss += QString(
+        "QPushButton[variant=\"choice\"] {"
+        "  background:%1; border:1px solid %2; border-radius:12px;"
+        "  font-size:16px; font-weight:600; color:%3; padding:12px 18px;"
+        "}"
+        "QPushButton[variant=\"choice\"]:hover { border-color:%4; }"
+        "QPushButton[variant=\"choice\"]:checked {"
+        "  background:%5; border:2px solid %4; color:%4;"
+        "}"
+    ).arg(hex(viewBg()), hex(border()), hex(textPrimary()), hex(accent()),
+          rgba(accent(), 0.08));
+
     // Inputs -------------------------------------------------------------
     qss += QString(
         "QLineEdit, QTextEdit, QPlainTextEdit, QSpinBox, QDoubleSpinBox, QComboBox {"

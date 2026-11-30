@@ -1,5 +1,7 @@
 #include "WorkflowPage.h"
 
+#include <QCoreApplication>
+
 #include "ProgressRing.h"
 #include "Theme.h"
 #include "Workflow.h"
@@ -28,10 +30,10 @@ QString shortDuration(qint64 ms)
 {
     const qint64 m = ms / 60000;
     if (m >= 60)
-        return QString("%1h %2m").arg(m / 60).arg(m % 60);
+        return QCoreApplication::translate("Duration", "%1h %2m").arg(m / 60).arg(m % 60);
     if (m > 0)
-        return QString("%1m").arg(m);
-    return QString("%1s").arg(ms / 1000);
+        return QCoreApplication::translate("Duration", "%1m").arg(m);
+    return QCoreApplication::translate("Duration", "%1s").arg(ms / 1000);
 }
 
 // Desktop notification through the freedesktop service (no extra dependency).
@@ -120,9 +122,9 @@ WorkflowPage::WorkflowPage(QWidget *parent)
     // Live totals + stop ------------------------------------------------
     auto *bottom = new QHBoxLayout;
     bottom->setSpacing(12);
-    bottom->addWidget(statTile("Focused so far", focusedValue, this), 1);
-    bottom->addWidget(statTile("Off task", offTaskValue, this), 1);
-    auto *stopBtn = new QPushButton("End session", this);
+    bottom->addWidget(statTile(tr("Focused so far"), focusedValue, this), 1);
+    bottom->addWidget(statTile(tr("Off task"), offTaskValue, this), 1);
+    auto *stopBtn = new QPushButton(tr("End session"), this);
     stopBtn->setProperty("variant", "destructive");
     stopBtn->setMinimumHeight(44);
     stopBtn->setCursor(Qt::PointingHandCursor);
@@ -148,12 +150,12 @@ void WorkflowPage::start(const Workflow &workflow)
     QStringList apps;
     for (const std::string &a : workflow.getApps())
         apps << QString::fromStdString(a);
-    appsLabel->setText(QString("Allowed: %1").arg(apps.join(" · ")));
+    appsLabel->setText(tr("Allowed: %1").arg(apps.join(" · ")));
 
     matcher = std::make_unique<AppMatcher>(workflow.getApps());
     totalMs = qint64(workflow.getDuration()) * 60 * 1000;
     focusedMs = offTaskMs = lastSampleMs = 0;
-    ring->setCaption(QString("of %1").arg(shortDuration(totalMs)));
+    ring->setCaption(tr("of %1").arg(shortDuration(totalMs)));
     running = true;
     clock.start();
     tick();
@@ -194,17 +196,17 @@ void WorkflowPage::updateFocusRow(const FocusInfo &info, bool onTask)
     QString text, detail;
     if (!focusProvider) {
         dot = Theme::textMuted();
-        text = "Not tracking";
+        text = tr("Not tracking");
     } else if (info.isEmpty()) {
         dot = Theme::textMuted();
-        text = "Away";
-        detail = "No window is focused";
+        text = tr("Away");
+        detail = tr("No window is focused");
     } else {
         const QString app = !info.appName.isEmpty() ? info.appName : info.wmClass;
         const bool self = app.compare("FocusPath", Qt::CaseInsensitive) == 0;
         dot = self ? Theme::accent() : onTask ? Theme::success() : Theme::warning();
-        text = self ? QString("FocusPath") : onTask ? QString("On task · %1").arg(app)
-                                                    : QString("Off task · %1").arg(app);
+        text = self ? QString("FocusPath") : onTask ? tr("On task · %1").arg(app)
+                                                    : tr("Off task · %1").arg(app);
         detail = info.title;
     }
     statusDot->setStyleSheet(QString("background:%1; border-radius:6px;").arg(Theme::hex(dot)));
@@ -218,13 +220,13 @@ void WorkflowPage::requestStop()
     if (!running)
         return;
     QMessageBox box(this);
-    box.setWindowTitle("End session?");
-    box.setText("End this focus session now?");
-    box.setInformativeText(QString("%1 left. The report will use the time tracked so far.")
+    box.setWindowTitle(tr("End session?"));
+    box.setText(tr("End this focus session now?"));
+    box.setInformativeText(tr("%1 left. The report will use the time tracked so far.")
                                .arg(shortDuration(qMax<qint64>(0, totalMs - clock.elapsed()))));
     box.setIcon(QMessageBox::Question);
-    QPushButton *end = box.addButton("End session", QMessageBox::DestructiveRole);
-    box.addButton("Keep going", QMessageBox::RejectRole);
+    QPushButton *end = box.addButton(tr("End session"), QMessageBox::DestructiveRole);
+    box.addButton(tr("Keep going"), QMessageBox::RejectRole);
     box.exec();
     if (box.clickedButton() == end && running)
         finish(false);
@@ -238,7 +240,7 @@ void WorkflowPage::finish(bool completed)
     timer->stop();
     const qint64 elapsed = qMin(clock.elapsed(), totalMs);
     if (completed)
-        notify("Focus session complete",
-               QString("%1 · %2 on task").arg(nameLabel->text(), shortDuration(focusedMs)));
+        notify(tr("Focus session complete"),
+               tr("%1 · %2 on task").arg(nameLabel->text(), shortDuration(focusedMs)));
     emit sessionFinished(elapsed / 1000, completed);
 }

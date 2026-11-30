@@ -35,6 +35,7 @@ On first launch a short welcome tour checks that window tracking works, offers t
 - **Live session screen:** a countdown ring, what is focused right now (on task or off task) and running totals. A desktop notification fires when time is up.
 - **Session report:** a two-or-three sentence summary, focus rate, focused and off-task time, distractions and the longest focus streak; an app-by-app activity grid with clock times and a lane for every distraction; time per app with app icons. Export it as an image.
 - **Dashboard and History:** week-by-week totals, a day × hour heat map of focused and distracted hours, and every past session with its report.
+- **English and Turkish:** the welcome tour asks for the language first; change it later in About.
 
 <table>
   <tr>
@@ -80,7 +81,7 @@ Needs Qt 6 (Widgets, SVG, D-Bus), CMake 3.16+ and a C++17 compiler. `nlohmann-js
 
 ```bash
 # Debian / Ubuntu / Pardus
-sudo apt install qt6-base-dev qt6-svg-dev libx11-dev cmake g++
+sudo apt install qt6-base-dev qt6-svg-dev qt6-tools-dev qt6-l10n-tools libx11-dev cmake g++
 
 git clone https://github.com/alihaydarsucu/FocusPath
 cd FocusPath
@@ -118,6 +119,7 @@ The script installs into an AppDir and bundles Qt with [linuxdeploy](https://git
   - `TrackerExtension` installs the GNOME Shell extension.
   - `DesktopIntegration` adds an AppImage to the applications menu.
 - **UI** (`src/ui`): Qt Widgets with a custom-drawn design system (`Theme.h`), a client-side header bar and sidebar, and QPainter charts (`ReportCharts`, `FocusHeatmap`, `WeeklyBarChart`).
+- **Translations** (`translations/`): English is the source language; `focuspath_tr.ts` holds Turkish and `focuspath_en.ts` only English plural forms. After changing UI text, run `cmake --build build --target update_translations`, translate the new entries (Qt Linguist works) and rebuild.
 
 ## Testing
 

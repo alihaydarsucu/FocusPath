@@ -14,6 +14,9 @@ First public release.
 - **Welcome tour** on first launch: what FocusPath records, checking that
   window tracking works on this desktop (installs the GNOME Wayland tracker
   in place), adding the AppImage to the applications menu, and a first session.
+- **Turkish translation.** The welcome tour starts by asking for the language
+  (Türkçe or English); About can switch it later. Dates, day names and
+  durations follow the chosen language.
 - **About** dialog: version, credits, data folder, applications-menu entry and
   a way back into the tour.
 - **Desktop integration**: app id `io.github.alihaydarsucu.FocusPath`, app icon,

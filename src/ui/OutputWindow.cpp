@@ -40,7 +40,7 @@ void OutputWindow::startSession(const Workflow &session)
     workflow = std::make_unique<Workflow>(session);
     stacked->setCurrentWidget(workflowPage);
     workflowPage->start(*workflow);
-    emit sectionChanged("Focus Session", QString::fromStdString(workflow->getName()));
+    emit sectionChanged(tr("Focus Session"), QString::fromStdString(workflow->getName()));
 }
 
 void OutputWindow::showReportForWorkflow(const Workflow &wf)
@@ -49,7 +49,7 @@ void OutputWindow::showReportForWorkflow(const Workflow &wf)
     resultPage->setWorkflowName(QString::fromStdString(workflow->getName()));
     loadResults();
     stacked->setCurrentWidget(resultPage);
-    emit sectionChanged("Session Report", QString::fromStdString(workflow->getName()));
+    emit sectionChanged(tr("Session Report"), QString::fromStdString(workflow->getName()));
 }
 
 QString OutputWindow::logFileFor(const Workflow &wf) const
@@ -90,25 +90,25 @@ QString OutputWindow::findLogByTimestamp(const Workflow &wf) const
 void OutputWindow::loadResults()
 {
     if (!workflow) {
-        resultPage->showMessage("Session data is missing.");
+        resultPage->showMessage(tr("Session data is missing."));
         return;
     }
 
     const QString logFile = logFileFor(*workflow);
     if (logFile.isEmpty()) {
-        resultPage->showMessage("No activity was recorded for this session.");
+        resultPage->showMessage(tr("No activity was recorded for this session."));
         return;
     }
 
     try {
         const SessionReport report = SessionReport::fromLog(logFile, workflow->getApps());
         if (report.isEmpty() || report.trackedMs == report.awayMs) {
-            resultPage->showMessage("No app activity was recorded for this session.");
+            resultPage->showMessage(tr("No app activity was recorded for this session."));
             return;
         }
         resultPage->showReport(*workflow, report);
     } catch (const std::exception &ex) {
         qWarning() << "[OutputWindow] Failed to analyze log:" << ex.what();
-        resultPage->showMessage(QString("Analysis failed: %1").arg(ex.what()));
+        resultPage->showMessage(tr("Analysis failed: %1").arg(ex.what()));
     }
 }

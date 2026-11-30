@@ -9,6 +9,7 @@
 
 class QLabel;
 class QPushButton;
+class QButtonGroup;
 class QStackedWidget;
 class SystemController;
 
@@ -19,7 +20,7 @@ public:
     explicit OnboardingPage(SystemController *controller, QWidget *parent = nullptr);
 
     /// Goes back to the first step and refreshes the tracking status.
-    void restart();
+    void restart(int step = 0);
 
     static bool isDone();
     static void setDone(bool done);
@@ -27,8 +28,13 @@ public:
 signals:
     /// `startSession` is true when the user chose to start a first session.
     void finished(bool startSession);
+    /// The user picked a different interface language on the first step.
+    /// The window is rebuilt in that language and the tour resumes at
+    /// `resumeStep`.
+    void languageChosen(const QString &code, int resumeStep);
 
 private:
+    QWidget *buildLanguage();
     QWidget *buildWelcome();
     QWidget *buildTracking();
     QWidget *buildMenu();
@@ -44,6 +50,8 @@ private:
     QPushButton *backBtn{};
     QPushButton *nextBtn{};
     QPushButton *skipBtn{};
+
+    QButtonGroup *languageGroup{};
 
     QLabel *trackStatus{};
     QLabel *trackText{};

@@ -40,10 +40,10 @@ Sidebar::Sidebar(QWidget *parent)
 
     // Navigation ---------------------------------------------------------
     buttons = {
-        makeNavButton("view-grid-symbolic",            "Dashboard",      0),
-        makeNavButton("document-new-symbolic",         "Workflow Setup", 1),
-        makeNavButton("document-open-recent-symbolic", "History",        2),
-        makeNavButton("starred-symbolic",              "Templates",      3),
+        makeNavButton("view-grid-symbolic",            tr("Dashboard"),      0),
+        makeNavButton("document-new-symbolic",         tr("Workflow Setup"), 1),
+        makeNavButton("document-open-recent-symbolic", tr("History"),        2),
+        makeNavButton("starred-symbolic",              tr("Templates"),      3),
     };
 
     for (auto *b : buttons)
@@ -52,7 +52,7 @@ Sidebar::Sidebar(QWidget *parent)
     layout->addStretch();
 
     // About sits apart from the sections: it opens a dialog, not a page.
-    aboutButton = new QPushButton("About", this);
+    aboutButton = new QPushButton(tr("About"), this);
     aboutButton->setProperty("nav", true);
     aboutButton->setCursor(Qt::PointingHandCursor);
     aboutButton->setIcon(IconProvider::tintedIcon("help-about-symbolic", Theme::textSecondary(), 17));

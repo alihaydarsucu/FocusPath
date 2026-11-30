@@ -1,5 +1,7 @@
 #include "TrackerExtension.h"
 
+#include <QCoreApplication>
+
 #include <QDir>
 #include <QFile>
 #include <QProcess>
@@ -35,13 +37,13 @@ QString TrackerExtension::install()
 {
     const QString dir = installDir();
     if (!QDir().mkpath(dir))
-        return QStringLiteral("Could not create %1").arg(dir);
+        return QCoreApplication::translate("TrackerExtension", "Could not create %1").arg(dir);
 
     for (const char *name : {"metadata.json", "extension.js"}) {
         const QString target = dir + "/" + QLatin1String(name);
         QFile::remove(target);
         if (!QFile::copy(QStringLiteral(":/gnome-shell-extension/") + QLatin1String(name), target))
-            return QStringLiteral("Could not write %1").arg(target);
+            return QCoreApplication::translate("TrackerExtension", "Could not write %1").arg(target);
         QFile::setPermissions(target, QFile::ReadOwner | QFile::WriteOwner | QFile::ReadGroup
                                           | QFile::ReadOther);
     }
@@ -54,7 +56,7 @@ QString TrackerExtension::install()
     // the enabled list and it loads at the next login.
     QString current;
     if (!run("gsettings", {"get", "org.gnome.shell", "enabled-extensions"}, &current))
-        return QStringLiteral("Installed, but could not enable it. Enable \"FocusPath Tracker\" "
+        return QCoreApplication::translate("TrackerExtension", "Installed, but could not enable it. Enable \"FocusPath Tracker\" "
                               "in the Extensions app after logging in again.");
     if (current.contains(QStringLiteral("'%1'").arg(Uuid)))
         return {};
@@ -64,7 +66,7 @@ QString TrackerExtension::install()
     list = (list == QLatin1String("[]")) ? QStringLiteral("['%1']").arg(Uuid)
                                          : list.left(list.size() - 1) + QStringLiteral(", '%1']").arg(Uuid);
     if (!run("gsettings", {"set", "org.gnome.shell", "enabled-extensions", list}))
-        return QStringLiteral("Installed, but could not enable it. Enable \"FocusPath Tracker\" "
+        return QCoreApplication::translate("TrackerExtension", "Installed, but could not enable it. Enable \"FocusPath Tracker\" "
                               "in the Extensions app after logging in again.");
     return {};
 }

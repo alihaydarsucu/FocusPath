@@ -29,10 +29,10 @@ void TemplatesPage::setupUI() {
     QVBoxLayout *titleLayout = new QVBoxLayout();
     titleLayout->setSpacing(2);
 
-    QLabel *title = new QLabel("Templates");
+    QLabel *title = new QLabel(tr("Templates"));
     title->setProperty("role", "heading");
 
-    QLabel *subtitle = new QLabel("Save your favourite setups and reuse them in one click.");
+    QLabel *subtitle = new QLabel(tr("Save your favourite setups and reuse them in one click."));
     subtitle->setProperty("role", "subtitle");
 
     titleLayout->addWidget(title);
@@ -43,7 +43,7 @@ void TemplatesPage::setupUI() {
     controlsLayout->setSpacing(10);
 
     searchBox = new QLineEdit();
-    searchBox->setPlaceholderText("Search templates…");
+    searchBox->setPlaceholderText(tr("Search templates…"));
     searchBox->setClearButtonEnabled(true);
     searchBox->setFixedHeight(36);
     searchBox->setMaximumWidth(320);
@@ -53,15 +53,15 @@ void TemplatesPage::setupUI() {
 
     connect(searchBox, &QLineEdit::textChanged, this, &TemplatesPage::onSearchTextChanged);
 
-    QLabel *sortLabel = new QLabel("Sort by");
+    QLabel *sortLabel = new QLabel(tr("Sort by"));
     sortLabel->setProperty("role", "dim");
 
     sortCombo = new QComboBox();
-    sortCombo->addItem("Name (A–Z)");
-    sortCombo->addItem("Name (Z–A)");
-    sortCombo->addItem("Duration (short–long)");
-    sortCombo->addItem("Duration (long–short)");
-    sortCombo->addItem("Recently created");
+    sortCombo->addItem(tr("Name (A–Z)"));
+    sortCombo->addItem(tr("Name (Z–A)"));
+    sortCombo->addItem(tr("Duration (short–long)"));
+    sortCombo->addItem(tr("Duration (long–short)"));
+    sortCombo->addItem(tr("Recently created"));
     sortCombo->setFixedHeight(36);
     sortCombo->setFixedWidth(190);
     sortCombo->setCursor(Qt::PointingHandCursor);
@@ -148,14 +148,14 @@ void TemplatesPage::displayWorkflows() {
                                                         Theme::textMuted(), 36));
         emptyIcon->setAlignment(Qt::AlignCenter);
 
-        QLabel *emptyLabel = new QLabel("No templates yet");
+        QLabel *emptyLabel = new QLabel(tr("No templates yet"));
         emptyLabel->setAlignment(Qt::AlignCenter);
         emptyLabel->setStyleSheet(
             QString("font-size:16px; font-weight:600; color:%1;")
                 .arg(Theme::hex(Theme::textPrimary())));
 
         QLabel *emptyHint = new QLabel(
-            "Mark a workflow as a favourite while setting it up to reuse it here.");
+            tr("Mark a workflow as a favourite while setting it up to reuse it here."));
         emptyHint->setAlignment(Qt::AlignCenter);
         emptyHint->setWordWrap(true);
         emptyHint->setProperty("role", "dim");
@@ -264,13 +264,13 @@ void TemplatesPage::onWorkflowStartRequested(const Workflow &workflow) {
 
 void TemplatesPage::onWorkflowDeleteRequested(const Workflow &workflow) {
     QMessageBox msg(this);
-    msg.setWindowTitle("Delete template");
-    msg.setText(QString("Delete the template \u201c%1\u201d?").arg(QString::fromStdString(workflow.getName())));
-    msg.setInformativeText("Past sessions started from it are kept.");
+    msg.setWindowTitle(tr("Delete template"));
+    msg.setText(tr("Delete the template \u201c%1\u201d?").arg(QString::fromStdString(workflow.getName())));
+    msg.setInformativeText(tr("Past sessions started from it are kept."));
     msg.setIcon(QMessageBox::Warning);
 
-    QPushButton *yesBtn = msg.addButton("Delete", QMessageBox::DestructiveRole);
-    msg.addButton("Cancel", QMessageBox::RejectRole);
+    QPushButton *yesBtn = msg.addButton(tr("Delete"), QMessageBox::DestructiveRole);
+    msg.addButton(tr("Cancel"), QMessageBox::RejectRole);
     msg.exec();
 
     if (msg.clickedButton() != yesBtn) return;

@@ -18,6 +18,7 @@
       <li>See a written summary, an app-by-app timeline and every distraction</li>
       <li>Browse past sessions and a weekly focus heat map</li>
       <li>Works on X11 and GNOME Wayland; everything stays on your computer</li>
+      <li>Available in English and Turkish</li>
     </ul>
   </description>
   <launchable type="desktop-id">io.github.alihaydarsucu.FocusPath.desktop</launchable>

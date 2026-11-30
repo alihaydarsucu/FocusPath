@@ -1,5 +1,7 @@
 #include "FocusSource.h"
 
+#include <QCoreApplication>
+
 #include "GnomeShellFocusSource.h"
 #include "X11FocusSource.h"
 
@@ -15,7 +17,7 @@ public:
     Status status() const override { return Status::Unavailable; }
     QString problem() const override
     {
-        return QStringLiteral("Window tracking on this Wayland desktop is not supported yet. "
+        return QCoreApplication::translate("FocusSource", "Window tracking on this Wayland desktop is not supported yet. "
                               "Use GNOME (with the FocusPath Tracker extension) or an X11 session.");
     }
     QString name() const override { return QStringLiteral("unsupported"); }

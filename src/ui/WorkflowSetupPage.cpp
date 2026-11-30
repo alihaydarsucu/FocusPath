@@ -53,9 +53,9 @@ WorkflowSetupPage::WorkflowSetupPage(QWidget *parent)
     // Page heading -------------------------------------------------------
     QVBoxLayout *headingBox = new QVBoxLayout();
     headingBox->setSpacing(2);
-    QLabel *headingLabel = new QLabel("New session");
+    QLabel *headingLabel = new QLabel(tr("New session"));
     headingLabel->setProperty("role", "heading");
-    QLabel *headingSub = new QLabel("Choose the apps to allow, then set how long you want to focus.");
+    QLabel *headingSub = new QLabel(tr("Choose the apps to allow, then set how long you want to focus."));
     headingSub->setProperty("role", "subtitle");
     headingBox->addWidget(headingLabel);
     headingBox->addWidget(headingSub);
@@ -69,13 +69,13 @@ WorkflowSetupPage::WorkflowSetupPage(QWidget *parent)
     segmentLayout->setContentsMargins(3, 3, 3, 3);
     segmentLayout->setSpacing(3);
 
-    QPushButton *appSetupTab = new QPushButton("App Setup");
+    QPushButton *appSetupTab = new QPushButton(tr("App Setup"));
     appSetupTab->setProperty("segment", true);
     appSetupTab->setCheckable(true);
     appSetupTab->setChecked(true);
     appSetupTab->setCursor(Qt::PointingHandCursor);
 
-    QPushButton *durationSetupTab = new QPushButton("Duration Setup");
+    QPushButton *durationSetupTab = new QPushButton(tr("Duration Setup"));
     durationSetupTab->setProperty("segment", true);
     durationSetupTab->setCheckable(true);
     durationSetupTab->setCursor(Qt::PointingHandCursor);
@@ -113,12 +113,12 @@ WorkflowSetupPage::WorkflowSetupPage(QWidget *parent)
     QHBoxLayout *buttonLayout = new QHBoxLayout();
     buttonLayout->setSpacing(12);
 
-    QPushButton *backButton = new QPushButton("Back");
+    QPushButton *backButton = new QPushButton(tr("Back"));
     backButton->setMinimumSize(100, 38);
     backButton->setCursor(Qt::PointingHandCursor);
     connect(backButton, &QPushButton::clicked, this, &WorkflowSetupPage::onBackClicked);
 
-    QPushButton *actionButton = new QPushButton("Next");
+    QPushButton *actionButton = new QPushButton(tr("Next"));
     actionButton->setProperty("variant", "suggested");
     actionButton->setMinimumSize(150, 38);
     actionButton->setCursor(Qt::PointingHandCursor);
@@ -134,15 +134,15 @@ WorkflowSetupPage::WorkflowSetupPage(QWidget *parent)
     auto setMode = [this, actionButton, appSetupTab, durationSetupTab](int mode) {
         stacked->setCurrentIndex(mode);
         // The tabs are an exclusive group: check the active one (unchecking
-        // the other is not possible and left "App Setup" highlighted).
+        // the other is not possible and left tr("App Setup") highlighted).
         (mode == 0 ? appSetupTab : durationSetupTab)->setChecked(true);
         if (mode == 0) {
-            actionButton->setText("Next");
+            actionButton->setText(tr("Next"));
             Theme::setVariant(actionButton, "suggested");
             actionButton->setIcon(IconProvider::tintedIcon("go-next-symbolic",
                                                            QColor("#ffffff"), 16));
         } else {
-            actionButton->setText("Start Tracking");
+            actionButton->setText(tr("Start Tracking"));
             Theme::setVariant(actionButton, "start");
             actionButton->setIcon(IconProvider::tintedIcon("media-playback-start-symbolic",
                                                            QColor("#ffffff"), 16));
@@ -177,7 +177,7 @@ void WorkflowSetupPage::setupAppSetupPage()
 
     // Search input.
     appSearchInput = new QLineEdit();
-    appSearchInput->setPlaceholderText("Search applications…");
+    appSearchInput->setPlaceholderText(tr("Search applications…"));
     appSearchInput->setClearButtonEnabled(true);
     appSearchInput->setFixedHeight(40);
     appSearchInput->addAction(IconProvider::tintedIcon("edit-find-symbolic",
@@ -192,7 +192,7 @@ void WorkflowSetupPage::setupAppSetupPage()
 
     QVBoxLayout *suggestionsContainer = new QVBoxLayout();
     suggestionsContainer->setSpacing(8);
-    QLabel *suggestionsLabel = new QLabel("Suggestions");
+    QLabel *suggestionsLabel = new QLabel(tr("Suggestions"));
     suggestionsLabel->setProperty("role", "caption");
     suggestionsContainer->addWidget(suggestionsLabel);
 
@@ -203,7 +203,7 @@ void WorkflowSetupPage::setupAppSetupPage()
 
     QVBoxLayout *selectedContainer = new QVBoxLayout();
     selectedContainer->setSpacing(8);
-    QLabel *selectedLabel = new QLabel("Allowed apps");
+    QLabel *selectedLabel = new QLabel(tr("Allowed apps"));
     selectedLabel->setProperty("role", "caption");
     selectedContainer->addWidget(selectedLabel);
 
@@ -227,8 +227,8 @@ void WorkflowSetupPage::setupAppSetupPage()
     infoIcon->setPixmap(IconProvider::tintedPixmap("dialog-information-symbolic",
                                                    Theme::accent(), 16));
 
-    QLabel *infoLabel = new QLabel("FocusPath monitors your active window. Time spent "
-                                   "outside the allowed apps is recorded as distraction time.");
+    QLabel *infoLabel = new QLabel(tr("FocusPath monitors your active window. Time spent "
+                                      "outside the allowed apps is recorded as distraction time."));
     infoLabel->setWordWrap(true);
     infoLabel->setStyleSheet(QString("color:%1; background:transparent;")
                                  .arg(Theme::hex(Theme::textSecondary())));
@@ -255,7 +255,7 @@ void WorkflowSetupPage::setupDurationSetupPage()
     durationLayout->setSpacing(12);
 
     QHBoxLayout *durationHeader = new QHBoxLayout();
-    QLabel *durationLabel = new QLabel("Session duration");
+    QLabel *durationLabel = new QLabel(tr("Session duration"));
     durationLabel->setProperty("role", "section");
     timeLabel = new QLabel("45m");
     timeLabel->setStyleSheet(
@@ -274,9 +274,9 @@ void WorkflowSetupPage::setupDurationSetupPage()
     durationLayout->addWidget(durationSlider);
 
     QHBoxLayout *sliderRangeLayout = new QHBoxLayout();
-    QLabel *minLabel = new QLabel("5 minutes");
+    QLabel *minLabel = new QLabel(tr("5 minutes"));
     minLabel->setProperty("role", "dim");
-    QLabel *maxLabel = new QLabel("3 hours");
+    QLabel *maxLabel = new QLabel(tr("3 hours"));
     maxLabel->setProperty("role", "dim");
     sliderRangeLayout->addWidget(minLabel);
     sliderRangeLayout->addStretch();
@@ -294,9 +294,9 @@ void WorkflowSetupPage::setupDurationSetupPage()
         });
         presetsLayout->addWidget(button);
     };
-    makePreset("Pomodoro · 25m", 25);
-    makePreset("Deep Work · 45m", 45);
-    makePreset("Long · 60m", 60);
+    makePreset(tr("Pomodoro · 25m"), 25);
+    makePreset(tr("Deep Work · 45m"), 45);
+    makePreset(tr("Long · 60m"), 60);
     presetsLayout->addStretch();
     durationLayout->addLayout(presetsLayout);
 
@@ -309,16 +309,16 @@ void WorkflowSetupPage::setupDurationSetupPage()
     detailsLayout->setContentsMargins(20, 18, 20, 20);
     detailsLayout->setSpacing(12);
 
-    QLabel *nameLabel = new QLabel("Session name");
+    QLabel *nameLabel = new QLabel(tr("Session name"));
     nameLabel->setProperty("role", "section");
     detailsLayout->addWidget(nameLabel);
 
     workflowNameInput = new QLineEdit();
-    workflowNameInput->setPlaceholderText("e.g. Morning coding session");
+    workflowNameInput->setPlaceholderText(tr("e.g. Morning coding session"));
     workflowNameInput->setFixedHeight(40);
     detailsLayout->addWidget(workflowNameInput);
 
-    QLabel *emojiLabel = new QLabel("Session icon");
+    QLabel *emojiLabel = new QLabel(tr("Session icon"));
     emojiLabel->setProperty("role", "section");
     detailsLayout->addWidget(emojiLabel);
 
@@ -339,7 +339,7 @@ void WorkflowSetupPage::setupDurationSetupPage()
     selectedEmojiLabel->setFont(emojiFont);
     emojiLayout->addWidget(selectedEmojiLabel);
 
-    QPushButton *emojiButton = new QPushButton("Choose icon");
+    QPushButton *emojiButton = new QPushButton(tr("Choose icon"));
     emojiButton->setCursor(Qt::PointingHandCursor);
     emojiButton->setMinimumHeight(36);
     connect(emojiButton, &QPushButton::clicked, this, &WorkflowSetupPage::onEmojiButtonClicked);
@@ -347,7 +347,7 @@ void WorkflowSetupPage::setupDurationSetupPage()
     emojiLayout->addStretch();
     detailsLayout->addLayout(emojiLayout);
 
-    templateCheckbox = new QCheckBox("Save as a template");
+    templateCheckbox = new QCheckBox(tr("Save as a template"));
     templateCheckbox->setStyleSheet(
         QString("color:%1;").arg(Theme::hex(Theme::textSecondary())));
     detailsLayout->addWidget(templateCheckbox);
@@ -393,7 +393,7 @@ void WorkflowSetupPage::loadLinuxApps()
                                      .arg(Theme::hex(Theme::textPrimary())));
         itemLayout->addWidget(nameLabel, 1);
 
-        auto *addButton = new QPushButton("Add");
+        auto *addButton = new QPushButton(tr("Add"));
         addButton->setProperty("variant", "flat");
         addButton->setCursor(Qt::PointingHandCursor);
         addButton->setIcon(IconProvider::tintedIcon("list-add-symbolic", Theme::accent(), 14));
@@ -441,7 +441,7 @@ void WorkflowSetupPage::updateSelectedAppsList()
     selectedAppsListWidget->clear();
 
     if (selectedApps.isEmpty()) {
-        QLabel *emptyLabel = new QLabel("No apps selected yet");
+        QLabel *emptyLabel = new QLabel(tr("No apps selected yet"));
         emptyLabel->setProperty("role", "dim");
         emptyLabel->setAlignment(Qt::AlignCenter);
 
@@ -481,7 +481,7 @@ void WorkflowSetupPage::updateSelectedAppsList()
         itemLayout->addWidget(nameLabel, 1);
 
         // Remove button
-        QPushButton *removeButton = new QPushButton("Remove");
+        QPushButton *removeButton = new QPushButton(tr("Remove"));
         removeButton->setProperty("variant", "flat");
         removeButton->setCursor(Qt::PointingHandCursor);
         removeButton->setIcon(IconProvider::tintedIcon("window-close-symbolic",
@@ -506,11 +506,11 @@ void WorkflowSetupPage::updateDurationLabel(int totalMinutes)
 
     QString timeText;
     if (hours > 0 && minutes > 0) {
-        timeText = QString("%1h %2m").arg(hours).arg(minutes);
+        timeText = QCoreApplication::translate("Duration", "%1h %2m").arg(hours).arg(minutes);
     } else if (hours > 0) {
-        timeText = QString("%1h").arg(hours);
+        timeText = QCoreApplication::translate("Duration", "%1h").arg(hours);
     } else {
-        timeText = QString("%1m").arg(minutes);
+        timeText = QCoreApplication::translate("Duration", "%1m").arg(minutes);
     }
 
     timeLabel->setText(timeText);
@@ -547,8 +547,8 @@ void WorkflowSetupPage::createWorkflow(int totalMinutes, bool isFavorite)
     if (selectedApps.isEmpty()) {
         QMessageBox::warning(
             this,
-            "Workflow Creation Failed",
-            "You must add at least one application to your workflow."
+            tr("Workflow Creation Failed"),
+            tr("You must add at least one application to your workflow.")
         );
         return;
     }

@@ -74,7 +74,8 @@ void WeeklyBarChart::paintEvent(QPaintEvent *)
             p.setPen(Theme::textSecondary());
             p.drawText(QRectF(centerX - slot / 2, bar.top() - 16, slot, 14),
                        Qt::AlignHCenter | Qt::AlignBottom,
-                       QString::number(int(m_values[i])) + m_unit);
+                       (m_unit.contains(QLatin1String("%1")) ? m_unit.arg(int(m_values[i]))
+                                                                : QString::number(int(m_values[i])) + m_unit));
         }
 
         // Day label.

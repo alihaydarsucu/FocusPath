@@ -12,10 +12,14 @@ class AboutDialog : public QDialog
 {
     Q_OBJECT
 public:
-    explicit AboutDialog(QWidget *parent = nullptr);
+    /// `canChangeLanguage` is false while a session runs: switching rebuilds
+    /// the window.
+    explicit AboutDialog(bool canChangeLanguage, QWidget *parent = nullptr);
 
 signals:
     void tourRequested();
+    /// A different interface language was picked; the dialog closes.
+    void languageChosen(const QString &code);
 
 private:
     void refreshMenuRow();

@@ -1,5 +1,7 @@
 #include "X11FocusSource.h"
 
+#include <QCoreApplication>
+
 #include "AppCatalog.h"
 
 #include <X11/Xatom.h>
@@ -31,7 +33,7 @@ X11FocusSource::~X11FocusSource()
 QString X11FocusSource::problem() const
 {
     return m_display ? QString()
-                     : QStringLiteral("Could not connect to the X11 display.");
+                     : QCoreApplication::translate("FocusSource", "Could not connect to the X11 display.");
 }
 
 FocusInfo X11FocusSource::current()

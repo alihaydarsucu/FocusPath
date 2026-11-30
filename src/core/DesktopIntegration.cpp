@@ -1,5 +1,7 @@
 #include "DesktopIntegration.h"
 
+#include <QCoreApplication>
+
 #include "AppInfo.h"
 
 #include <QDir>
@@ -63,20 +65,20 @@ QString DesktopIntegration::addToMenu()
 {
     const QString appImage = appImagePath();
     if (appImage.isEmpty())
-        return QStringLiteral("FocusPath is not running from an AppImage.");
+        return QCoreApplication::translate("DesktopIntegration", "FocusPath is not running from an AppImage.");
 
     if (!QDir().mkpath(QFileInfo(desktopPath()).path()) || !QDir().mkpath(QFileInfo(iconPath()).path()))
-        return QStringLiteral("Could not create %1").arg(dataHome());
+        return QCoreApplication::translate("DesktopIntegration", "Could not create %1").arg(dataHome());
 
     QFile::remove(iconPath());
     if (!QFile::copy(QStringLiteral(":/icons/focuspath.svg"), iconPath()))
-        return QStringLiteral("Could not write %1").arg(iconPath());
+        return QCoreApplication::translate("DesktopIntegration", "Could not write %1").arg(iconPath());
     QFile::setPermissions(iconPath(), QFile::ReadOwner | QFile::WriteOwner | QFile::ReadGroup
                                           | QFile::ReadOther);
 
     QFile f(desktopPath());
     if (!f.open(QIODevice::WriteOnly | QIODevice::Truncate | QIODevice::Text))
-        return QStringLiteral("Could not write %1").arg(desktopPath());
+        return QCoreApplication::translate("DesktopIntegration", "Could not write %1").arg(desktopPath());
     QTextStream out(&f);
     out << "[Desktop Entry]\n"
            "Type=Application\n"

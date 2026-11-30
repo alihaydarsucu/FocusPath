@@ -3,6 +3,7 @@
 #include "IconProvider.h"
 #include "Theme.h"
 
+#include <QCoreApplication>
 #include <QHelpEvent>
 #include <QPainter>
 #include <QPainterPath>
@@ -22,10 +23,11 @@ QString ReportFormat::duration(qint64 ms)
 {
     const qint64 s = ms / 1000;
     if (s >= 3600)
-        return QString("%1h %2m").arg(s / 3600).arg((s % 3600) / 60, 2, 10, QChar('0'));
+        return QCoreApplication::translate("Duration", "%1h %2m").arg(s / 3600).arg((s % 3600) / 60, 2, 10, QChar('0'));
     if (s >= 60)
-        return s % 60 ? QString("%1m %2s").arg(s / 60).arg(s % 60) : QString("%1m").arg(s / 60);
-    return QString("%1s").arg(s);
+        return s % 60 ? QCoreApplication::translate("Duration", "%1m %2s").arg(s / 60).arg(s % 60)
+                      : QCoreApplication::translate("Duration", "%1m").arg(s / 60);
+    return QCoreApplication::translate("Duration", "%1s").arg(s);
 }
 
 QColor ReportFormat::colorFor(SessionSegment::Kind kind)
@@ -100,7 +102,7 @@ void ActivityGrid::setSegments(const QVector<SessionSegment> &segments, const QD
     for (int i = 0; i < named; ++i)
         m_rows.push_back({order[i], QVector<qint64>(m_slices), QVector<qint64>(m_slices), 0});
     if (fold)
-        m_rows.push_back({QString("%1 other apps").arg(order.size() - named),
+        m_rows.push_back({tr("%n other app(s)", nullptr, int(order.size() - named)),
                           QVector<qint64>(m_slices), QVector<qint64>(m_slices), 0});
 
     // Spread every segment over the slices it overlaps.
@@ -194,7 +196,7 @@ void ActivityGrid::paintEvent(QPaintEvent *)
     const QRectF lane(grid.left(), laneTop(), grid.width(), 8);
     p.setPen(Theme::textMuted());
     p.drawText(QRectF(0, lane.top() - 4, kGridLabelW - 12, 16), Qt::AlignRight | Qt::AlignVCenter,
-               "Distractions");
+               tr("Distractions"));
     p.setPen(Qt::NoPen);
     p.setBrush(empty);
     p.drawRoundedRect(lane, 4, 4);
@@ -269,8 +271,8 @@ bool ActivityGrid::event(QEvent *e)
             const qint64 to = qMin(m_total, from + m_slice);
             QString tip = QString("<b>%1</b><br>%2–%3 · ").arg(row.app.toHtmlEscaped(), clock(from), clock(to));
             tip += used > 0 ? QString("%1 %2").arg(ReportFormat::duration(used),
-                                                    row.onMs[i] >= row.offMs[i] ? "on task" : "off task")
-                            : QString("not used");
+                                                    row.onMs[i] >= row.offMs[i] ? tr("on task") : tr("off task"))
+                            : tr("not used");
             QToolTip::showText(he->globalPos(), tip, this);
             return true;
         }
@@ -282,7 +284,7 @@ bool ActivityGrid::event(QEvent *e)
             const double w = qMax(4.0, grid.width() * double(m.ms) / double(m_total));
             if (pos.x() >= x - 2 && pos.x() <= x + w + 2) {
                 QToolTip::showText(he->globalPos(),
-                                   QString("<b>%1</b><br>%2 · %3 away")
+                                   tr("<b>%1</b><br>%2 · %3 away")
                                        .arg(m.app.toHtmlEscaped(), clock(m.at), ReportFormat::duration(m.ms)),
                                    this);
                 return true;
@@ -314,7 +316,7 @@ void AppUsageBars::setApps(const QVector<AppTotal> &apps, int maxRows)
             m_rows.push_back(apps[i]);
         } else {
             // Fold the long tail into one "Other" row.
-            AppTotal other{QString("%1 other apps").arg(apps.size() - i), 0, false};
+            AppTotal other{tr("%n other app(s)", nullptr, int(apps.size() - i)), 0, false};
             for (int j = i; j < apps.size(); ++j)
                 other.ms += apps[j].ms;
             m_rows.push_back(other);
