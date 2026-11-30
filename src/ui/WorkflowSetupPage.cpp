@@ -199,6 +199,13 @@ void WorkflowSetupPage::setupAppSetupPage()
     suggestionsListWidget = new QListWidget();
     suggestionsListWidget->setMinimumHeight(250);
     suggestionsListWidget->setSpacing(2);
+    suggestionsListWidget->setCursor(Qt::PointingHandCursor);
+    // A click anywhere on a row adds the app, not only on its Add button.
+    connect(suggestionsListWidget, &QListWidget::itemClicked, this, [this](QListWidgetItem *item) {
+        const QString appName = item->data(Qt::UserRole + 1).toString();
+        if (!appName.isEmpty())
+            onAppAddClicked(appName);
+    });
     suggestionsContainer->addWidget(suggestionsListWidget, 1);
 
     QVBoxLayout *selectedContainer = new QVBoxLayout();
@@ -361,6 +368,7 @@ void WorkflowSetupPage::setupDurationSetupPage()
 void WorkflowSetupPage::loadLinuxApps()
 {
     appIconMap.clear();
+    addButtons.clear();
     suggestionsListWidget->clear();
 
     // AppCatalog already drops NoDisplay/Hidden entries and apps meant for
@@ -401,11 +409,13 @@ void WorkflowSetupPage::loadLinuxApps()
         const QString appName = app.name;
         connect(addButton, &QPushButton::clicked, this, [this, appName]() { onAppAddClicked(appName); });
         itemLayout->addWidget(addButton);
+        addButtons.insert(app.name, addButton);
 
         auto *item = new QListWidgetItem();
         item->setSizeHint(QSize(0, 56));
         // Search the localized and English names and the desktop id.
         item->setData(Qt::UserRole, (QStringList(app.names) << app.name << app.id).join(' ').toLower());
+        item->setData(Qt::UserRole + 1, app.name);
         suggestionsListWidget->addItem(item);
         suggestionsListWidget->setItemWidget(item, itemWidget);
     }
@@ -436,8 +446,22 @@ void WorkflowSetupPage::onAppRemoveClicked(const QString &appName)
     updateSelectedAppsList();
 }
 
+void WorkflowSetupPage::updateAddButtons()
+{
+    const QIcon addIcon = IconProvider::tintedIcon("list-add-symbolic", Theme::accent(), 14);
+    const QIcon addedIcon = IconProvider::tintedIcon("object-select-symbolic", Theme::textMuted(), 14);
+    for (auto it = addButtons.constBegin(); it != addButtons.constEnd(); ++it) {
+        QPushButton *button = it.value();
+        const bool added = selectedApps.contains(it.key());
+        button->setEnabled(!added);
+        button->setText(added ? tr("Added") : tr("Add"));
+        button->setIcon(added ? addedIcon : addIcon);
+    }
+}
+
 void WorkflowSetupPage::updateSelectedAppsList()
 {
+    updateAddButtons();
     selectedAppsListWidget->clear();
 
     if (selectedApps.isEmpty()) {
