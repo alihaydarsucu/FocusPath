@@ -6,6 +6,8 @@
 //  * GNOME on Wayland hides other clients' windows from applications, so the
 //    focused window comes from the bundled "FocusPath Tracker" GNOME Shell
 //    extension over D-Bus (GnomeShellFocusSource).
+//  * KDE Plasma on Wayland: FocusPath loads a small KWin script over D-Bus
+//    that reports focus changes back to it (KWinFocusSource).
 //  * Other Wayland compositors (Hyprland, Sway, niri, river, labwc, Wayfire...)
 //    report it through the wlr-foreign-toplevel-management protocol
 //    (WlrFocusSource).
@@ -38,7 +40,7 @@ public:
     virtual Status status() const = 0;
     /// Short user-facing explanation when status() is Unavailable.
     virtual QString problem() const = 0;
-    /// Backend name for logs and diagnostics ("x11", "gnome-shell", "wlr").
+    /// Backend name for logs and diagnostics ("x11", "gnome-shell", "kwin", "wlr").
     virtual QString name() const = 0;
 
     /// Picks the right backend for the running session.

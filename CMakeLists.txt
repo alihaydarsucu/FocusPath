@@ -71,6 +71,8 @@ add_library(focuspath_core STATIC
     src/core/X11FocusSource.h
     src/core/GnomeShellFocusSource.cpp
     src/core/GnomeShellFocusSource.h
+    src/core/KWinFocusSource.cpp
+    src/core/KWinFocusSource.h
     src/core/WlrFocusSource.cpp
     src/core/WlrFocusSource.h
     ${WLR_TOPLEVEL_HEADER}
@@ -236,7 +238,8 @@ set(CPACK_DEBIAN_PACKAGE_SECTION utils)
 set(CPACK_DEBIAN_PACKAGE_DESCRIPTION
 "FocusPath times a focus session, notes which app has focus while it runs
 and shows afterwards how much time went to the apps you meant to use.
-It works on X11, on GNOME Wayland (with its small tracker extension) and on\nHyprland, Sway, niri and other wlroots-style Wayland compositors.
+It works on X11, on GNOME Wayland (with its small tracker extension) and on
+Hyprland, Sway, niri and other wlroots-style Wayland compositors.
 .
 FocusPath does not collect data: it has no network code, no analytics and
 no accounts. Sessions, logs and reports stay in ~/.local/share/FocusPath.")
