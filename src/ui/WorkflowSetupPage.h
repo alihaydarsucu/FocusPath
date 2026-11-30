@@ -51,6 +51,7 @@ private:
     QString selectedEmoji;
     QMap<QString, QString> appIconMap;
     QHash<QString, QIcon> appIcons;
+    QHash<QString, QPushButton *> addButtons; // suggestions row buttons, by app name
     QStringList selectedApps;
     
     // UI Setup Methods
@@ -63,6 +64,7 @@ private:
     void onAppAddClicked(const QString &appName);
     void onAppRemoveClicked(const QString &appName);
     void updateSelectedAppsList();
+    void updateAddButtons();
     void updateDurationLabel(int totalMinutes);
     void createWorkflow(int totalMinutes, bool isFavorite);
     void onBackClicked();
