@@ -295,6 +295,60 @@
 <context>
     <name>HistoryPage</name>
     <message>
+        <source>More options</source>
+        <translation>Diğer seçenekler</translation>
+    </message>
+    <message>
+        <source>Clear history…</source>
+        <translation>Geçmişi temizle…</translation>
+    </message>
+    <message>
+        <source>Open report</source>
+        <translation>Raporu aç</translation>
+    </message>
+    <message>
+        <source>Delete session</source>
+        <translation>Oturumu sil</translation>
+    </message>
+    <message>
+        <source>Delete the session “%1”?</source>
+        <translation>“%1” oturumu silinsin mi?</translation>
+    </message>
+    <message>
+        <source>Its report and activity log are removed. This can&apos;t be undone.</source>
+        <translation>Raporu ve etkinlik kaydı silinir. Bu işlem geri alınamaz.</translation>
+    </message>
+    <message>
+        <source>Delete</source>
+        <translation>Sil</translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation>İptal</translation>
+    </message>
+    <message>
+        <source>Clear history</source>
+        <translation>Geçmişi temizle</translation>
+    </message>
+    <message>
+        <source>There are no sessions to delete.</source>
+        <translation>Silinecek oturum yok.</translation>
+    </message>
+    <message>
+        <source>Every past session, its report and activity log are removed. Templates are kept. This can&apos;t be undone.</source>
+        <translation>Tüm geçmiş oturumlar, raporları ve etkinlik kayıtları silinir. Şablonlar korunur. Bu işlem geri alınamaz.</translation>
+    </message>
+    <message>
+        <source>Delete all</source>
+        <translation>Tümünü sil</translation>
+    </message>
+    <message numerus="yes">
+        <source>Delete all %n session(s)?</source>
+        <translation>
+            <numerusform>%n oturumun tümü silinsin mi?</numerusform>
+        </translation>
+    </message>
+    <message>
         <source>No apps tracked</source>
         <translation>Takip edilen uygulama yok</translation>
     </message>
@@ -971,6 +1025,10 @@
 </context>
 <context>
     <name>WorkflowSetupPage</name>
+    <message>
+        <source>Added</source>
+        <translation>Eklendi</translation>
+    </message>
     <message>
         <source>FocusPath monitors your active window. Time spent outside the allowed apps is recorded as distraction time.</source>
         <translation>FocusPath etkin pencerenizi izler. İzin verilen uygulamaların dışında geçen süre dikkat dağınıklığı olarak kaydedilir.</translation>
