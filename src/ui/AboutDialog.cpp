@@ -43,9 +43,14 @@ AboutDialog::AboutDialog(bool canChangeLanguage, QWidget *parent)
 {
     setWindowTitle(tr("About FocusPath"));
     setModal(true);
-    setFixedWidth(480);
 
     auto *root = new QVBoxLayout(this);
+    // Fixed width and a height that follows the content. Fixing only the width
+    // left the height resizable, and dragging the bottom edge made the
+    // compositor slide the window sideways.
+    setMinimumWidth(480);
+    setMaximumWidth(480);
+    root->setSizeConstraint(QLayout::SetFixedSize);
     root->setContentsMargins(28, 28, 28, 22);
     root->setSpacing(6);
 
