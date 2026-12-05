@@ -1,6 +1,6 @@
 cmake_minimum_required(VERSION 3.16)
 
-project(focuspath VERSION 0.2.0 LANGUAGES CXX)
+project(focuspath VERSION 0.2.0 LANGUAGES C CXX)
 if(APPLE)
     enable_language(OBJCXX)
 endif()
@@ -19,8 +19,8 @@ set(CMAKE_AUTOMOC ON)
 set(CMAKE_AUTOUIC ON)
 set(CMAKE_AUTORCC ON)
 
-# Linux reads the focused window from X11 or, on GNOME Wayland, over D-Bus;
-# Windows and macOS use their own APIs (see src/core/*FocusSource*).
+# Linux reads the focused window from X11, GNOME Shell, KWin or the Wayland
+# compositor; Windows and macOS use their own APIs (see src/core/*FocusSource*).
 if(CMAKE_SYSTEM_NAME STREQUAL "Linux")
     set(FOCUSPATH_LINUX ON)
 endif()
@@ -46,6 +46,27 @@ endif()
 # ================== X11 ==================
 if(FOCUSPATH_LINUX)
     find_package(X11 REQUIRED)
+endif()
+
+# ================== Wayland ==================
+# wlr-foreign-toplevel-management tells FocusPath the focused window on
+# Hyprland, Sway, niri, river, labwc, Wayfire and other wlroots-style
+# compositors. The protocol XML is vendored in protocols/.
+if(FOCUSPATH_LINUX)
+    find_package(PkgConfig REQUIRED)
+    pkg_check_modules(WAYLAND_CLIENT REQUIRED IMPORTED_TARGET wayland-client)
+    find_program(WAYLAND_SCANNER wayland-scanner REQUIRED)
+
+    set(WLR_TOPLEVEL_XML ${CMAKE_CURRENT_SOURCE_DIR}/protocols/wlr-foreign-toplevel-management-unstable-v1.xml)
+    set(WLR_TOPLEVEL_HEADER ${CMAKE_CURRENT_BINARY_DIR}/generated/wlr-foreign-toplevel-management-unstable-v1-client-protocol.h)
+    set(WLR_TOPLEVEL_CODE ${CMAKE_CURRENT_BINARY_DIR}/generated/wlr-foreign-toplevel-management-unstable-v1-protocol.c)
+    add_custom_command(
+        OUTPUT ${WLR_TOPLEVEL_HEADER} ${WLR_TOPLEVEL_CODE}
+        COMMAND ${CMAKE_COMMAND} -E make_directory ${CMAKE_CURRENT_BINARY_DIR}/generated
+        COMMAND ${WAYLAND_SCANNER} client-header ${WLR_TOPLEVEL_XML} ${WLR_TOPLEVEL_HEADER}
+        COMMAND ${WAYLAND_SCANNER} private-code ${WLR_TOPLEVEL_XML} ${WLR_TOPLEVEL_CODE}
+        DEPENDS ${WLR_TOPLEVEL_XML}
+        VERBATIM)
 endif()
 
 # ================== SOURCES ==================
@@ -84,7 +105,13 @@ if(FOCUSPATH_LINUX)
         src/core/X11FocusSource.cpp
         src/core/X11FocusSource.h
         src/core/GnomeShellFocusSource.cpp
-        src/core/GnomeShellFocusSource.h)
+        src/core/GnomeShellFocusSource.h
+        src/core/KWinFocusSource.cpp
+        src/core/KWinFocusSource.h
+        src/core/WlrFocusSource.cpp
+        src/core/WlrFocusSource.h
+        ${WLR_TOPLEVEL_HEADER}
+        ${WLR_TOPLEVEL_CODE})
 elseif(WIN32)
     target_sources(focuspath_core PRIVATE
         src/core/WindowsFocusSource.cpp
@@ -108,7 +135,7 @@ target_include_directories(focuspath_core PUBLIC
 target_link_libraries(focuspath_core PUBLIC Qt6::Core nlohmann_json::nlohmann_json)
 if(FOCUSPATH_LINUX)
     target_include_directories(focuspath_core PRIVATE ${X11_INCLUDE_DIR})
-    target_link_libraries(focuspath_core PUBLIC Qt6::DBus PRIVATE ${X11_LIBRARIES})
+    target_link_libraries(focuspath_core PUBLIC Qt6::DBus PRIVATE ${X11_LIBRARIES} PkgConfig::WAYLAND_CLIENT)
 endif()
 
 # ================== APP ==================
@@ -259,7 +286,8 @@ set(CPACK_DEBIAN_PACKAGE_SECTION utils)
 set(CPACK_DEBIAN_PACKAGE_DESCRIPTION
 "FocusPath times a focus session, notes which app has focus while it runs
 and shows afterwards how much time went to the apps you meant to use.
-It works on X11 and on GNOME Wayland (with its small tracker extension).
+It works on X11, on GNOME Wayland (with its small tracker extension), on KDE
+Plasma and on Hyprland, Sway, niri and other wlroots-style compositors.
 .
 FocusPath does not collect data: it has no network code, no analytics and
 no accounts. Sessions, logs and reports stay in ~/.local/share/FocusPath.")

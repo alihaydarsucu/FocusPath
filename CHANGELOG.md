@@ -4,7 +4,9 @@ All notable changes to FocusPath are listed here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and versions follow
 [Semantic Versioning](https://semver.org/).
 
-## [0.2.0] - Unreleased
+## [0.3.0] - Unreleased
+
+FocusPath on Windows and macOS.
 
 ### Added
 - **Windows and macOS.** Focus tracking on Windows 10/11 (foreground window
@@ -18,6 +20,35 @@ All notable changes to FocusPath are listed here. The format follows
 
 ### Changed
 - App icons for the UI are bundled, so they look the same on every platform.
+
+## [0.2.0] - 2026-12-05
+
+Window tracking on most Linux desktops, not just X11 and GNOME.
+
+### Added
+- **Focus tracking on Hyprland, Sway, niri, river, labwc, Wayfire** and other
+  Wayland compositors that offer `wlr-foreign-toplevel-management`. Nothing to
+  install: FocusPath asks the compositor directly over its own Wayland
+  connection.
+- **Focus tracking on KDE Plasma Wayland** (Plasma 5 and 6). While FocusPath
+  runs it loads a small KWin script over D-Bus that reports the focused
+  window back to it, and unloads it on exit. Nothing is installed.
+- `tests/kwin/run.sh` checks the KDE backend against a fake KWin, without KDE.
+- **History:** delete a single session, or clear all history from the "⋯"
+  menu; clicking a past session opens its report.
+- **Session setup:** click an app's row to add it.
+- `install.sh` and `uninstall.sh`: install, update or remove FocusPath on any
+  distribution with one command.
+
+### Changed
+- The welcome tour and error messages name the supported desktops; Turkish
+  translations updated.
+- Building from source needs `libwayland-dev` (and `wayland-scanner`).
+- The About dialog keeps a fixed size.
+
+### Fixed
+- An app whose id is also another desktop file's command (e.g. `foot` and
+  `foot-server.desktop`) was shown under the wrong name.
 
 ## [0.1.0] - 2026-11-30
 
@@ -60,4 +91,5 @@ First public release.
 ### Removed
 - Unused widgets, images and the old SVG report charts.
 
+[0.2.0]: https://github.com/alihaydarsucu/FocusPath/releases/tag/v0.2.0
 [0.1.0]: https://github.com/alihaydarsucu/FocusPath/releases/tag/v0.1.0

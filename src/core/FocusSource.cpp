@@ -1,6 +1,6 @@
 #include "FocusSource.h"
 
-#include <QCoreApplication>
+#include "AppCatalog.h"
 
 #if defined(Q_OS_WIN)
 #include "WindowsFocusSource.h"
@@ -8,30 +8,12 @@
 #include "MacFocusSource.h"
 #else
 #include "GnomeShellFocusSource.h"
+#include "KWinFocusSource.h"
+#include "WlrFocusSource.h"
 #include "X11FocusSource.h"
 #endif
 
 #include <QByteArray>
-
-namespace {
-
-#if !defined(Q_OS_WIN) && !defined(Q_OS_MACOS)
-// Used on Wayland desktops other than GNOME: there is no portable way to read
-// the focused window there, so say so instead of logging nothing silently.
-class UnsupportedFocusSource : public FocusSource {
-public:
-    FocusInfo current() override { return {}; }
-    Status status() const override { return Status::Unavailable; }
-    QString problem() const override
-    {
-        return QCoreApplication::translate("FocusSource", "Window tracking on this Wayland desktop is not supported yet. "
-                              "Use GNOME (with the FocusPath Tracker extension) or an X11 session.");
-    }
-    QString name() const override { return QStringLiteral("unsupported"); }
-};
-#endif
-
-} // namespace
 
 std::unique_ptr<FocusSource> FocusSource::create()
 {
@@ -43,12 +25,37 @@ std::unique_ptr<FocusSource> FocusSource::create()
     const QByteArray forced = qgetenv("FOCUSPATH_BACKEND");
     const bool wayland = !qgetenv("WAYLAND_DISPLAY").isEmpty()
                          || qgetenv("XDG_SESSION_TYPE") == "wayland";
-    const bool gnome = qgetenv("XDG_CURRENT_DESKTOP").toLower().contains("gnome");
+    const QByteArray desktop = qgetenv("XDG_CURRENT_DESKTOP").toLower();
+    const bool gnome = desktop.contains("gnome");
+    const bool kde = desktop.contains("kde");
 
     if (forced == "x11" || (!forced.size() && !wayland))
         return std::make_unique<X11FocusSource>();
-    if (forced == "gnome-shell" || gnome)
+    if (forced == "gnome-shell" || (!forced.size() && gnome))
         return std::make_unique<GnomeShellFocusSource>();
-    return std::make_unique<UnsupportedFocusSource>();
+    if (forced == "kwin" || (!forced.size() && kde))
+        return std::make_unique<KWinFocusSource>();
+    // Every other Wayland desktop: ask the compositor through
+    // wlr-foreign-toplevel-management. If it doesn't offer the protocol the
+    // source reports itself unavailable with an explanation.
+    return std::make_unique<WlrFocusSource>();
 #endif
+}
+
+FocusInfo FocusSource::fromCompositor(const QString &appId, const QString &wmClass, const QString &title)
+{
+    FocusInfo info;
+    info.wmClass = !wmClass.isEmpty() ? wmClass : appId;
+    info.title = title;
+    const AppCatalog &catalog = AppCatalog::instance();
+    const AppEntry *entry = !appId.isEmpty() ? catalog.find(appId) : nullptr;
+    if (!entry && !wmClass.isEmpty())
+        entry = catalog.find(wmClass);
+    if (entry) {
+        info.appId = entry->id;
+        info.appName = entry->name;
+    } else {
+        info.appName = info.wmClass;
+    }
+    return info;
 }

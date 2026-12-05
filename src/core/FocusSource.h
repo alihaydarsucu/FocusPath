@@ -6,6 +6,11 @@
 //  * GNOME on Wayland hides other clients' windows from applications, so the
 //    focused window comes from the bundled "FocusPath Tracker" GNOME Shell
 //    extension over D-Bus (GnomeShellFocusSource).
+//  * KDE Plasma on Wayland: FocusPath loads a small KWin script over D-Bus
+//    that reports focus changes back to it (KWinFocusSource).
+//  * Other Wayland compositors (Hyprland, Sway, niri, river, labwc, Wayfire...)
+//    report it through the wlr-foreign-toplevel-management protocol
+//    (WlrFocusSource).
 //  * Windows asks for the foreground window and its process
 //    (WindowsFocusSource).
 //  * macOS asks NSWorkspace for the frontmost app; window titles need the
@@ -40,10 +45,15 @@ public:
     virtual Status status() const = 0;
     /// Short user-facing explanation when status() is Unavailable.
     virtual QString problem() const = 0;
-    /// Backend name for logs and diagnostics ("x11", "gnome-shell", "windows",
-    /// "macos").
+    /// Backend name for logs and diagnostics ("x11", "gnome-shell", "kwin", "wlr",
+    /// "windows", "macos").
     virtual QString name() const = 0;
 
     /// Picks the right backend for the running session.
     static std::unique_ptr<FocusSource> create();
+
+    /// Builds a FocusInfo from what a Wayland compositor reports, resolving
+    /// the app id (usually the desktop file id without ".desktop", e.g.
+    /// "org.gnome.Nautilus") or the WM class to an installed desktop entry.
+    static FocusInfo fromCompositor(const QString &appId, const QString &wmClass, const QString &title);
 };
