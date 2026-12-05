@@ -43,7 +43,7 @@ On first launch a short welcome tour checks that window tracking works, offers t
 
 ### Uninstall
 
-One command finds and removes FocusPath however it was installed, on any distribution. It asks before each step and keeps your sessions unless you say otherwise (`--yes` to skip the questions, `--purge` to delete your data too):
+On Linux, one command finds and removes FocusPath however it was installed, on any distribution. It asks before each step and keeps your sessions unless you say otherwise (`--yes` to skip the questions, `--purge` to delete your data too):
 
 ```sh
 curl -fsSL https://raw.githubusercontent.com/alihaydarsucu/FocusPath/main/uninstall.sh | sh
@@ -57,10 +57,13 @@ Or by hand:
 | AppImage | **About → Applications menu → Remove** (if you added it to the menu), then delete the `.AppImage` file |
 | `tar.gz` | `./install.sh --uninstall` inside the folder (if you ran `./install.sh`), then delete the folder |
 | `sudo cmake --install build` | `sudo xargs rm < build/install_manifest.txt` |
+| Windows installer | **Settings → Apps → Installed apps → FocusPath → Uninstall** |
+| Windows zip | delete the folder |
+| macOS | drag FocusPath from Applications to the Trash |
 
 On GNOME Wayland, also remove the tracker extension: `gnome-extensions uninstall focuspath-tracker@focuspath`. The KWin script is never installed, so there is nothing to remove on KDE Plasma.
 
-Your sessions, templates and settings stay in place. To delete them too: `rm -rf ~/.local/share/FocusPath ~/.config/FocusPath`.
+Your sessions, templates and settings stay in place. To delete them too: on Linux `rm -rf ~/.local/share/FocusPath ~/.config/FocusPath`; on Windows delete `%LOCALAPPDATA%\FocusPath` and the `HKEY_CURRENT_USER\Software\FocusPath` registry key; on macOS delete `~/Library/Application Support/FocusPath` and the FocusPath file in `~/Library/Preferences`.
 
 ## Features
 
