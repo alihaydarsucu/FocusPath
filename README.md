@@ -30,6 +30,19 @@ On first launch a short welcome tour checks that window tracking works, offers t
 - **Checksums:** every download has a `.sha256` file, e.g. `sha256sum -c FocusPath-*.AppImage.sha256`.
 - **Older systems or Ubuntu 22.04:** build from source (below).
 
+### Uninstall
+
+| Installed with | Remove with |
+| --- | --- |
+| `.deb` | `sudo apt remove focuspath` |
+| AppImage | **About → Applications menu → Remove** (if you added it to the menu), then delete the `.AppImage` file |
+| `tar.gz` | `./install.sh --uninstall` inside the folder (if you ran `./install.sh`), then delete the folder |
+| `sudo cmake --install build` | `sudo xargs rm < build/install_manifest.txt` |
+
+On GNOME Wayland, also remove the tracker extension: `gnome-extensions uninstall focuspath-tracker@focuspath`. The KWin script is never installed, so there is nothing to remove on KDE Plasma.
+
+Your sessions, templates and settings stay in place. To delete them too: `rm -rf ~/.local/share/FocusPath ~/.config/FocusPath`.
+
 ## Features
 
 - **Session planning:** choose the allowed apps, the length, a name and an emoji; save it as a template to reuse it.
