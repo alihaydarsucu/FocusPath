@@ -32,6 +32,14 @@ On first launch a short welcome tour checks that window tracking works, offers t
 
 ### Uninstall
 
+One command finds and removes FocusPath however it was installed, on any distribution. It asks before each step and keeps your sessions unless you say otherwise (`--yes` to skip the questions, `--purge` to delete your data too):
+
+```sh
+curl -fsSL https://raw.githubusercontent.com/alihaydarsucu/FocusPath/main/uninstall.sh | sh
+```
+
+Or by hand:
+
 | Installed with | Remove with |
 | --- | --- |
 | `.deb` | `sudo apt remove focuspath` |
