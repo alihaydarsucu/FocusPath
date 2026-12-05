@@ -8,10 +8,28 @@ FocusPath now tracks windows on most Linux desktops.
 - **Hyprland, Sway, niri, river, labwc, Wayfire** and other compositors with
   `wlr-foreign-toplevel-management`: works out of the box, nothing to install.
 - X11 sessions and GNOME Wayland work as before.
+- **History:** delete a session or clear all history; click a past session
+  to open its report.
+- **Session setup:** click an app's row to add it.
+
+## Install
+
+One command, any distribution (installs the .deb where apt is available,
+otherwise the tar.gz in your home folder; run it again to update):
+
+```sh
+curl -fsSL https://raw.githubusercontent.com/alihaydarsucu/FocusPath/main/install.sh | sh
+```
+
+To remove FocusPath later:
+
+```sh
+curl -fsSL https://raw.githubusercontent.com/alihaydarsucu/FocusPath/main/uninstall.sh | sh
+```
 
 ## Download
 
-Pick one (all x86_64 Linux, glibc 2.36 or newer: Debian 12, Pardus 23,
+Or pick one (all x86_64 Linux, glibc 2.36 or newer: Debian 12, Pardus 23,
 Ubuntu 23.04, Fedora 37 and later):
 
 - **AppImage**, any distribution: `FocusPath-0.2.0-x86_64.AppImage`
