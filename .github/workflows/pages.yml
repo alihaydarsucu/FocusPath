@@ -1,11 +1,22 @@
 # Publishes only the website/ folder to GitHub Pages (https://focuspath.me).
-# The custom domain is set in the repository's Pages settings.
+# The custom domain is set in the repository's Pages settings. Each deploy
+# writes website/data.json (latest release, download links, contributors), so
+# the site also redeploys when a release is published and once a day.
 name: Website
 
 on:
   push:
     branches: [main]
-    paths: ["website/**", ".github/workflows/pages.yml"]
+    paths: ["website/**", ".github/workflows/pages.yml", ".github/scripts/site_data.py"]
+  release:
+    types: [published]
+  # Releases published by CI with GITHUB_TOKEN don't fire "release"; the
+  # package workflows finishing does, after they upload their files.
+  workflow_run:
+    workflows: ["Linux packages", "Windows and macOS"]
+    types: [completed]
+  schedule:
+    - cron: "17 4 * * *"
   workflow_dispatch:
 
 permissions:
@@ -25,6 +36,10 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
+      - name: Write release and contributor data
+        run: python3 .github/scripts/site_data.py "$GITHUB_REPOSITORY" website/data.json
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
