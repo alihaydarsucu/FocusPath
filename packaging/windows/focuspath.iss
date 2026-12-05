@@ -1,5 +1,5 @@
 ; Per-user installer for FocusPath. Built by package.ps1:
-;   ISCC /DAppVersion=0.2.0 /DSourceDir=dist\FocusPath /DOutputDir=dist focuspath.iss
+;   ISCC /DAppVersion=0.3.0 /DSourceDir=dist\FocusPath /DOutputDir=dist focuspath.iss
 ; Installs to %LOCALAPPDATA%\Programs\FocusPath without asking for admin
 ; rights. Uninstalling keeps your sessions (they live in %LOCALAPPDATA%\FocusPath).
 

@@ -139,7 +139,7 @@ The script installs into an AppDir and bundles Qt with [linuxdeploy](https://git
 
 1. Bump the version in `CMakeLists.txt` (`project(focuspath VERSION …)`) and add a `<release>` entry to `packaging/io.github.alihaydarsucu.FocusPath.metainfo.xml`.
 2. Add the changes to `CHANGELOG.md` and update `packaging/release-notes.md`.
-3. Tag and push: `git tag v0.2.0 && git push origin v0.2.0`. CI builds the AppImage and publishes the GitHub Release.
+3. Tag and push: `git tag v0.3.0 && git push origin v0.3.0`. CI builds the AppImage and publishes the GitHub Release.
 
 ## Architecture
 
