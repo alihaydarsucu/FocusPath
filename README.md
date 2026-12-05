@@ -13,8 +13,6 @@ FocusPath is a Linux desktop app for focus sessions. You pick the apps a session
   <img src="docs/screenshots/after-report.png" alt="Session report with a written summary, focus rate, activity grid and time per app" width="800" />
 </p>
 
-[Watch the project video](https://youtu.be/2Ad7iqPG2-s)
-
 ## Install
 
 Every [release](https://github.com/alihaydarsucu/FocusPath/releases/latest) has three downloads for x86_64 Linux. Pick one:
