@@ -32,6 +32,8 @@ These are plain JSON and text files. Delete the folders and FocusPath forgets ev
 - **No network code.** FocusPath does not open network connections. You can check the source: there is no use of `QNetwork`, sockets or HTTP clients.
 - **Links you click** (Website in About) open in your browser; FocusPath itself sends nothing.
 - **The GNOME tracker extension** (GNOME Wayland only) reports the focused app and window title to FocusPath over your local session D-Bus, and nowhere else. Its source is in [`extras/gnome-shell`](extras/gnome-shell).
+- **The KWin script** (KDE Plasma on Wayland only) is loaded into KWin while FocusPath runs and unloaded when it quits. It sends the focused window's app id, class and title to FocusPath over your local session D-Bus, and nowhere else; FocusPath ignores such calls from anyone but KWin. Its source is in [`src/core/KWinFocusSource.cpp`](src/core/KWinFocusSource.cpp).
+- **Hyprland, Sway and other wlroots-style compositors** are asked directly over the local Wayland connection; nothing is installed.
 - **AppImage updates:** the AppImage contains update information for tools like AppImageUpdate, but FocusPath never checks for updates on its own.
 
 If you find anything that contradicts this page, please [open an issue](https://github.com/alihaydarsucu/FocusPath/issues).
@@ -44,6 +46,6 @@ If you find anything that contradicts this page, please [open an issue](https://
 
 - **Ne kaydeder:** Yalnızca bir odak oturumu sürerken odaktaki uygulamanın adını, kimliğini, pencere sınıfını, pencere başlığını ve ne kadar süre odakta kaldığını. Tuş vuruşu, ekran görüntüsü, ekran içeriği, pano, dosya ya da tarama geçmişi kaydetmez.
 - **Nerede tutar:** `~/.local/share/FocusPath/` (Hakkında penceresinde gösterilir) ve ayarlar için `~/.config/FocusPath/FocusPath.conf`. Bu klasörleri silerseniz FocusPath her şeyi unutur.
-- **Hiçbir şey bilgisayardan çıkmaz:** FocusPath ağ bağlantısı açmaz. Hakkında'daki Web sitesi bağlantısı tarayıcınızda açılır. GNOME eklentisi odaktaki uygulamayı yalnızca yerel oturum D-Bus'ı üzerinden FocusPath'e bildirir. AppImage kendi kendine güncelleme denetimi yapmaz.
+- **Hiçbir şey bilgisayardan çıkmaz:** FocusPath ağ bağlantısı açmaz. Hakkında'daki Web sitesi bağlantısı tarayıcınızda açılır. GNOME eklentisi ve KDE Plasma'da FocusPath açıkken KWin'e yüklenen küçük betik, odaktaki uygulamayı yalnızca yerel oturum D-Bus'ı üzerinden FocusPath'e bildirir; betik FocusPath kapanınca kaldırılır. AppImage kendi kendine güncelleme denetimi yapmaz.
 
 Bu sayfayla çelişen bir şey görürseniz lütfen [bir issue açın](https://github.com/alihaydarsucu/FocusPath/issues).

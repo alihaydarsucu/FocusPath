@@ -159,7 +159,10 @@ void AppCatalog::scan()
 
             const int index = m_all.size();
             m_all << e;
-            for (const QString &alias : {e.id, e.wmClass, e.exec, e.name})
+            // A desktop file's own id beats another file's Exec/WMClass alias
+            // (foot.desktop vs foot-server.desktop, which runs "foot --server").
+            m_byKey.insert(normalize(e.id), index);
+            for (const QString &alias : {e.wmClass, e.exec, e.name})
                 if (!alias.isEmpty() && !m_byKey.contains(normalize(alias)))
                     m_byKey.insert(normalize(alias), index);
             for (const QString &n : e.names)

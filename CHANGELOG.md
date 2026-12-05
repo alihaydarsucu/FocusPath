@@ -4,6 +4,25 @@ All notable changes to FocusPath are listed here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and versions follow
 [Semantic Versioning](https://semver.org/).
 
+## [0.2.0] - 2026-11-30
+
+Window tracking on most Linux desktops, not just X11 and GNOME.
+
+### Added
+- **Focus tracking on Hyprland, Sway, niri, river, labwc, Wayfire** and other
+  Wayland compositors that offer `wlr-foreign-toplevel-management`. Nothing to
+  install: FocusPath asks the compositor directly over its own Wayland
+  connection.
+- **Focus tracking on KDE Plasma Wayland** (Plasma 5 and 6). While FocusPath
+  runs it loads a small KWin script over D-Bus that reports the focused
+  window back to it, and unloads it on exit. Nothing is installed.
+- `tests/kwin/run.sh` checks the KDE backend against a fake KWin, without KDE.
+
+### Changed
+- The welcome tour and error messages name the supported desktops; Turkish
+  translations updated.
+- Building from source needs `libwayland-dev` (and `wayland-scanner`).
+
 ## [0.1.0] - 2026-11-30
 
 First public release.
@@ -45,4 +64,5 @@ First public release.
 ### Removed
 - Unused widgets, images and the old SVG report charts.
 
+[0.2.0]: https://github.com/alihaydarsucu/FocusPath/releases/tag/v0.2.0
 [0.1.0]: https://github.com/alihaydarsucu/FocusPath/releases/tag/v0.1.0

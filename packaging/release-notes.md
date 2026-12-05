@@ -1,32 +1,42 @@
-First public release of FocusPath, in English and Turkish.
+FocusPath now tracks windows on most Linux desktops.
+
+## What's new
+
+- **KDE Plasma (Wayland)**, Plasma 5 and 6: works out of the box. While a
+  FocusPath window is open it runs a small KWin script that reports only the
+  focused window to FocusPath, and removes it when FocusPath quits.
+- **Hyprland, Sway, niri, river, labwc, Wayfire** and other compositors with
+  `wlr-foreign-toplevel-management`: works out of the box, nothing to install.
+- X11 sessions and GNOME Wayland work as before.
 
 ## Download
 
 Pick one (all x86_64 Linux, glibc 2.36 or newer: Debian 12, Pardus 23,
 Ubuntu 23.04, Fedora 37 and later):
 
-- **AppImage**, any distribution: `FocusPath-0.1.0-x86_64.AppImage`
+- **AppImage**, any distribution: `FocusPath-0.2.0-x86_64.AppImage`
   ```sh
-  chmod +x FocusPath-0.1.0-x86_64.AppImage
-  ./FocusPath-0.1.0-x86_64.AppImage
+  chmod +x FocusPath-0.2.0-x86_64.AppImage
+  ./FocusPath-0.2.0-x86_64.AppImage
   ```
-- **.deb**, Debian / Ubuntu / Pardus: `focuspath_0.1.0_amd64.deb`
+- **.deb**, Debian / Ubuntu / Pardus: `focuspath_0.2.0_amd64.deb`
   ```sh
-  sudo apt install ./focuspath_0.1.0_amd64.deb
+  sudo apt install ./focuspath_0.2.0_amd64.deb
   ```
-- **tar.gz**, a plain folder with no install: `FocusPath-0.1.0-x86_64.tar.gz`
+- **tar.gz**, a plain folder with no install: `FocusPath-0.2.0-x86_64.tar.gz`
   ```sh
-  tar xzf FocusPath-0.1.0-x86_64.tar.gz
-  ./FocusPath-0.1.0-x86_64/focuspath      # ./install.sh adds a menu entry
+  tar xzf FocusPath-0.2.0-x86_64.tar.gz
+  ./FocusPath-0.2.0-x86_64/focuspath      # ./install.sh adds a menu entry
   ```
 
 Verify a download with its `.sha256` file, e.g.
-`sha256sum -c focuspath_0.1.0_amd64.deb.sha256`.
+`sha256sum -c focuspath_0.2.0_amd64.deb.sha256`.
 
 The welcome tour asks for the language first, checks that window tracking
 works and, for the AppImage, offers to add FocusPath to your applications
 menu. On GNOME Wayland it installs the small tracker extension; log out and
-back in once after that.
+back in once after that. On KDE Plasma, Hyprland, Sway and similar desktops
+there is nothing to set up.
 
 ## Privacy
 
