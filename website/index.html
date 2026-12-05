@@ -7,6 +7,8 @@
 <meta name="description" content="FocusPath is a free, open-source focus tracker for Linux, Windows and macOS. It collects no data: everything stays on your computer.">
 <meta name="color-scheme" content="light dark">
 <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+<link rel="preload" href="assets/fonts/InterFP-Regular.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/fonts/NewsreaderDisplay-Regular.woff2" as="font" type="font/woff2" crossorigin>
 <meta property="og:title" content="FocusPath">
 <meta property="og:description" content="See where your focus really goes. Free, open source, and it collects no data.">
 <meta property="og:image" content="https://focuspath.me/screenshots/after-report.png">
@@ -246,7 +248,7 @@ footer { border-top: 1px solid var(--border); padding: 40px 0 56px; color: var(-
 .foot { display: flex; gap: 24px; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; }
 .foot img { height: 28px; width: auto; margin-bottom: 12px; }
 .foot .cols { display: flex; gap: 40px; flex-wrap: wrap; }
-.foot .cols div { display: grid; gap: 6px; }
+.foot .cols div { display: grid; gap: 6px; align-content: start; }
 .foot .cols strong { color: var(--text); font-weight: 600; }
 .foot a { color: var(--muted); }
 .foot a:hover { color: var(--text); }
@@ -299,7 +301,7 @@ footer { border-top: 1px solid var(--border); padding: 40px 0 56px; color: var(-
       <span data-i18n="hero.pill">Collects no data. Everything stays on your computer.</span>
     </div>
     <div class="shot">
-      <img src="screenshots/after-report.png" width="1200" height="800" data-i18n-alt="alt.report" alt="FocusPath session report">
+      <img src="screenshots/after-report.webp" width="1200" height="800" fetchpriority="high" data-i18n-alt="alt.report" alt="FocusPath session report">
     </div>
   </div>
 
@@ -316,7 +318,7 @@ footer { border-top: 1px solid var(--border); padding: 40px 0 56px; color: var(-
             <h3 data-i18n="how.s1.t">Plan</h3>
             <p data-i18n="how.s1.d">Choose the apps you allow, the length, a name and an emoji. Save it as a template to reuse it.</p>
           </div>
-          <img src="screenshots/after-setup.png" width="1200" height="800" loading="lazy" alt="" >
+          <img src="screenshots/after-setup.webp" width="1200" height="800" loading="lazy" decoding="async" alt="" >
         </div>
         <div class="step">
           <div class="body">
@@ -324,7 +326,7 @@ footer { border-top: 1px solid var(--border); padding: 40px 0 56px; color: var(-
             <h3 data-i18n="how.s2.t">Focus</h3>
             <p data-i18n="how.s2.d">A countdown ring shows what has focus right now, on task or off task. You get a notification when time is up.</p>
           </div>
-          <img src="screenshots/after-running.png" width="1200" height="800" loading="lazy" alt="">
+          <img src="screenshots/after-running.webp" width="1200" height="800" loading="lazy" decoding="async" alt="">
         </div>
         <div class="step">
           <div class="body">
@@ -332,7 +334,7 @@ footer { border-top: 1px solid var(--border); padding: 40px 0 56px; color: var(-
             <h3 data-i18n="how.s3.t">Review</h3>
             <p data-i18n="how.s3.d">A short written summary, your focus rate, the longest streak and an app-by-app timeline. Export it as an image.</p>
           </div>
-          <img src="screenshots/after-report.png" width="1200" height="800" loading="lazy" alt="">
+          <img src="screenshots/after-report.webp" width="1200" height="800" loading="lazy" decoding="async" alt="">
         </div>
       </div>
     </div>
@@ -393,7 +395,7 @@ footer { border-top: 1px solid var(--border); padding: 40px 0 56px; color: var(-
         <button class="tab" role="tab" aria-selected="false" data-shot="after-setup" data-i18n="tab.setup">Setup</button>
         <button class="tab" role="tab" aria-selected="false" data-shot="after-welcome" data-i18n="tab.welcome">Welcome tour</button>
       </div>
-      <div class="shot"><img id="tour-img" src="screenshots/after-report.png" width="1200" height="800" alt=""></div>
+      <div class="shot"><img id="tour-img" src="screenshots/after-report.webp" loading="lazy" decoding="async" width="1200" height="800" alt=""></div>
       <p class="caption" id="tour-cap"></p>
     </div>
   </section>
@@ -437,7 +439,7 @@ footer { border-top: 1px solid var(--border); padding: 40px 0 56px; color: var(-
             <h3>Linux</h3><span class="tag" data-i18n="dl.yours">Your system</span>
           </div>
           <p class="req" data-i18n="dl.linux.req">x86_64 with glibc 2.36+: Debian 12, Pardus 23, Ubuntu 23.04, Fedora 37 and later</p>
-          <div class="soon-note" data-i18n="dl.soon">Coming with v0.2.0</div>
+          <div class="soon-note" data-i18n="dl.soon">Coming soon</div>
           <div class="files">
             <a class="file" data-asset="appimage" href="https://github.com/alihaydarsucu/FocusPath/releases/latest"><span><span class="t">AppImage</span><span class="s" data-i18n="dl.appimage">Any distribution</span></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0-5-5m5 5 5-5M4 21h16"/></svg></a>
             <a class="file" data-asset="deb" href="https://github.com/alihaydarsucu/FocusPath/releases/latest"><span><span class="t">.deb</span><span class="s">Debian, Ubuntu, Pardus</span></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0-5-5m5 5 5-5M4 21h16"/></svg></a>
@@ -450,7 +452,7 @@ footer { border-top: 1px solid var(--border); padding: 40px 0 56px; color: var(-
             <h3>Windows</h3><span class="tag" data-i18n="dl.yours">Your system</span>
           </div>
           <p class="req" data-i18n="dl.win.req">Windows 10 and 11, 64-bit</p>
-          <div class="soon-note" data-i18n="dl.soon">Coming with v0.2.0</div>
+          <div class="soon-note" data-i18n="dl.soon">Coming soon</div>
           <div class="files">
             <a class="file" data-asset="setup" href="https://github.com/alihaydarsucu/FocusPath/releases/latest"><span><span class="t" data-i18n="dl.setup.t">Installer</span><span class="s" data-i18n="dl.setup">For your user only, no admin rights</span></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0-5-5m5 5 5-5M4 21h16"/></svg></a>
             <a class="file" data-asset="zip" href="https://github.com/alihaydarsucu/FocusPath/releases/latest"><span><span class="t">.zip</span><span class="s" data-i18n="dl.zip">Portable, unzip and run</span></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0-5-5m5 5 5-5M4 21h16"/></svg></a>
@@ -462,7 +464,7 @@ footer { border-top: 1px solid var(--border); padding: 40px 0 56px; color: var(-
             <h3>macOS</h3><span class="tag" data-i18n="dl.yours">Your system</span>
           </div>
           <p class="req" data-i18n="dl.mac.req">macOS 12 or newer, Apple silicon and Intel</p>
-          <div class="soon-note" data-i18n="dl.soon">Coming with v0.2.0</div>
+          <div class="soon-note" data-i18n="dl.soon">Coming soon</div>
           <div class="files">
             <a class="file" data-asset="dmg" href="https://github.com/alihaydarsucu/FocusPath/releases/latest"><span><span class="t">.dmg</span><span class="s" data-i18n="dl.dmg">Drag to Applications</span></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0-5-5m5 5 5-5M4 21h16"/></svg></a>
           </div>
@@ -485,7 +487,7 @@ footer { border-top: 1px solid var(--border); padding: 40px 0 56px; color: var(-
       <p data-i18n="foot.license">MIT License. This site uses no cookies and no analytics.</p>
     </div>
     <div class="cols">
-      <div>
+      <div id="team">
         <strong data-i18n="foot.team">Made by</strong>
         <a href="https://github.com/alihaydarsucu">Ali Haydar Sucu</a>
         <a href="https://github.com/AlpdoganK">Alpdoğan Kurt</a>
@@ -543,7 +545,7 @@ var STR = {
     'priv.where.t': 'Where it lives', 'priv.where.d': 'Plain JSON files in one folder on your computer, shown in About. Delete it and FocusPath forgets everything.',
     'dl.eyebrow': 'Download', 'dl.title': 'Get FocusPath',
     'dl.lead': 'Free and open source under the MIT license. Every file comes with a .sha256 checksum.',
-    'dl.yours': 'Your system', 'dl.soon': 'Coming with v0.2.0',
+    'dl.yours': 'Your system', 'dl.soon': 'Coming soon',
     'dl.linux.req': 'x86_64 with glibc 2.36+: Debian 12, Pardus 23, Ubuntu 23.04, Fedora 37 and later',
     'dl.win.req': 'Windows 10 and 11, 64-bit', 'dl.mac.req': 'macOS 12 or newer, Apple silicon and Intel',
     'dl.appimage': 'Any distribution', 'dl.targz': 'Portable folder, no install',
@@ -591,7 +593,7 @@ var STR = {
     'priv.where.t': 'Nerede durur', 'priv.where.d': 'Bilgisayarındaki tek bir klasörde, düz JSON dosyaları olarak; yeri Hakkında penceresinde yazar. Klasörü silersen FocusPath her şeyi unutur.',
     'dl.eyebrow': 'İndir', 'dl.title': "FocusPath'i edin",
     'dl.lead': 'MIT lisansıyla ücretsiz ve açık kaynak. Her dosyanın bir .sha256 sağlaması vardır.',
-    'dl.yours': 'Senin sistemin', 'dl.soon': 'v0.2.0 ile geliyor',
+    'dl.yours': 'Senin sistemin', 'dl.soon': 'Yakında',
     'dl.linux.req': 'x86_64, glibc 2.36+: Debian 12, Pardus 23, Ubuntu 23.04, Fedora 37 ve sonrası',
     'dl.win.req': 'Windows 10 ve 11, 64 bit', 'dl.mac.req': 'macOS 12 veya üstü, Apple silicon ve Intel',
     'dl.appimage': 'Tüm dağıtımlar', 'dl.targz': 'Taşınabilir klasör, kurulum yok',
@@ -651,7 +653,7 @@ document.getElementById('tabs').addEventListener('click', function (e) {
   var b = e.target.closest('.tab'); if (!b) return;
   document.querySelectorAll('.tab').forEach(function (x) { x.setAttribute('aria-selected', x === b ? 'true' : 'false'); });
   state.shot = b.getAttribute('data-shot');
-  document.getElementById('tour-img').src = 'screenshots/' + state.shot + '.png';
+  document.getElementById('tour-img').src = 'screenshots/' + state.shot + '.webp';
   render();
 });
 
@@ -659,27 +661,40 @@ document.getElementById('tabs').addEventListener('click', function (e) {
 var header = document.getElementById('top');
 addEventListener('scroll', function () { header.classList.toggle('scrolled', scrollY > 8); }, { passive: true });
 
-// Direct download links from the latest GitHub release. Platforms without
-// files in that release are marked "coming soon"; on any failure the links
-// keep pointing at the releases page.
+// Version, download links and contributors come from data.json, which the
+// Pages workflow writes from the GitHub API on every deploy, on each release
+// and daily. Platforms without files in the latest release are marked
+// "coming soon". If it fails, the static links and names below stay.
 var PATTERNS = {
   appimage: /x86_64\.AppImage$/, deb: /_amd64\.deb$/, targz: /x86_64\.tar\.gz$/,
   setup: /windows-x64-setup\.exe$/, zip: /windows-x64\.zip$/, dmg: /macos\.dmg$/
 };
-fetch('https://api.github.com/repos/alihaydarsucu/FocusPath/releases/latest', { headers: { Accept: 'application/vnd.github+json' } })
+fetch('data.json', { cache: 'no-cache' })
   .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
-  .then(function (rel) {
-    var assets = rel.assets || [];
-    state.version = rel.tag_name;
+  .then(function (d) {
+    var names = Object.keys(d.assets || {});
+    state.version = d.version;
     document.querySelectorAll('.file[data-asset]').forEach(function (a) {
       var re = PATTERNS[a.getAttribute('data-asset')];
-      var hit = assets.filter(function (x) { return re.test(x.name); })[0];
-      if (hit) a.href = hit.browser_download_url;
+      var hit = names.filter(function (n) { return re.test(n); })[0];
+      if (hit) a.href = d.assets[hit];
       else { a.classList.add('soon'); a.setAttribute('aria-disabled', 'true'); a.removeAttribute('href'); }
     });
     document.querySelectorAll('.platform').forEach(function (p) {
       if (!p.querySelector('.file:not(.soon)')) p.classList.add('soon');
     });
+    var team = document.getElementById('team');
+    if (d.contributors && d.contributors.length) {
+      // Keep the full names written in the page for people whose GitHub profile has none.
+      var known = {};
+      team.querySelectorAll('a').forEach(function (a) { known[a.href.toLowerCase()] = a.textContent; a.remove(); });
+      d.contributors.forEach(function (c) {
+        var a = document.createElement('a');
+        a.href = c.url;
+        a.textContent = known[c.url.toLowerCase()] || c.name;
+        team.appendChild(a);
+      });
+    }
     render();
   })
   .catch(function () {});

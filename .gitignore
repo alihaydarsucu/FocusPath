@@ -64,3 +64,6 @@ build-deb/
 
 # Windows and macOS package output
 dist/
+
+# Written by the Pages workflow
+website/data.json
