@@ -15,7 +15,13 @@ FocusPath is a Linux desktop app for focus sessions. You pick the apps a session
 
 ## Install
 
-Every [release](https://github.com/alihaydarsucu/FocusPath/releases/latest) has three downloads for x86_64 Linux. Pick one:
+One command installs the latest release on any x86_64 distribution: the `.deb` where apt is available, otherwise the tar.gz in `~/.local/opt/FocusPath` with a menu entry (no root needed; `--user` picks this on apt systems too). It checks the download's checksum; run it again to update.
+
+```sh
+curl -fsSL https://raw.githubusercontent.com/alihaydarsucu/FocusPath/main/install.sh | sh
+```
+
+Or download it yourself. Every [release](https://github.com/alihaydarsucu/FocusPath/releases/latest) has three downloads for x86_64 Linux. Pick one:
 
 | Download | For | How |
 | --- | --- | --- |
