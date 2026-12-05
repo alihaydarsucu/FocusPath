@@ -7,6 +7,8 @@
 <meta name="description" content="FocusPath is a free, open-source focus tracker for Linux, Windows and macOS. It collects no data: everything stays on your computer.">
 <meta name="color-scheme" content="light dark">
 <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+<link rel="preload" href="assets/fonts/InterFP-Regular.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/fonts/NewsreaderDisplay-Regular.woff2" as="font" type="font/woff2" crossorigin>
 <meta property="og:title" content="FocusPath">
 <meta property="og:description" content="See where your focus really goes. Free, open source, and it collects no data.">
 <meta property="og:image" content="https://focuspath.me/screenshots/after-report.png">
@@ -299,7 +301,7 @@ footer { border-top: 1px solid var(--border); padding: 40px 0 56px; color: var(-
       <span data-i18n="hero.pill">Collects no data. Everything stays on your computer.</span>
     </div>
     <div class="shot">
-      <img src="screenshots/after-report.png" width="1200" height="800" data-i18n-alt="alt.report" alt="FocusPath session report">
+      <img src="screenshots/after-report.webp" width="1200" height="800" fetchpriority="high" data-i18n-alt="alt.report" alt="FocusPath session report">
     </div>
   </div>
 
@@ -316,7 +318,7 @@ footer { border-top: 1px solid var(--border); padding: 40px 0 56px; color: var(-
             <h3 data-i18n="how.s1.t">Plan</h3>
             <p data-i18n="how.s1.d">Choose the apps you allow, the length, a name and an emoji. Save it as a template to reuse it.</p>
           </div>
-          <img src="screenshots/after-setup.png" width="1200" height="800" loading="lazy" alt="" >
+          <img src="screenshots/after-setup.webp" width="1200" height="800" loading="lazy" decoding="async" alt="" >
         </div>
         <div class="step">
           <div class="body">
@@ -324,7 +326,7 @@ footer { border-top: 1px solid var(--border); padding: 40px 0 56px; color: var(-
             <h3 data-i18n="how.s2.t">Focus</h3>
             <p data-i18n="how.s2.d">A countdown ring shows what has focus right now, on task or off task. You get a notification when time is up.</p>
           </div>
-          <img src="screenshots/after-running.png" width="1200" height="800" loading="lazy" alt="">
+          <img src="screenshots/after-running.webp" width="1200" height="800" loading="lazy" decoding="async" alt="">
         </div>
         <div class="step">
           <div class="body">
@@ -332,7 +334,7 @@ footer { border-top: 1px solid var(--border); padding: 40px 0 56px; color: var(-
             <h3 data-i18n="how.s3.t">Review</h3>
             <p data-i18n="how.s3.d">A short written summary, your focus rate, the longest streak and an app-by-app timeline. Export it as an image.</p>
           </div>
-          <img src="screenshots/after-report.png" width="1200" height="800" loading="lazy" alt="">
+          <img src="screenshots/after-report.webp" width="1200" height="800" loading="lazy" decoding="async" alt="">
         </div>
       </div>
     </div>
@@ -393,7 +395,7 @@ footer { border-top: 1px solid var(--border); padding: 40px 0 56px; color: var(-
         <button class="tab" role="tab" aria-selected="false" data-shot="after-setup" data-i18n="tab.setup">Setup</button>
         <button class="tab" role="tab" aria-selected="false" data-shot="after-welcome" data-i18n="tab.welcome">Welcome tour</button>
       </div>
-      <div class="shot"><img id="tour-img" src="screenshots/after-report.png" width="1200" height="800" alt=""></div>
+      <div class="shot"><img id="tour-img" src="screenshots/after-report.webp" loading="lazy" decoding="async" width="1200" height="800" alt=""></div>
       <p class="caption" id="tour-cap"></p>
     </div>
   </section>
@@ -651,7 +653,7 @@ document.getElementById('tabs').addEventListener('click', function (e) {
   var b = e.target.closest('.tab'); if (!b) return;
   document.querySelectorAll('.tab').forEach(function (x) { x.setAttribute('aria-selected', x === b ? 'true' : 'false'); });
   state.shot = b.getAttribute('data-shot');
-  document.getElementById('tour-img').src = 'screenshots/' + state.shot + '.png';
+  document.getElementById('tour-img').src = 'screenshots/' + state.shot + '.webp';
   render();
 });
 
