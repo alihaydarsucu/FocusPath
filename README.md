@@ -140,9 +140,13 @@ The script installs into an AppDir and bundles Qt with [linuxdeploy](https://git
 
 ### Making a release
 
+Do the release work on a branch named `release/vX.Y.Z` (e.g. `release/v0.4.0`) and open a pull request into `main`:
+
 1. Bump the version in `CMakeLists.txt` (`project(focuspath VERSION …)`) and add a `<release>` entry to `packaging/io.github.alihaydarsucu.FocusPath.metainfo.xml`.
 2. Add the changes to `CHANGELOG.md` and update `packaging/release-notes.md`.
-3. Tag and push: `git tag v0.3.0 && git push origin v0.3.0`. CI builds the AppImage and publishes the GitHub Release.
+3. Merge the pull request. `.github/workflows/tag-release.yml` tags the merge commit `vX.Y.Z` (it stops if the branch name and `CMakeLists.txt` disagree, or the tag exists) and starts the Linux and Windows/macOS builds, which publish the GitHub Release. The website picks up the new version and downloads when they finish.
+
+To release without that pull request, tag and push by hand: `git tag vX.Y.Z && git push origin vX.Y.Z`.
 
 ## Architecture
 
