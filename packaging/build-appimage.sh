@@ -40,6 +40,11 @@ export EXTRA_QT_MODULES="waylandcompositor"
 export LDAI_OUTPUT="FocusPath-$VERSION-x86_64.AppImage"
 export LDAI_UPDATE_INFORMATION="gh-releases-zsync|alihaydarsucu|FocusPath|latest|FocusPath-*x86_64.AppImage.zsync"
 
+# File managers and the AppImage catalog show .DirIcon, which must be a PNG.
+# linuxdeploy links the SVG into the AppDir root and leaves no .DirIcon.
+ln -sf "usr/share/icons/hicolor/256x256/apps/$APP_ID.png" "$APPDIR/$APP_ID.png"
+ln -sf "$APP_ID.png" "$APPDIR/.DirIcon"
+
 cd "$BUILD"
 "$TOOLS/linuxdeploy-x86_64.AppImage" \
     --appdir "$APPDIR" \

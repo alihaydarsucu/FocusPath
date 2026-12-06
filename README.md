@@ -7,7 +7,7 @@
 
 # FocusPath
 
-FocusPath is a Linux desktop app for focus sessions. You pick the apps a session allows and set a timer; FocusPath notes which app has focus while it runs and then shows how much of the session went where you meant it to, and what pulled you away.
+FocusPath is a desktop app for focus sessions on Linux, Windows and macOS. You pick the apps a session allows and set a timer; FocusPath notes which app has focus while it runs and then shows how much of the session went where you meant it to, and what pulled you away.
 
 <p align="center">
   <img src="docs/screenshots/after-report.png" alt="Session report with a written summary, focus rate, activity grid and time per app" width="800" />
@@ -15,30 +15,35 @@ FocusPath is a Linux desktop app for focus sessions. You pick the apps a session
 
 ## Install
 
-One command installs the latest release on any x86_64 distribution: the `.deb` where apt is available, otherwise the tar.gz in `~/.local/opt/FocusPath` with a menu entry (no root needed; `--user` picks this on apt systems too). It checks the download's checksum; run it again to update.
+On Linux, one command installs the latest release on any x86_64 distribution: the `.deb` where apt is available, otherwise the tar.gz in `~/.local/opt/FocusPath` with a menu entry (no root needed; `--user` picks this on apt systems too). It checks the download's checksum; run it again to update.
 
 ```sh
 curl -fsSL https://raw.githubusercontent.com/alihaydarsucu/FocusPath/main/install.sh | sh
 ```
 
-Or download it yourself. Every [release](https://github.com/alihaydarsucu/FocusPath/releases/latest) has three downloads for x86_64 Linux. Pick one:
+Or download it yourself. Every [release](https://github.com/alihaydarsucu/FocusPath/releases/latest) has downloads for Linux, Windows and macOS. Pick one:
 
 | Download | For | How |
 | --- | --- | --- |
 | `FocusPath-<version>-x86_64.AppImage` | any distribution | `chmod +x FocusPath-*.AppImage` then run it |
 | `focuspath_<version>_amd64.deb` | Debian, Ubuntu, Pardus | `sudo apt install ./focuspath_*_amd64.deb` |
 | `FocusPath-<version>-x86_64.tar.gz` | a plain folder, no install | `tar xzf FocusPath-*.tar.gz`, then `./focuspath` inside it (`./install.sh` adds a menu entry) |
+| `FocusPath-<version>-windows-x64-setup.exe` | Windows 10 and 11 (64-bit) | run it; installs for your user only, no admin rights needed |
+| `FocusPath-<version>-windows-x64.zip` | Windows, portable | unzip anywhere and run `FocusPath.exe` |
+| `FocusPath-<version>-macos.dmg` | macOS 12 or newer, Apple silicon and Intel | open it and drag FocusPath to Applications |
 
 On first launch a short welcome tour checks that window tracking works, offers to add FocusPath to your applications menu and walks you to your first session. You can open the tour again from **About** in the sidebar.
 
-- **Requirements:** x86_64 Linux with glibc 2.36 or newer (Debian 12, Pardus 23, Ubuntu 23.04, Fedora 37 and later).
-- **Desktops:** X11 sessions work as they are. **GNOME Wayland** needs the small FocusPath Tracker extension, which the tour installs for you; log out and back in once afterwards. **Hyprland, Sway, niri, river, labwc, Wayfire** and other compositors with the `wlr-foreign-toplevel-management` protocol work with nothing to set up. **KDE Plasma** works too: while FocusPath runs it loads a small KWin script over D-Bus that reports only the focused window to it, and unloads it on exit. COSMIC on Wayland is not supported yet; X11 sessions work everywhere.
+- **Linux requirements:** x86_64 with glibc 2.36 or newer (Debian 12, Pardus 23, Ubuntu 23.04, Fedora 37 and later).
+- **Windows:** the builds are not code-signed yet, so SmartScreen may warn on first run: choose **More info → Run anyway**.
+- **macOS:** the app is not notarized yet. The first time, right-click FocusPath in Applications and choose **Open** (or allow it under **System Settings → Privacy & Security → Open Anyway**). FocusPath tracks the app in front without any permission; to record window titles too, allow it under **Privacy & Security → Accessibility**. The welcome tour has a button for this.
+- **Linux desktops:** X11 sessions work as they are. **GNOME Wayland** needs the small FocusPath Tracker extension, which the tour installs for you; log out and back in once afterwards. **Hyprland, Sway, niri, river, labwc, Wayfire** and other compositors with the `wlr-foreign-toplevel-management` protocol work with nothing to set up. **KDE Plasma** works too: while FocusPath runs it loads a small KWin script over D-Bus that reports only the focused window to it, and unloads it on exit. COSMIC on Wayland is not supported yet; X11 sessions work everywhere.
 - **Checksums:** every download has a `.sha256` file, e.g. `sha256sum -c FocusPath-*.AppImage.sha256`.
 - **Older systems or Ubuntu 22.04:** build from source (below).
 
 ### Uninstall
 
-One command finds and removes FocusPath however it was installed, on any distribution. It asks before each step and keeps your sessions unless you say otherwise (`--yes` to skip the questions, `--purge` to delete your data too):
+On Linux, one command finds and removes FocusPath however it was installed, on any distribution. It asks before each step and keeps your sessions unless you say otherwise (`--yes` to skip the questions, `--purge` to delete your data too):
 
 ```sh
 curl -fsSL https://raw.githubusercontent.com/alihaydarsucu/FocusPath/main/uninstall.sh | sh
@@ -52,15 +57,18 @@ Or by hand:
 | AppImage | **About → Applications menu → Remove** (if you added it to the menu), then delete the `.AppImage` file |
 | `tar.gz` | `./install.sh --uninstall` inside the folder (if you ran `./install.sh`), then delete the folder |
 | `sudo cmake --install build` | `sudo xargs rm < build/install_manifest.txt` |
+| Windows installer | **Settings → Apps → Installed apps → FocusPath → Uninstall** |
+| Windows zip | delete the folder |
+| macOS | drag FocusPath from Applications to the Trash |
 
 On GNOME Wayland, also remove the tracker extension: `gnome-extensions uninstall focuspath-tracker@focuspath`. The KWin script is never installed, so there is nothing to remove on KDE Plasma.
 
-Your sessions, templates and settings stay in place. To delete them too: `rm -rf ~/.local/share/FocusPath ~/.config/FocusPath`.
+Your sessions, templates and settings stay in place. To delete them too: on Linux `rm -rf ~/.local/share/FocusPath ~/.config/FocusPath`; on Windows delete `%LOCALAPPDATA%\FocusPath` and the `HKEY_CURRENT_USER\Software\FocusPath` registry key; on macOS delete `~/Library/Application Support/FocusPath` and the FocusPath file in `~/Library/Preferences`.
 
 ## Features
 
 - **Session planning:** choose the allowed apps, the length, a name and an emoji; save it as a template to reuse it.
-- **Focus tracking on X11, GNOME, KDE Plasma and wlroots-style compositors (Hyprland, Sway, niri...):** every change of the focused app or window title is logged (sampled every 250 ms), only while a session runs.
+- **Focus tracking on Windows, macOS, X11, GNOME, KDE Plasma and wlroots-style compositors (Hyprland, Sway, niri...):** every change of the focused app or window title is logged (sampled every 250 ms), only while a session runs.
 - **Live session screen:** a countdown ring, what is focused right now (on task or off task) and running totals. A desktop notification fires when time is up.
 - **Session report:** a two-or-three sentence summary, focus rate, focused and off-task time, distractions and the longest focus streak; an app-by-app activity grid with clock times and a lane for every distraction; time per app with app icons. Export it as an image.
 - **Dashboard and History:** week-by-week totals, a day × hour heat map of focused and distracted hours, and every past session with its report.
@@ -87,13 +95,13 @@ Your sessions, templates and settings stay in place. To delete them too: `rm -rf
 
 **FocusPath does not collect any data.** It has no network code, no accounts, no analytics, no crash reporting and no update checks. It records which app has focus only while a session runs, and keeps that on your computer. See [PRIVACY.md](PRIVACY.md) for exactly what is recorded.
 
-- **Location:** `~/.local/share/FocusPath/`, also shown in **About**.
+- **Location** (also shown in **About**): `~/.local/share/FocusPath/` on Linux, `%LOCALAPPDATA%\FocusPath\` on Windows, `~/Library/Application Support/FocusPath/` on macOS.
   - `workflows/`: one JSON file per session and per template.
   - `logs/`: one JSONL focus log per session.
   - `results/`: exported report images.
 - **Other folder:** set `FOCUSPATH_DATA_DIR` to keep data elsewhere.
 - **What a log line holds:** `window_class`, `window_title`, `app_id`, `app_name`, `duration_ms`, `ended_at`.
-- **Settings:** the welcome tour's state is kept in `~/.config/FocusPath/FocusPath.conf`.
+- **Settings:** the language and the welcome tour's state are kept in `~/.config/FocusPath/FocusPath.conf` on Linux, the registry key `HKEY_CURRENT_USER\Software\FocusPath` on Windows and the FocusPath file in `~/Library/Preferences/` on macOS.
 
 ## GNOME Wayland: the tracker extension
 
@@ -134,7 +142,7 @@ The script installs into an AppDir and bundles Qt with [linuxdeploy](https://git
 
 1. Bump the version in `CMakeLists.txt` (`project(focuspath VERSION …)`) and add a `<release>` entry to `packaging/io.github.alihaydarsucu.FocusPath.metainfo.xml`.
 2. Add the changes to `CHANGELOG.md` and update `packaging/release-notes.md`.
-3. Tag and push: `git tag v0.2.0 && git push origin v0.2.0`. CI builds the AppImage and publishes the GitHub Release.
+3. Tag and push: `git tag v0.3.0 && git push origin v0.3.0`. CI builds the AppImage and publishes the GitHub Release.
 
 ## Architecture
 

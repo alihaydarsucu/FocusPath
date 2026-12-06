@@ -61,4 +61,9 @@ build-appimage/
 # Linux package build output
 build-deb/
 *.deb
+
+# Windows and macOS package output
+dist/
+
+# Written by the Pages workflow
 website/data.json

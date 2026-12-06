@@ -6,8 +6,13 @@
 #include "Theme.h"
 #include "Workflow.h"
 
+#ifdef Q_OS_LINUX
 #include <QDBusConnection>
 #include <QDBusMessage>
+#else
+#include <QApplication>
+#include <QSystemTrayIcon>
+#endif
 #include <QFrame>
 #include <QHBoxLayout>
 #include <QLabel>
@@ -36,6 +41,7 @@ QString shortDuration(qint64 ms)
     return QCoreApplication::translate("Duration", "%1s").arg(ms / 1000);
 }
 
+#ifdef Q_OS_LINUX
 // Desktop notification through the freedesktop service (no extra dependency).
 void notify(const QString &summary, const QString &body)
 {
@@ -46,6 +52,19 @@ void notify(const QString &summary, const QString &body)
         << QStringList() << QVariantMap{{"urgency", QVariant::fromValue<uchar>(1)}} << int(-1);
     QDBusConnection::sessionBus().call(msg, QDBus::NoBlock);
 }
+#else
+// Windows and macOS show notifications through a tray icon; it appears only
+// for as long as the notification does.
+void notify(const QString &summary, const QString &body)
+{
+    if (!QSystemTrayIcon::isSystemTrayAvailable())
+        return;
+    auto *tray = new QSystemTrayIcon(QApplication::windowIcon(), qApp);
+    tray->show();
+    tray->showMessage(summary, body, QSystemTrayIcon::Information, 10000);
+    QTimer::singleShot(15000, tray, &QObject::deleteLater);
+}
+#endif
 
 QFrame *statTile(const QString &caption, QLabel *&value, QWidget *parent)
 {

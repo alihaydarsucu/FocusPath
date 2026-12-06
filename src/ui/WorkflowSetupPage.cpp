@@ -386,7 +386,7 @@ void WorkflowSetupPage::loadLinuxApps()
         itemLayout->setContentsMargins(8, 4, 8, 4);
         itemLayout->setSpacing(12);
 
-        QIcon appIcon = QFile::exists(icon) ? QIcon(icon) : QIcon::fromTheme(icon);
+        QIcon appIcon = IconProvider::entryIcon(app);
         if (appIcon.isNull())
             appIcon = QIcon::fromTheme("application-x-executable");
         appIcons.insert(app.name, appIcon); // reused by the allowed-apps list

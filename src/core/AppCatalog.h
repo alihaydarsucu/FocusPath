@@ -1,8 +1,9 @@
 #pragma once
 
-// Installed applications, read from .desktop entries, and matching between
-// what a session allows ("Firefox ESR") and what the tracker sees
-// (app id "firefox-esr.desktop", WM class "firefox-esr").
+// Installed applications, read from .desktop entries on Linux (PlatformApps
+// on Windows and macOS), and matching between what a session allows
+// ("Firefox ESR") and what the tracker sees (app id "firefox-esr.desktop",
+// WM class "firefox-esr").
 
 #include <QHash>
 #include <QList>
@@ -19,7 +20,8 @@ struct AppEntry {
     QString id;          // desktop file id, e.g. "org.gnome.Ptyxis.desktop"
     QString name;        // localized display name
     QStringList names;   // every Name / Name[xx] variant (for matching old data)
-    QString icon;        // Icon= value (theme name or absolute path)
+    QString icon;        // Icon= value (theme name or absolute path); on Windows
+                         // and macOS the shortcut or bundle path
     QString wmClass;     // StartupWMClass=
     QString exec;        // basename of the Exec= program
     QString dir;         // directory the entry came from (for relative icons)
@@ -49,6 +51,7 @@ public:
 private:
     AppCatalog();
     void scan();
+    void add(const AppEntry &e, bool visible);
 
     QList<AppEntry> m_apps;              // visible apps
     QList<AppEntry> m_all;               // including NoDisplay (for matching)

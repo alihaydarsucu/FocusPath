@@ -1,6 +1,9 @@
 cmake_minimum_required(VERSION 3.16)
 
-project(focuspath VERSION 0.2.0 LANGUAGES C CXX)
+project(focuspath VERSION 0.3.0 LANGUAGES C CXX)
+if(APPLE)
+    enable_language(OBJCXX)
+endif()
 
 set(FOCUSPATH_APP_ID io.github.alihaydarsucu.FocusPath)
 
@@ -16,11 +19,16 @@ set(CMAKE_AUTOMOC ON)
 set(CMAKE_AUTOUIC ON)
 set(CMAKE_AUTORCC ON)
 
-find_package(QT NAMES Qt6 Qt5 REQUIRED COMPONENTS Widgets Svg DBus)
-find_package(Qt${QT_VERSION_MAJOR} REQUIRED COMPONENTS Widgets Svg DBus)
-if(QT_VERSION_MAJOR GREATER_EQUAL 6)
-    find_package(Qt${QT_VERSION_MAJOR} REQUIRED COMPONENTS SvgWidgets)
+# Linux reads the focused window from X11, GNOME Shell, KWin or the Wayland
+# compositor; Windows and macOS use their own APIs (see src/core/*FocusSource*).
+if(CMAKE_SYSTEM_NAME STREQUAL "Linux")
+    set(FOCUSPATH_LINUX ON)
 endif()
+find_package(Qt6 REQUIRED COMPONENTS Widgets Svg SvgWidgets)
+if(FOCUSPATH_LINUX)
+    find_package(Qt6 REQUIRED COMPONENTS DBus)
+endif()
+set(QT_VERSION_MAJOR 6)
 
 # ================== nlohmann/json ==================
 # Header-only. Prefer the distro package (nlohmann-json3-dev); otherwise fetch
@@ -36,26 +44,30 @@ if(NOT nlohmann_json_FOUND)
 endif()
 
 # ================== X11 ==================
-find_package(X11 REQUIRED)
+if(FOCUSPATH_LINUX)
+    find_package(X11 REQUIRED)
+endif()
 
 # ================== Wayland ==================
 # wlr-foreign-toplevel-management tells FocusPath the focused window on
 # Hyprland, Sway, niri, river, labwc, Wayfire and other wlroots-style
 # compositors. The protocol XML is vendored in protocols/.
-find_package(PkgConfig REQUIRED)
-pkg_check_modules(WAYLAND_CLIENT REQUIRED IMPORTED_TARGET wayland-client)
-find_program(WAYLAND_SCANNER wayland-scanner REQUIRED)
+if(FOCUSPATH_LINUX)
+    find_package(PkgConfig REQUIRED)
+    pkg_check_modules(WAYLAND_CLIENT REQUIRED IMPORTED_TARGET wayland-client)
+    find_program(WAYLAND_SCANNER wayland-scanner REQUIRED)
 
-set(WLR_TOPLEVEL_XML ${CMAKE_CURRENT_SOURCE_DIR}/protocols/wlr-foreign-toplevel-management-unstable-v1.xml)
-set(WLR_TOPLEVEL_HEADER ${CMAKE_CURRENT_BINARY_DIR}/generated/wlr-foreign-toplevel-management-unstable-v1-client-protocol.h)
-set(WLR_TOPLEVEL_CODE ${CMAKE_CURRENT_BINARY_DIR}/generated/wlr-foreign-toplevel-management-unstable-v1-protocol.c)
-add_custom_command(
-    OUTPUT ${WLR_TOPLEVEL_HEADER} ${WLR_TOPLEVEL_CODE}
-    COMMAND ${CMAKE_COMMAND} -E make_directory ${CMAKE_CURRENT_BINARY_DIR}/generated
-    COMMAND ${WAYLAND_SCANNER} client-header ${WLR_TOPLEVEL_XML} ${WLR_TOPLEVEL_HEADER}
-    COMMAND ${WAYLAND_SCANNER} private-code ${WLR_TOPLEVEL_XML} ${WLR_TOPLEVEL_CODE}
-    DEPENDS ${WLR_TOPLEVEL_XML}
-    VERBATIM)
+    set(WLR_TOPLEVEL_XML ${CMAKE_CURRENT_SOURCE_DIR}/protocols/wlr-foreign-toplevel-management-unstable-v1.xml)
+    set(WLR_TOPLEVEL_HEADER ${CMAKE_CURRENT_BINARY_DIR}/generated/wlr-foreign-toplevel-management-unstable-v1-client-protocol.h)
+    set(WLR_TOPLEVEL_CODE ${CMAKE_CURRENT_BINARY_DIR}/generated/wlr-foreign-toplevel-management-unstable-v1-protocol.c)
+    add_custom_command(
+        OUTPUT ${WLR_TOPLEVEL_HEADER} ${WLR_TOPLEVEL_CODE}
+        COMMAND ${CMAKE_COMMAND} -E make_directory ${CMAKE_CURRENT_BINARY_DIR}/generated
+        COMMAND ${WAYLAND_SCANNER} client-header ${WLR_TOPLEVEL_XML} ${WLR_TOPLEVEL_HEADER}
+        COMMAND ${WAYLAND_SCANNER} private-code ${WLR_TOPLEVEL_XML} ${WLR_TOPLEVEL_CODE}
+        DEPENDS ${WLR_TOPLEVEL_XML}
+        VERBATIM)
+endif()
 
 # ================== SOURCES ==================
 # ================== CORE LIBRARY ==================
@@ -67,16 +79,6 @@ add_library(focuspath_core STATIC
     src/core/AppCatalog.h
     src/core/FocusSource.cpp
     src/core/FocusSource.h
-    src/core/X11FocusSource.cpp
-    src/core/X11FocusSource.h
-    src/core/GnomeShellFocusSource.cpp
-    src/core/GnomeShellFocusSource.h
-    src/core/KWinFocusSource.cpp
-    src/core/KWinFocusSource.h
-    src/core/WlrFocusSource.cpp
-    src/core/WlrFocusSource.h
-    ${WLR_TOPLEVEL_HEADER}
-    ${WLR_TOPLEVEL_CODE}
     src/core/WindowTracker.cpp
     src/core/WindowTracker.hpp
     src/core/SystemController.cpp
@@ -98,16 +100,43 @@ add_library(focuspath_core STATIC
     src/core/DesktopIntegration.cpp
     src/core/DesktopIntegration.h
 )
+if(FOCUSPATH_LINUX)
+    target_sources(focuspath_core PRIVATE
+        src/core/X11FocusSource.cpp
+        src/core/X11FocusSource.h
+        src/core/GnomeShellFocusSource.cpp
+        src/core/GnomeShellFocusSource.h
+        src/core/KWinFocusSource.cpp
+        src/core/KWinFocusSource.h
+        src/core/WlrFocusSource.cpp
+        src/core/WlrFocusSource.h
+        ${WLR_TOPLEVEL_HEADER}
+        ${WLR_TOPLEVEL_CODE})
+elseif(WIN32)
+    target_sources(focuspath_core PRIVATE
+        src/core/WindowsFocusSource.cpp
+        src/core/WindowsFocusSource.h
+        src/core/PlatformApps.h
+        src/core/PlatformApps_win.cpp)
+    target_link_libraries(focuspath_core PRIVATE version)
+elseif(APPLE)
+    target_sources(focuspath_core PRIVATE
+        src/core/MacFocusSource.mm
+        src/core/MacFocusSource.h
+        src/core/PlatformApps.h
+        src/core/PlatformApps_mac.mm)
+    target_link_libraries(focuspath_core PRIVATE "-framework AppKit" "-framework ApplicationServices")
+endif()
 configure_file(src/core/AppInfo.h.in ${CMAKE_CURRENT_BINARY_DIR}/generated/AppInfo.h @ONLY)
 target_include_directories(focuspath_core PUBLIC
     ${CMAKE_CURRENT_SOURCE_DIR}/src/core
     ${CMAKE_CURRENT_BINARY_DIR}/generated
-    PRIVATE ${X11_INCLUDE_DIR}
 )
-target_link_libraries(focuspath_core
-    PUBLIC Qt${QT_VERSION_MAJOR}::Core Qt${QT_VERSION_MAJOR}::DBus nlohmann_json::nlohmann_json
-    PRIVATE ${X11_LIBRARIES} PkgConfig::WAYLAND_CLIENT
-)
+target_link_libraries(focuspath_core PUBLIC Qt6::Core nlohmann_json::nlohmann_json)
+if(FOCUSPATH_LINUX)
+    target_include_directories(focuspath_core PRIVATE ${X11_INCLUDE_DIR})
+    target_link_libraries(focuspath_core PUBLIC Qt6::DBus PRIVATE ${X11_LIBRARIES} PkgConfig::WAYLAND_CLIENT)
+endif()
 
 # ================== APP ==================
 set(PROJECT_SOURCES
@@ -167,10 +196,25 @@ set(PROJECT_SOURCES
     resources.qrc
 )
 
-if(QT_VERSION_MAJOR GREATER_EQUAL 6)
-    qt_add_executable(focuspath ${PROJECT_SOURCES})
-else()
-    add_executable(focuspath ${PROJECT_SOURCES})
+qt_add_executable(focuspath ${PROJECT_SOURCES})
+if(WIN32)
+    # No console window; app icon and version info from the .rc file.
+    set_target_properties(focuspath PROPERTIES WIN32_EXECUTABLE ON OUTPUT_NAME FocusPath)
+    configure_file(packaging/windows/focuspath.rc.in ${CMAKE_CURRENT_BINARY_DIR}/generated/focuspath.rc @ONLY)
+    target_sources(focuspath PRIVATE ${CMAKE_CURRENT_BINARY_DIR}/generated/focuspath.rc)
+elseif(APPLE)
+    set(MACOSX_BUNDLE_ICON_FILE FocusPath.icns)
+    set_source_files_properties(packaging/macos/FocusPath.icns
+        PROPERTIES MACOSX_PACKAGE_LOCATION Resources)
+    target_sources(focuspath PRIVATE packaging/macos/FocusPath.icns)
+    set_target_properties(focuspath PROPERTIES
+        MACOSX_BUNDLE ON
+        OUTPUT_NAME FocusPath
+        MACOSX_BUNDLE_INFO_PLIST ${CMAKE_CURRENT_SOURCE_DIR}/packaging/macos/Info.plist.in
+        MACOSX_BUNDLE_GUI_IDENTIFIER ${FOCUSPATH_APP_ID}
+        MACOSX_BUNDLE_BUNDLE_NAME FocusPath
+        MACOSX_BUNDLE_BUNDLE_VERSION ${PROJECT_VERSION}
+        MACOSX_BUNDLE_SHORT_VERSION_STRING ${PROJECT_VERSION})
 endif()
 
 target_include_directories(focuspath PRIVATE
@@ -178,14 +222,7 @@ target_include_directories(focuspath PRIVATE
     ${CMAKE_CURRENT_SOURCE_DIR}/src/ui
 )
 
-target_link_libraries(focuspath PRIVATE
-    focuspath_core
-    Qt${QT_VERSION_MAJOR}::Widgets
-    Qt${QT_VERSION_MAJOR}::Svg
-)
-if(QT_VERSION_MAJOR GREATER_EQUAL 6)
-    target_link_libraries(focuspath PRIVATE Qt${QT_VERSION_MAJOR}::SvgWidgets)
-endif()
+target_link_libraries(focuspath PRIVATE focuspath_core Qt6::Widgets Qt6::Svg Qt6::SvgWidgets)
 
 # ================== TRANSLATIONS ==================
 # English is the source language; focuspath_en.ts only holds its plural forms
@@ -193,6 +230,12 @@ endif()
 #   cmake --build build --target update_translations
 find_package(Qt6 REQUIRED COMPONENTS LinguistTools)
 get_target_property(FOCUSPATH_CORE_SOURCES focuspath_core SOURCES)
+# Scan every platform's sources, so updating the .ts files on one platform
+# keeps the strings only another platform builds.
+list(APPEND FOCUSPATH_CORE_SOURCES
+    src/core/X11FocusSource.cpp src/core/GnomeShellFocusSource.cpp
+    src/core/WindowsFocusSource.cpp src/core/MacFocusSource.mm)
+list(REMOVE_DUPLICATES FOCUSPATH_CORE_SOURCES)
 qt_add_translations(focuspath
     TS_FILES translations/focuspath_tr.ts translations/focuspath_en.ts
     SOURCES ${PROJECT_SOURCES} ${FOCUSPATH_CORE_SOURCES}
@@ -202,14 +245,17 @@ qt_add_translations(focuspath
 
 # ================== CHECKS ==================
 # tests/tracker_check.cpp drives the real tracking pipeline; see tests/README.md.
-option(FOCUSPATH_BUILD_CHECKS "Build the headless tracking check" ON)
+option(FOCUSPATH_BUILD_CHECKS "Build the headless tracking check" ${FOCUSPATH_LINUX})
 if(FOCUSPATH_BUILD_CHECKS)
     add_executable(focuspath_tracker_check tests/tracker_check.cpp)
     target_link_libraries(focuspath_tracker_check PRIVATE focuspath_core)
 endif()
 
 # ================== INSTALL ==================
+# Linux layout (bin/, share/applications, icons). Windows and macOS are
+# packaged by packaging/windows and packaging/macos instead.
 include(GNUInstallDirs)
+if(FOCUSPATH_LINUX)
 install(TARGETS focuspath
     RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR}
 )
@@ -223,8 +269,10 @@ foreach(size 16 24 32 48 64 128 256 512)
     install(FILES packaging/icons/${size}x${size}/${FOCUSPATH_APP_ID}.png
         DESTINATION ${CMAKE_INSTALL_DATADIR}/icons/hicolor/${size}x${size}/apps)
 endforeach()
+endif()
 
 # ================== PACKAGES ==================
+if(FOCUSPATH_LINUX)
 # .deb for Debian, Ubuntu and Pardus: packaging/build-deb.sh, or
 #   cmake --build build && cd build && cpack -G DEB
 set(CPACK_PACKAGE_NAME focuspath)
@@ -250,3 +298,4 @@ set(CPACK_DEBIAN_PACKAGE_SHLIBDEPS ON)
 set(CPACK_DEBIAN_PACKAGE_DEPENDS "qt6-qpa-plugins | libqt6gui6t64, libqt6svg6 | libqt6svg6t64")
 set(CPACK_DEBIAN_PACKAGE_RECOMMENDS "qt6-wayland, qt6-translations-l10n")
 include(CPack)
+endif()

@@ -3,6 +3,8 @@
 
 #include <QDir>
 #include <QDirIterator>
+#include <QFileIconProvider>
+#include <QFileInfo>
 #include <QFile>
 #include <QGuiApplication>
 #include <QHash>
@@ -33,8 +35,16 @@ QString findSymbolicSvg(const QString &name)
     const QStringList themes = {QIcon::themeName(), QIcon::fallbackThemeName(),
                                 QStringLiteral("Adwaita"), QStringLiteral("hicolor")};
 
+    // Bundled copies first (Adwaita symbolic icons, see
+    // resources/icons/symbolic): Windows, macOS and non-GNOME desktops have
+    // no Adwaita theme installed.
     QString found;
+    const QString bundled = QStringLiteral(":/icons/symbolic/%1.svg").arg(name);
+    if (QFile::exists(bundled))
+        found = bundled;
     for (const QString &root : roots) {
+        if (!found.isEmpty())
+            break;
         for (const QString &theme : themes) {
             if (theme.isEmpty())
                 continue;
@@ -176,6 +186,19 @@ QString resolveAppIconPath(const QString &rawIcon, const QString &desktopDir)
     return rawIcon;  // Fallback to theme name; handled by QIcon::fromTheme
 }
 
+QIcon entryIcon(const AppEntry &entry)
+{
+#if defined(Q_OS_WIN) || defined(Q_OS_MACOS)
+    if (entry.icon.isEmpty())
+        return {};
+    static QFileIconProvider provider;
+    return provider.icon(QFileInfo(entry.icon));
+#else
+    const QString path = resolveAppIconPath(entry.icon, entry.dir);
+    return QFile::exists(path) ? QIcon(path) : QIcon::fromTheme(path);
+#endif
+}
+
 QIcon appIcon(const QString &nameOrId)
 {
     static QHash<QString, QIcon> cache;
@@ -183,10 +206,8 @@ QIcon appIcon(const QString &nameOrId)
     if (cached != cache.cend())
         return *cached;
     QIcon icon;
-    if (const AppEntry *e = AppCatalog::instance().find(nameOrId)) {
-        const QString path = resolveAppIconPath(e->icon, e->dir);
-        icon = QFile::exists(path) ? QIcon(path) : QIcon::fromTheme(path);
-    }
+    if (const AppEntry *e = AppCatalog::instance().find(nameOrId))
+        icon = entryIcon(*e);
     cache.insert(nameOrId, icon);
     return icon;
 }

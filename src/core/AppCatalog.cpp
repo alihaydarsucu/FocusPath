@@ -2,6 +2,11 @@
 
 #include "FocusSource.h"
 
+#if defined(Q_OS_WIN) || defined(Q_OS_MACOS)
+#include "PlatformApps.h"
+#define FOCUSPATH_PLATFORM_APPS
+#endif
+
 #include <QDir>
 #include <QFile>
 #include <QFileInfo>
@@ -11,6 +16,7 @@
 
 #include <algorithm>
 
+#ifndef FOCUSPATH_PLATFORM_APPS
 namespace {
 
 struct RawEntry {
@@ -103,6 +109,7 @@ QString execBase(const QString &exec)
 }
 
 } // namespace
+#endif
 
 QString AppCatalog::normalize(QString value)
 {
@@ -123,8 +130,30 @@ AppCatalog::AppCatalog()
     scan();
 }
 
+void AppCatalog::add(const AppEntry &e, bool visible)
+{
+    const int index = m_all.size();
+    m_all << e;
+    // A desktop file's own id beats another file's Exec/WMClass alias
+    // (foot.desktop vs foot-server.desktop, which runs "foot --server").
+    if (!e.id.isEmpty())
+        m_byKey.insert(normalize(e.id), index);
+    for (const QString &alias : {e.wmClass, e.exec, e.name})
+        if (!alias.isEmpty() && !m_byKey.contains(normalize(alias)))
+            m_byKey.insert(normalize(alias), index);
+    for (const QString &n : e.names)
+        if (!m_byKey.contains(normalize(n)))
+            m_byKey.insert(normalize(n), index);
+    if (visible)
+        m_apps << e;
+}
+
 void AppCatalog::scan()
 {
+#ifdef FOCUSPATH_PLATFORM_APPS
+    for (const AppEntry &e : PlatformApps::scan())
+        add(e, true);
+#else
     const QStringList desktops = currentDesktops();
     QSet<QString> seenIds;
 
@@ -157,26 +186,14 @@ void AppCatalog::scan()
             e.exec = execBase(k.value("Exec"));
             e.dir = dir.absolutePath();
 
-            const int index = m_all.size();
-            m_all << e;
-            // A desktop file's own id beats another file's Exec/WMClass alias
-            // (foot.desktop vs foot-server.desktop, which runs "foot --server").
-            m_byKey.insert(normalize(e.id), index);
-            for (const QString &alias : {e.wmClass, e.exec, e.name})
-                if (!alias.isEmpty() && !m_byKey.contains(normalize(alias)))
-                    m_byKey.insert(normalize(alias), index);
-            for (const QString &n : e.names)
-                if (!m_byKey.contains(normalize(n)))
-                    m_byKey.insert(normalize(n), index);
-
             const bool hidden = k.value("NoDisplay") == QLatin1String("true")
                                 || k.value("Hidden") == QLatin1String("true");
             const bool desktopOk = shownOn(k.value("OnlyShowIn"), desktops, true)
                                    && !shownOn(k.value("NotShowIn"), desktops, false);
-            if (!hidden && desktopOk)
-                m_apps << e;
+            add(e, !hidden && desktopOk);
         }
     }
+#endif
 
     std::sort(m_apps.begin(), m_apps.end(), [](const AppEntry &a, const AppEntry &b) {
         return QString::localeAwareCompare(a.name, b.name) < 0;

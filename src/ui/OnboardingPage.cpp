@@ -7,8 +7,13 @@
 #include "Theme.h"
 #include "TrackerExtension.h"
 
+#ifdef Q_OS_MACOS
+#include "MacFocusSource.h"
+#endif
+
 #include <QButtonGroup>
 #include <QFrame>
+#include <QGuiApplication>
 #include <QHBoxLayout>
 #include <QIcon>
 #include <QLabel>
@@ -276,6 +281,10 @@ QWidget *OnboardingPage::buildTracking()
     trackAction->setCursor(Qt::PointingHandCursor);
     trackAction->setMinimumHeight(36);
     connect(trackAction, &QPushButton::clicked, this, [this] {
+#ifdef Q_OS_MACOS
+        MacFocusSource::requestTitleAccess();
+        return;
+#endif
         const QString error = TrackerExtension::install();
         if (!error.isEmpty()) {
             setStatus(trackStatus, false, tr("The tracker could not be installed"));
@@ -286,6 +295,13 @@ QWidget *OnboardingPage::buildTracking()
     });
     l->addWidget(trackAction, 0, Qt::AlignLeft);
     l->addStretch();
+#ifdef Q_OS_MACOS
+    // The permission is granted in System Settings; check again on return.
+    connect(qApp, &QGuiApplication::applicationStateChanged, this, [this](Qt::ApplicationState s) {
+        if (s == Qt::ApplicationActive && steps->currentWidget()->isAncestorOf(trackStatus))
+            refreshTracking();
+    });
+#endif
     return w;
 }
 
@@ -370,9 +386,27 @@ void OnboardingPage::refreshTracking()
     const bool ok = controller->trackingProblem().isEmpty();
     trackAction->hide();
 
+#ifdef Q_OS_MACOS
+    if (MacFocusSource::canReadTitles()) {
+        setStatus(trackStatus, true, tr("Tracking works on macOS"));
+        trackText->setText(tr("Nothing to set up. FocusPath reads the focused app and window "
+                              "title only while a session is running."));
+    } else {
+        setStatus(trackStatus, true, tr("Tracking works on macOS, per app"));
+        trackText->setText(tr("FocusPath already sees which app is in front. To record window "
+                              "titles too, allow FocusPath under Privacy & Security > "
+                              "Accessibility. It reads only the title of the focused window, "
+                              "only while a session runs. This is optional."));
+        trackAction->setText(tr("Open Accessibility settings"));
+        trackAction->show();
+    }
+    return;
+#endif
+
     if (ok) {
         setStatus(trackStatus, true, backend == "gnome-shell" ? tr("Tracking works on GNOME Wayland")
-                                                               : tr("Tracking works on this desktop"));
+                                     : backend == "windows"   ? tr("Tracking works on Windows")
+                                                              : tr("Tracking works on this desktop"));
         trackText->setText(tr("Nothing to set up. FocusPath reads the focused window only while a "
                            "session is running."));
         return;
