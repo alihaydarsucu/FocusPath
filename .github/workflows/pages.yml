@@ -26,7 +26,7 @@ permissions:
 
 concurrency:
   group: pages
-  cancel-in-progress: true
+  cancel-in-progress: false # a cancelled run shows as failed; a newer one waits instead
 
 jobs:
   deploy:
