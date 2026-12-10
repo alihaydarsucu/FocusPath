@@ -144,7 +144,7 @@ Do the release work on a branch named `release/vX.Y.Z` (e.g. `release/v0.4.0`) a
 
 1. Bump the version in `CMakeLists.txt` (`project(focuspath VERSION …)`) and add a `<release>` entry to `packaging/io.github.alihaydarsucu.FocusPath.metainfo.xml`.
 2. Add the changes to `CHANGELOG.md` and update `packaging/release-notes.md`.
-3. Merge the pull request. `.github/workflows/tag-release.yml` tags the merge commit `vX.Y.Z` (it stops if the branch name and `CMakeLists.txt` disagree, or the tag exists) and starts the Linux and Windows/macOS builds, which publish the GitHub Release. The website picks up the new version and downloads when they finish.
+3. Merge the pull request. `.github/workflows/tag-release.yml` tags the merge commit `vX.Y.Z` (it stops if the branch name and `CMakeLists.txt` disagree, or the tag exists) and starts the Linux and Windows/macOS builds, which publish the GitHub Release. The website picks up the new version once every platform's files are in the release.
 
 To release without that pull request, tag and push by hand: `git tag vX.Y.Z && git push origin vX.Y.Z`.
 

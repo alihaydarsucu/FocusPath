@@ -1,4 +1,4 @@
-"""Writes website/data.json: the latest release, its download links and the
+"""Writes website/data.json: the latest complete release, its download links and the
 contributors, so the site shows them without each visitor calling the GitHub
 API. Run by .github/workflows/pages.yml on every deploy.
 
@@ -6,6 +6,7 @@ API. Run by .github/workflows/pages.yml on every deploy.
 """
 import json
 import os
+import re
 import sys
 import urllib.request
 
@@ -21,7 +22,19 @@ def get(path):
         return json.load(r)
 
 
-release = get(f"repos/{repo}/releases/latest")
+# One file per download on the website. The package workflows upload separately,
+# so a release that lacks any of these is still being built (or a build failed).
+REQUIRED = [r"x86_64\.AppImage$", r"_amd64\.deb$", r"x86_64\.tar\.gz$",
+            r"windows-x64-setup\.exe$", r"windows-x64\.zip$", r"macos\.dmg$"]
+
+
+def complete(r):
+    return not (r["draft"] or r["prerelease"]) and all(
+        any(re.search(p, a["name"]) for a in r["assets"]) for p in REQUIRED)
+
+
+release = next((r for r in get(f"repos/{repo}/releases") if complete(r)), None)
+assert release, "no release has files for every platform"
 people = []
 for c in get(f"repos/{repo}/contributors?per_page=100"):
     if c["type"] != "User" or c["login"].endswith("[bot]"):
