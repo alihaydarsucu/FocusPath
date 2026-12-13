@@ -1,6 +1,7 @@
 #include "InputWindow.h"
 
 #include "Sidebar.h"
+#include "Theme.h"
 #include "DashboardPage.h"
 #include "WorkflowSetupPage.h"
 #include "HistoryPage.h"
@@ -22,6 +23,12 @@ const char *kSectionSubtitles[] = {
     QT_TRANSLATE_NOOP("InputWindow", "Saved workflows"),
 };
 } // namespace
+
+void InputWindow::resizeEvent(QResizeEvent *event)
+{
+    QWidget::resizeEvent(event);
+    sidebar->setCompact(width() < Theme::Metrics::compactBelow);
+}
 
 InputWindow::InputWindow(QWidget *parent) : QWidget(parent)
 {

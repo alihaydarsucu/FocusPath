@@ -35,6 +35,9 @@ signals:
     /// header bar (title + subtitle).
     void sectionChanged(const QString &title, const QString &subtitle);
 
+protected:
+    void resizeEvent(QResizeEvent *event) override;
+
 private:
     Sidebar *sidebar;
     QStackedWidget *stack;

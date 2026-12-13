@@ -89,6 +89,8 @@ inline constexpr int radiusSmall  = 8;  // buttons / inputs / nav items
 inline constexpr int radiusWindow = 12; // outer window corner
 inline constexpr int spacing      = 12;
 inline constexpr int sidebarWidth = 232;
+inline constexpr int sidebarCompactWidth = 60;
+inline constexpr int compactBelow = 900; // window width where the sidebar shrinks
 inline constexpr int headerHeight = 48;
 } // namespace Metrics
 

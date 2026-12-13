@@ -10,6 +10,8 @@ All notable changes to FocusPath are listed here. The format follows
 - **Windows and macOS use the system's window frame.** Dragging to the top or
   a screen edge, Snap Layouts, macOS window tiling and the standard window
   buttons (top left on macOS) now work.
+- The window can be as narrow as 640 px (was 1000), so it fits half of a
+  laptop screen. Below 900 px the sidebar shows only icons.
 
 ### Fixed
 - Windows: apps that draw their window from a helper program count as the app

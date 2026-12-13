@@ -41,7 +41,7 @@ MainWindow::MainWindow(int onboardingStep, QWidget *parent)
     : QMainWindow(parent)
 {
     setWindowTitle("FocusPath");
-    setMinimumSize(1000, 640);
+    setMinimumSize(640, 640); // half of a 1280 px wide screen
     resize(1200, 800);
 
     frame = new QWidget(this);

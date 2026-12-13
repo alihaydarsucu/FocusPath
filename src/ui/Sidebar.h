@@ -18,6 +18,8 @@ public:
     void setCurrentIndex(int index);
     /// No section highlighted (e.g. while a report or session is shown).
     void clearSelection();
+    /// Icons only, for narrow windows (e.g. tiled to half the screen).
+    void setCompact(bool compact);
 
 signals:
     void pageRequested(int index);
@@ -28,5 +30,7 @@ private:
 
     QVector<QPushButton *> buttons;
     QPushButton *aboutButton{};
+    QWidget *brandRow{};
+    bool m_compact = false;
     int currentIndex = 0;
 };
