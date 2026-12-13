@@ -44,7 +44,13 @@ QList<AppEntry> PlatformApps::scan()
             const QFileInfo target(link.symLinkTarget()); // Qt resolves .lnk on Windows
             if (target.suffix().compare(QLatin1String("exe"), Qt::CaseInsensitive) != 0)
                 continue;
-            const QString exe = target.fileName().toLower();
+            QString program = target.completeBaseName();
+            // Discord, Slack and other Squirrel apps all start through their own
+            // Update.exe next to app-<version> folders; tell them apart by folder.
+            if (program.compare(QLatin1String("update"), Qt::CaseInsensitive) == 0
+                && !target.dir().entryList({"app-*"}, QDir::Dirs).isEmpty())
+                program = target.dir().dirName();
+            const QString exe = program.toLower() + QLatin1String(".exe");
             const QString name = link.completeBaseName();
             if (!looksLikeApp(name, exe) || seen.contains(exe))
                 continue;
@@ -55,7 +61,7 @@ QList<AppEntry> PlatformApps::scan()
             e.name = name;
             e.names = {name};
             e.exec = exe;
-            e.wmClass = target.completeBaseName();
+            e.wmClass = program;
             e.icon = link.absoluteFilePath();
             e.dir = target.absolutePath();
             apps << e;
