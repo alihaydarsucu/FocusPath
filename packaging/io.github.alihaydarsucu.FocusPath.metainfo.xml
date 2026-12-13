@@ -41,6 +41,11 @@
   </screenshots>
   <content_rating type="oars-1.1"/>
   <releases>
+    <release version="0.4.0" date="2026-12-13">
+      <description>
+        <p>The window fits half or a quarter of the screen. On Windows and macOS it uses the system's window frame and tracks more apps correctly, including Steam and Microsoft Store apps.</p>
+      </description>
+    </release>
     <release version="0.3.0" date="2026-12-06">
       <description>
         <p>FocusPath runs on Windows 10 and 11 and on macOS 12 or newer, as well as Linux.</p>
