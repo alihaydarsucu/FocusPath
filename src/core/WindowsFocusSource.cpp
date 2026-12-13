@@ -11,6 +11,7 @@
 #define NOMINMAX
 #endif
 #include <windows.h>
+#include <appmodel.h>
 
 namespace {
 
@@ -31,6 +32,20 @@ QString exePathOf(DWORD pid)
         path = QString::fromWCharArray(buffer, int(size));
     CloseHandle(process);
     return path;
+}
+
+/// "Microsoft.WindowsNotepad_8wekyb3d8bbwe!App"; empty for apps that don't
+/// come as a package (Microsoft Store and built-in apps do).
+QString packagedAppId(DWORD pid)
+{
+    HANDLE process = OpenProcess(PROCESS_QUERY_LIMITED_INFORMATION, FALSE, pid);
+    if (!process)
+        return {};
+    wchar_t buffer[APPLICATION_USER_MODEL_ID_MAX_LENGTH + 1];
+    UINT32 length = UINT32(std::size(buffer)); // includes the terminating null
+    const LONG result = GetApplicationUserModelId(process, &length, buffer);
+    CloseHandle(process);
+    return result == ERROR_SUCCESS ? QString::fromWCharArray(buffer) : QString();
 }
 
 /// "Google Chrome" for chrome.exe: the name Explorer shows in Task Manager.
@@ -107,7 +122,8 @@ FocusInfo WindowsFocusSource::current()
         FrameChildSearch search{pid, 0};
         EnumChildWindows(window, findAppChild, reinterpret_cast<LPARAM>(&search));
         if (search.found) {
-            process = processInfo(search.found);
+            pid = search.found;
+            process = processInfo(pid);
             exe = QFileInfo(process.exePath).fileName().toLower();
         }
     }
@@ -134,7 +150,11 @@ FocusInfo WindowsFocusSource::current()
     info.wmClass = QFileInfo(exe).completeBaseName();  // "chrome"
     info.title = QString::fromWCharArray(title, titleLength);
     const AppCatalog &catalog = AppCatalog::instance();
-    const AppEntry *app = catalog.find(info.appId);
+    const AppEntry *app = catalog.find(packagedAppId(pid));
+    if (app)
+        info.appId = app->id;
+    else
+        app = catalog.find(info.appId);
     if (!app && (app = AppCatalog::ownerOf(catalog.apps(), process.exePath))) {
         info.appId = app->id;
         info.wmClass = app->wmClass;

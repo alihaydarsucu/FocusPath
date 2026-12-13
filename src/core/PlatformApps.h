@@ -6,6 +6,8 @@
 //   Windows: Start menu shortcuts (.lnk) that start an .exe.
 //            id "chrome.exe", exec "chrome.exe", wmClass "chrome",
 //            icon = path of the shortcut.
+//            Microsoft Store apps: id = app user model id,
+//            icon = "shell:AppsFolder\\<id>", no exec or wmClass.
 //   macOS:   .app bundles in the Applications folders.
 //            id "com.google.chrome", exec "Google Chrome" (CFBundleExecutable),
 //            icon = path of the bundle.

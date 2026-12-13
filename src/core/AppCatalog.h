@@ -21,7 +21,7 @@ struct AppEntry {
     QString name;        // localized display name
     QStringList names;   // every Name / Name[xx] variant (for matching old data)
     QString icon;        // Icon= value (theme name or absolute path); on Windows
-                         // and macOS the shortcut or bundle path
+                         // and macOS the shortcut, shell item or bundle path
     QString wmClass;     // StartupWMClass=
     QString exec;        // basename of the Exec= program
     QString dir;         // directory the entry came from (for relative icons);

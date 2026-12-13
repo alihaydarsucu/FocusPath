@@ -6,6 +6,10 @@ All notable changes to FocusPath are listed here. The format follows
 
 ## [Unreleased]
 
+### Added
+- Windows: Microsoft Store and built-in apps (Notepad, Terminal, Settings,
+  WhatsApp...) are in the app list and count as on task when allowed.
+
 ### Changed
 - **Windows and macOS use the system's window frame.** Dragging to the top or
   a screen edge, Snap Layouts, macOS window tiling and the standard window

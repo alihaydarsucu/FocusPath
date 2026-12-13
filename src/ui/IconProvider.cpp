@@ -12,6 +12,15 @@
 #include <QStringList>
 #include <QSvgRenderer>
 
+#ifdef Q_OS_WIN
+#ifndef NOMINMAX
+#define NOMINMAX
+#endif
+#include <windows.h>
+#include <shobjidl.h>
+#include <wrl/client.h>
+#endif
+
 namespace IconProvider {
 
 namespace {
@@ -186,11 +195,33 @@ QString resolveAppIconPath(const QString &rawIcon, const QString &desktopDir)
     return rawIcon;  // Fallback to theme name; handled by QIcon::fromTheme
 }
 
+#ifdef Q_OS_WIN
+/// Icon of a Microsoft Store app, "shell:AppsFolder\\<app id>".
+static QIcon shellItemIcon(const QString &item)
+{
+    Microsoft::WRL::ComPtr<IShellItemImageFactory> factory;
+    HBITMAP bitmap = nullptr;
+    if (FAILED(SHCreateItemFromParsingName(item.toStdWString().c_str(), nullptr,
+                                           IID_PPV_ARGS(&factory)))
+        || FAILED(factory->GetImage({64, 64}, SIIGBF_ICONONLY, &bitmap)))
+        return {};
+    QImage image = QImage::fromHBITMAP(bitmap);
+    DeleteObject(bitmap);
+    // Qt drops the alpha channel of an HBITMAP; the shell fills it in.
+    image.reinterpretAsFormat(QImage::Format_ARGB32_Premultiplied);
+    return QIcon(QPixmap::fromImage(image));
+}
+#endif
+
 QIcon entryIcon(const AppEntry &entry)
 {
 #if defined(Q_OS_WIN) || defined(Q_OS_MACOS)
     if (entry.icon.isEmpty())
         return {};
+#ifdef Q_OS_WIN
+    if (entry.icon.startsWith(QLatin1String("shell:")))
+        return shellItemIcon(entry.icon);
+#endif
     static QFileIconProvider provider;
     return provider.icon(QFileInfo(entry.icon));
 #else

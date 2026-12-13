@@ -5,6 +5,13 @@
 #include <QFileInfo>
 #include <QSet>
 
+#ifndef NOMINMAX
+#define NOMINMAX
+#endif
+#include <windows.h>
+#include <shlobj.h>
+#include <wrl/client.h>
+
 namespace {
 
 QStringList startMenuDirs()
@@ -29,6 +36,44 @@ bool looksLikeApp(const QString &name, const QString &exe)
     if (exe == QLatin1String("explorer.exe") && n != QLatin1String("file explorer"))
         return false;
     return !exe.startsWith(QLatin1String("unins"));
+}
+
+QString displayName(IShellItem *item, SIGDN kind)
+{
+    PWSTR text = nullptr;
+    if (FAILED(item->GetDisplayName(kind, &text)))
+        return {};
+    const QString name = QString::fromWCharArray(text);
+    CoTaskMemFree(text);
+    return name;
+}
+
+/// Microsoft Store and built-in packaged apps (Notepad, Terminal, WhatsApp)
+/// have no .lnk; the shell's Applications folder lists them by app user model
+/// id, "Microsoft.WindowsNotepad_8wekyb3d8bbwe!App".
+void addPackagedApps(QList<AppEntry> &apps)
+{
+    using Microsoft::WRL::ComPtr;
+    ComPtr<IShellItem> folder;
+    ComPtr<IEnumShellItems> items;
+    if (FAILED(SHGetKnownFolderItem(FOLDERID_AppsFolder, KF_FLAG_DEFAULT, nullptr,
+                                    IID_PPV_ARGS(&folder)))
+        || FAILED(folder->BindToHandler(nullptr, BHID_EnumItems, IID_PPV_ARGS(&items))))
+        return;
+    ComPtr<IShellItem> item;
+    while (items->Next(1, item.ReleaseAndGetAddressOf(), nullptr) == S_OK) {
+        const QString aumid = displayName(item.Get(), SIGDN_PARENTRELATIVEPARSING);
+        const QString name = displayName(item.Get(), SIGDN_NORMALDISPLAY);
+        // The folder repeats the shortcuts too; only packaged apps have a "!".
+        if (!aumid.contains('!') || name.isEmpty() || !looksLikeApp(name, QString()))
+            continue;
+        AppEntry e;
+        e.id = aumid.toLower();
+        e.name = name;
+        e.names = {name};
+        e.icon = QStringLiteral("shell:AppsFolder\\") + aumid;
+        apps << e;
+    }
 }
 
 } // namespace
@@ -67,5 +112,10 @@ QList<AppEntry> PlatformApps::scan()
             apps << e;
         }
     }
+
+    const HRESULT com = CoInitializeEx(nullptr, COINIT_APARTMENTTHREADED);
+    addPackagedApps(apps);
+    if (SUCCEEDED(com))
+        CoUninitialize();
     return apps;
 }
