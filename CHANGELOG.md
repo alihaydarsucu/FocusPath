@@ -4,6 +4,22 @@ All notable changes to FocusPath are listed here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and versions follow
 [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Changed
+- **Windows and macOS use the system's window frame.** Dragging to the top or
+  a screen edge, Snap Layouts, macOS window tiling and the standard window
+  buttons (top left on macOS) now work.
+
+### Fixed
+- Windows: apps that draw their window from a helper program count as the app
+  you picked. Steam was recorded as "Steam Client WebHelper" and off task.
+- Windows: the Alt+Tab switcher, taskbar, desktop, Start menu and search no
+  longer count as off-task time, and File Explorer is no longer named after
+  another Start menu shortcut ("Windows Software Development Kit").
+- macOS: Safari is listed among the installed apps and shows its icon.
+- The resize cursor no longer sticks after the pointer leaves the window edge.
+
 ## [0.3.0] - 2026-12-06
 
 FocusPath on Windows and macOS.
