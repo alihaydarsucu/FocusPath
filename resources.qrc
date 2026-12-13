@@ -31,6 +31,7 @@
         <file alias="symbolic/list-add-symbolic.svg">resources/icons/symbolic/list-add-symbolic.svg</file>
         <file alias="symbolic/media-playback-start-symbolic.svg">resources/icons/symbolic/media-playback-start-symbolic.svg</file>
         <file alias="symbolic/object-select-symbolic.svg">resources/icons/symbolic/object-select-symbolic.svg</file>
+        <file alias="symbolic/pan-down-symbolic.svg">resources/icons/symbolic/pan-down-symbolic.svg</file>
         <file alias="symbolic/security-high-symbolic.svg">resources/icons/symbolic/security-high-symbolic.svg</file>
         <file alias="symbolic/starred-symbolic.svg">resources/icons/symbolic/starred-symbolic.svg</file>
         <file alias="symbolic/view-grid-symbolic.svg">resources/icons/symbolic/view-grid-symbolic.svg</file>
