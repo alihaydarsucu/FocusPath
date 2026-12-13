@@ -75,6 +75,14 @@ inline QString rgba(const QColor &c, double a) {
 // ---------------------------------------------------------------------------
 // Metrics
 // ---------------------------------------------------------------------------
+// Windows and macOS draw the title bar, so their own move, resize and tiling
+// (Snap Layouts, macOS window tiling) work. Linux keeps the GNOME-style frame.
+#if defined(Q_OS_WIN) || defined(Q_OS_MACOS)
+inline constexpr bool nativeFrame = true;
+#else
+inline constexpr bool nativeFrame = false;
+#endif
+
 namespace Metrics {
 inline constexpr int radius       = 12; // cards / popovers
 inline constexpr int radiusSmall  = 8;  // buttons / inputs / nav items
@@ -352,6 +360,11 @@ inline QString appStyleSheet()
         "  margin:-7px 0; border-radius:9px;"
         "}"
     ).arg(rgba(QColor(0,0,0), 0.10), A, View);
+
+    // The system rounds and outlines its own window frame.
+    if (nativeFrame)
+        qss += "QFrame#Root { border:none; border-radius:0; }"
+               "QWidget#HeaderBar, QWidget#Sidebar, QStackedWidget#ContentArea { border-radius:0; }";
 
     return qss;
 }

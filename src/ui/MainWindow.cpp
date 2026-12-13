@@ -44,25 +44,30 @@ MainWindow::MainWindow(int onboardingStep, QWidget *parent)
     setMinimumSize(1000, 640);
     resize(1200, 800);
 
-    // Frameless client-side decoration (GNOME style). Window controls live in
-    // our own header bar; move/resize are delegated to the compositor.
-    setWindowFlags(Qt::Window | Qt::FramelessWindowHint);
-    setAttribute(Qt::WA_TranslucentBackground);
-
-    // Outer frame owns a transparent margin used for edge resizing.
     frame = new QWidget(this);
     frame->setObjectName("WindowFrame");
-    frame->setMouseTracking(true);
-    frame->installEventFilter(this);
-
     auto *frameLayout = new QVBoxLayout(frame);
-    frameLayout->setContentsMargins(kResizeMargin, kResizeMargin, kResizeMargin, kResizeMargin);
+    frameLayout->setContentsMargins(0, 0, 0, 0);
+
+    if (!Theme::nativeFrame) {
+        // Frameless client-side decoration (GNOME style). Window controls live in
+        // our own header bar; move/resize are delegated to the compositor.
+        setWindowFlags(Qt::Window | Qt::FramelessWindowHint);
+        setAttribute(Qt::WA_TranslucentBackground);
+
+        // Outer frame owns a transparent margin used for edge resizing.
+        frame->setMouseTracking(true);
+        frame->installEventFilter(this);
+        frameLayout->setContentsMargins(kResizeMargin, kResizeMargin, kResizeMargin, kResizeMargin);
+    }
     frameLayout->setSpacing(0);
 
     auto *root = new QFrame(frame);
     root->setObjectName("Root");
+    root->setCursor(Qt::ArrowCursor); // don't inherit the frame's resize cursor
     auto *rootLayout = new QVBoxLayout(root);
-    rootLayout->setContentsMargins(1, 1, 1, 1);
+    const int border = Theme::nativeFrame ? 0 : 1;
+    rootLayout->setContentsMargins(border, border, border, border);
     rootLayout->setSpacing(0);
 
     header = new HeaderBar(root);
