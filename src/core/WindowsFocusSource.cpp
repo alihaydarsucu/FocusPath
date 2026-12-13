@@ -121,11 +121,11 @@ FocusInfo WindowsFocusSource::current()
     if (exe == QLatin1String("applicationframehost.exe")) {
         FrameChildSearch search{pid, 0};
         EnumChildWindows(window, findAppChild, reinterpret_cast<LPARAM>(&search));
-        if (search.found) {
-            pid = search.found;
-            process = processInfo(pid);
-            exe = QFileInfo(process.exePath).fileName().toLower();
-        }
+        if (!search.found)
+            return {}; // the app is still starting
+        pid = search.found;
+        process = processInfo(pid);
+        exe = QFileInfo(process.exePath).fileName().toLower();
     }
     // The lock screen, Start menu and search are regular processes on Windows
     // 10 and 11. Like the overview on Linux, they are no app's window.

@@ -17,8 +17,8 @@
 #define NOMINMAX
 #endif
 #include <windows.h>
-#include <shobjidl.h>
-#include <wrl/client.h>
+#include <shellapi.h>
+#include <shlobj.h>
 #endif
 
 namespace IconProvider {
@@ -199,16 +199,17 @@ QString resolveAppIconPath(const QString &rawIcon, const QString &desktopDir)
 /// Icon of a Microsoft Store app, "shell:AppsFolder\\<app id>".
 static QIcon shellItemIcon(const QString &item)
 {
-    Microsoft::WRL::ComPtr<IShellItemImageFactory> factory;
-    HBITMAP bitmap = nullptr;
-    if (FAILED(SHCreateItemFromParsingName(item.toStdWString().c_str(), nullptr,
-                                           IID_PPV_ARGS(&factory)))
-        || FAILED(factory->GetImage({64, 64}, SIIGBF_ICONONLY, &bitmap)))
+    PIDLIST_ABSOLUTE id = nullptr;
+    if (FAILED(SHParseDisplayName(item.toStdWString().c_str(), nullptr, &id, 0, nullptr)))
         return {};
-    QImage image = QImage::fromHBITMAP(bitmap);
-    DeleteObject(bitmap);
-    // Qt drops the alpha channel of an HBITMAP; the shell fills it in.
-    image.reinterpretAsFormat(QImage::Format_ARGB32_Premultiplied);
+    SHFILEINFOW info{};
+    const bool found = SHGetFileInfoW(reinterpret_cast<LPCWSTR>(id), 0, &info, sizeof(info),
+                                      SHGFI_PIDL | SHGFI_ICON | SHGFI_LARGEICON);
+    CoTaskMemFree(id);
+    if (!found || !info.hIcon)
+        return {};
+    const QImage image = QImage::fromHICON(info.hIcon);
+    DestroyIcon(info.hIcon);
     return QIcon(QPixmap::fromImage(image));
 }
 #endif
