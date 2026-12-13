@@ -38,6 +38,7 @@ private:
 
     std::unique_ptr<Workflow> workflow; // owned copy; never points into a caller's stack
     WorkflowPage *workflowPage{};
+    QWidget *workflowScroll{};
     ResultPage *resultPage{};
     QStackedWidget *stacked{};
 };

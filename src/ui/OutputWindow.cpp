@@ -1,4 +1,5 @@
 #include "OutputWindow.h"
+#include "Theme.h"
 #include "AppPaths.h"
 
 #include <QDateTime>
@@ -19,13 +20,14 @@ OutputWindow::OutputWindow(QWidget *parent)
     stacked = new QStackedWidget(this);
     workflowPage = new WorkflowPage();
     resultPage = new ResultPage();
-    stacked->addWidget(workflowPage);
+    workflowScroll = Theme::scrollable(workflowPage);
+    stacked->addWidget(workflowScroll);
     stacked->addWidget(resultPage);
     mainLayout->addWidget(stacked, 1);
 
     connect(workflowPage, &WorkflowPage::sessionFinished, this, &OutputWindow::sessionFinished);
     connect(resultPage, &ResultPage::backRequested, this, [this]() {
-        stacked->setCurrentWidget(workflowPage);
+        stacked->setCurrentWidget(workflowScroll);
         emit backToDashboardRequested();
     });
 }
@@ -38,7 +40,7 @@ void OutputWindow::setFocusProvider(std::function<FocusInfo()> provider)
 void OutputWindow::startSession(const Workflow &session)
 {
     workflow = std::make_unique<Workflow>(session);
-    stacked->setCurrentWidget(workflowPage);
+    stacked->setCurrentWidget(workflowScroll);
     workflowPage->start(*workflow);
     emit sectionChanged(tr("Focus Session"), QString::fromStdString(workflow->getName()));
 }

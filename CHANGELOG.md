@@ -10,16 +10,21 @@ All notable changes to FocusPath are listed here. The format follows
 - **Windows and macOS use the system's window frame.** Dragging to the top or
   a screen edge, Snap Layouts, macOS window tiling and the standard window
   buttons (top left on macOS) now work.
-- The window can be as narrow as 640 px (was 1000), so it fits half of a
-  laptop screen. Below 900 px the sidebar shows only icons.
+- The window can be as small as 640x400 (was 1000x640), so it fits half or a
+  quarter of a laptop screen. Below 900 px the sidebar shows only icons, and
+  pages scroll when the window is short.
 
 ### Fixed
 - Windows: apps that draw their window from a helper program count as the app
-  you picked. Steam was recorded as "Steam Client WebHelper" and off task.
+  you picked. Steam was recorded as "Steam Client WebHelper" and off task;
+  reports of those sessions are corrected too.
+- Windows: Discord, Slack and other apps that start through `Update.exe` are all
+  listed, not just the first one found.
 - Windows: the Alt+Tab switcher, taskbar, desktop, Start menu and search no
   longer count as off-task time, and File Explorer is no longer named after
   another Start menu shortcut ("Windows Software Development Kit").
 - macOS: Safari is listed among the installed apps and shows its icon.
+- Drop-down lists show their arrow.
 - The resize cursor no longer sticks after the pointer leaves the window edge.
 
 ## [0.3.0] - 2026-12-06

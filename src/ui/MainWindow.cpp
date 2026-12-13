@@ -41,7 +41,7 @@ MainWindow::MainWindow(int onboardingStep, QWidget *parent)
     : QMainWindow(parent)
 {
     setWindowTitle("FocusPath");
-    setMinimumSize(640, 640); // half of a 1280 px wide screen
+    setMinimumSize(640, 400); // a quarter of a 1280x800 screen
     resize(1200, 800);
 
     frame = new QWidget(this);
@@ -126,7 +126,8 @@ MainWindow::MainWindow(int onboardingStep, QWidget *parent)
 
     // First run ------------------------------------------------------------
     onboarding = new OnboardingPage(controller);
-    stack->addWidget(onboarding);
+    onboardingScroll = Theme::scrollable(onboarding);
+    stack->addWidget(onboardingScroll);
     connect(onboarding, &OnboardingPage::finished, this, [this](bool startSession) {
         stack->setCurrentWidget(input);
         if (startSession)
@@ -147,7 +148,7 @@ MainWindow::MainWindow(int onboardingStep, QWidget *parent)
 void MainWindow::showOnboarding(int step)
 {
     onboarding->restart(step);
-    stack->setCurrentWidget(onboarding);
+    stack->setCurrentWidget(onboardingScroll);
     header->setTitle(tr("Welcome"));
     header->setSubtitle(tr("Set up FocusPath in a minute"));
 }

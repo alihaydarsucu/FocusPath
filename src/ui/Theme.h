@@ -13,6 +13,7 @@
 #include <QColor>
 #include <QFont>
 #include <QFontDatabase>
+#include <QScrollArea>
 #include <QString>
 #include <QStringList>
 #include <QStyle>
@@ -62,6 +63,17 @@ inline void setVariant(QWidget *w, const char *variant)
     w->setProperty("variant", variant);
     w->style()->unpolish(w);
     w->style()->polish(w);
+}
+
+/// Wraps a page so it scrolls, instead of squeezing, in a short window.
+inline QScrollArea *scrollable(QWidget *page)
+{
+    auto *scroll = new QScrollArea;
+    scroll->setWidgetResizable(true);
+    scroll->setFrameShape(QFrame::NoFrame);
+    scroll->setHorizontalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
+    scroll->setWidget(page);
+    return scroll;
 }
 
 // Hex helpers for QSS strings.
@@ -267,7 +279,8 @@ inline QString appStyleSheet()
         "QSpinBox:focus, QDoubleSpinBox:focus, QComboBox:focus {"
         "  border:1px solid %4;"
         "}"
-        "QComboBox::drop-down { border:none; width:22px; }"
+        "QComboBox::drop-down { border:none; width:26px; }"
+        "QComboBox::down-arrow { image:url(:/icons/symbolic/pan-down-symbolic.svg); width:12px; height:12px; }"
         "QComboBox QAbstractItemView {"
         "  background:%1; border:1px solid %2; border-radius:8px; padding:4px; outline:0;"
         "}"

@@ -49,8 +49,8 @@ InputWindow::InputWindow(QWidget *parent) : QWidget(parent)
     auto *templatesPage  = new TemplatesPage(this);
 
     stack->addWidget(dashboardPage);
-    stack->addWidget(workflowPage);
-    stack->addWidget(historyPage);
+    stack->addWidget(Theme::scrollable(workflowPage));
+    stack->addWidget(Theme::scrollable(historyPage));
     stack->addWidget(templatesPage);
     stack->setCurrentIndex(0);
 
