@@ -4,7 +4,9 @@ All notable changes to FocusPath are listed here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and versions follow
 [Semantic Versioning](https://semver.org/).
 
-## [Unreleased]
+## [0.4.0] - 2026-12-13
+
+Native window management and better app tracking on Windows and macOS.
 
 ### Added
 - Windows: Microsoft Store and built-in apps (Notepad, Terminal, Settings,
@@ -118,6 +120,7 @@ First public release.
 ### Removed
 - Unused widgets, images and the old SVG report charts.
 
+[0.4.0]: https://github.com/alihaydarsucu/FocusPath/releases/tag/v0.4.0
 [0.3.0]: https://github.com/alihaydarsucu/FocusPath/releases/tag/v0.3.0
 [0.2.0]: https://github.com/alihaydarsucu/FocusPath/releases/tag/v0.2.0
 [0.1.0]: https://github.com/alihaydarsucu/FocusPath/releases/tag/v0.1.0
