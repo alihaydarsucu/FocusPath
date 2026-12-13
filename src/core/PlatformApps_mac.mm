@@ -21,7 +21,8 @@ QStringList applicationDirs()
     return {QStringLiteral("/Applications"), QStringLiteral("/Applications/Utilities"),
             QStringLiteral("/System/Applications"),
             QStringLiteral("/System/Applications/Utilities"),
-            // Safari lives here since macOS 13; /Applications doesn't list it.
+            // Safari lives here since macOS 13; /Applications only has a link,
+            // which the scan below doesn't find.
             QStringLiteral("/System/Cryptexes/App/System/Applications"), home + "/Applications"};
 }
 
