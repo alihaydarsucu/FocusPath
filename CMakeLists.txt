@@ -249,6 +249,8 @@ option(FOCUSPATH_BUILD_CHECKS "Build the headless tracking check" ${FOCUSPATH_LI
 if(FOCUSPATH_BUILD_CHECKS)
     add_executable(focuspath_tracker_check tests/tracker_check.cpp)
     target_link_libraries(focuspath_tracker_check PRIVATE focuspath_core)
+    add_executable(focuspath_app_owner_check tests/app_owner_check.cpp)
+    target_link_libraries(focuspath_app_owner_check PRIVATE focuspath_core)
 endif()
 
 # ================== INSTALL ==================

@@ -25,6 +25,9 @@ bool looksLikeApp(const QString &name, const QString &exe)
     for (const char *skip : {"uninstall", "readme", "help", "documentation", "release notes"})
         if (n.contains(QLatin1String(skip)))
             return false;
+    // "Windows Software Development Kit" and the like open a folder in Explorer.
+    if (exe == QLatin1String("explorer.exe") && n != QLatin1String("file explorer"))
+        return false;
     return !exe.startsWith(QLatin1String("unins"));
 }
 
@@ -54,7 +57,7 @@ QList<AppEntry> PlatformApps::scan()
             e.exec = exe;
             e.wmClass = target.completeBaseName();
             e.icon = link.absoluteFilePath();
-            e.dir = link.absolutePath();
+            e.dir = target.absolutePath();
             apps << e;
         }
     }

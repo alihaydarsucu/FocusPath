@@ -24,7 +24,8 @@ struct AppEntry {
                          // and macOS the shortcut or bundle path
     QString wmClass;     // StartupWMClass=
     QString exec;        // basename of the Exec= program
-    QString dir;         // directory the entry came from (for relative icons)
+    QString dir;         // directory the entry came from (for relative icons);
+                         // on Windows the folder of the .exe
 };
 
 class AppCatalog {
@@ -45,6 +46,12 @@ public:
 
     /// Display name for a tracker identity, falling back to the raw value.
     QString displayName(const QString &appId, const QString &wmClass) const;
+
+    /// The app installed in the closest folder above an executable no entry
+    /// names itself: Steam draws its window from
+    /// Steam/bin/cef/.../steamwebhelper.exe, Discord from Discord/app-1.2/.
+    /// Null when nothing, or more than one app, is installed there.
+    static const AppEntry *ownerOf(const QList<AppEntry> &apps, const QString &exePath);
 
     static QString normalize(QString value);
 

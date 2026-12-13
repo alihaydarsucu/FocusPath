@@ -111,9 +111,20 @@ FocusInfo WindowsFocusSource::current()
             exe = QFileInfo(process.exePath).fileName().toLower();
         }
     }
-    // The lock screen is a regular process on Windows 10 and 11.
-    if (exe == QLatin1String("lockapp.exe"))
-        return {};
+    // The lock screen, Start menu and search are regular processes on Windows
+    // 10 and 11. Like the overview on Linux, they are no app's window.
+    for (const char *shell : {"lockapp.exe", "startmenuexperiencehost.exe", "searchhost.exe",
+                              "shellexperiencehost.exe"})
+        if (exe == QLatin1String(shell))
+            return {};
+    // Explorer also owns the desktop, the taskbar and the Alt+Tab switcher;
+    // only its folder windows are the app.
+    if (exe == QLatin1String("explorer.exe")) {
+        wchar_t windowClass[64];
+        const int length = GetClassNameW(window, windowClass, int(std::size(windowClass)));
+        if (QString::fromWCharArray(windowClass, length) != QLatin1String("CabinetWClass"))
+            return {};
+    }
 
     wchar_t title[512];
     const int titleLength = GetWindowTextW(window, title, int(std::size(title)));
@@ -122,8 +133,13 @@ FocusInfo WindowsFocusSource::current()
     info.appId = exe;                                  // "chrome.exe"
     info.wmClass = QFileInfo(exe).completeBaseName();  // "chrome"
     info.title = QString::fromWCharArray(title, titleLength);
-    const QString catalogName = AppCatalog::instance().displayName(info.appId, QString());
-    info.appName = catalogName != info.appId ? catalogName
+    const AppCatalog &catalog = AppCatalog::instance();
+    const AppEntry *app = catalog.find(info.appId);
+    if (!app && (app = AppCatalog::ownerOf(catalog.apps(), process.exePath))) {
+        info.appId = app->id;
+        info.wmClass = app->wmClass;
+    }
+    info.appName = app ? app->name
                    : !process.description.isEmpty() ? process.description
                                                      : info.wmClass;
     return info;

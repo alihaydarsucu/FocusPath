@@ -221,6 +221,25 @@ const AppEntry *AppCatalog::find(const QString &nameOrId) const
     return it == m_byKey.cend() ? nullptr : &m_all.at(*it);
 }
 
+const AppEntry *AppCatalog::ownerOf(const QList<AppEntry> &apps, const QString &exePath)
+{
+    const QString path = QString(exePath).replace('\\', '/').toLower();
+    // Windows' own tools share folders, and Steam games are apps of their own.
+    if (path.contains(QLatin1String(":/windows/")) || path.contains(QLatin1String("/steamapps/")))
+        return nullptr;
+
+    const AppEntry *owner = nullptr;
+    qsizetype best = 0;
+    for (const AppEntry &app : apps) {
+        const QString dir = app.dir.toLower() + '/';
+        if (dir.size() < best || !path.startsWith(dir))
+            continue;
+        owner = dir.size() == best ? nullptr : &app;
+        best = dir.size();
+    }
+    return owner;
+}
+
 QString AppCatalog::displayName(const QString &appId, const QString &wmClass) const
 {
     for (const QString &key : {appId, wmClass}) {
