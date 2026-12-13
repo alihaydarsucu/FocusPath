@@ -87,6 +87,9 @@ HeaderBar::HeaderBar(QWidget *parent)
     actionLayout->setSpacing(6);
     layout->addLayout(actionLayout);
 
+    if (Theme::nativeFrame)
+        return; // the system title bar has the window controls
+
     layout->addSpacing(6);
 
     auto *minBtn = new WindowControlButton("window-minimize-symbolic", this);

@@ -18,7 +18,7 @@ Sidebar::Sidebar(QWidget *parent)
     layout->setSpacing(4);
 
     // Brand --------------------------------------------------------------
-    auto *brandRow = new QWidget(this);
+    brandRow = new QWidget(this);
     auto *brandLayout = new QHBoxLayout(brandRow);
     brandLayout->setContentsMargins(6, 4, 6, 10);
     brandLayout->setSpacing(10);
@@ -83,6 +83,25 @@ QPushButton *Sidebar::makeNavButton(const QString &icon, const QString &text, in
     });
 
     return button;
+}
+
+void Sidebar::setCompact(bool compact)
+{
+    if (compact == m_compact)
+        return;
+    m_compact = compact;
+    setFixedWidth(compact ? Theme::Metrics::sidebarCompactWidth : Theme::Metrics::sidebarWidth);
+    brandRow->setVisible(!compact);
+    for (QPushButton *b : buttons + QVector<QPushButton *>{aboutButton}) {
+        if (compact) {
+            b->setAccessibleName(b->text());
+            b->setToolTip(b->text());
+            b->setText(QString());
+        } else {
+            b->setText(b->accessibleName());
+            b->setToolTip(QString());
+        }
+    }
 }
 
 void Sidebar::clearSelection()

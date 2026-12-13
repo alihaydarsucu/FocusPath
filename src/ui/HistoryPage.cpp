@@ -162,6 +162,7 @@ void HistoryPage::setupUI() {
     mainLayout->addWidget(sessionsTitle);
 
     scrollArea = new QScrollArea();
+    scrollArea->setMinimumHeight(180); // two sessions; the page scrolls in short windows
     scrollArea->setWidgetResizable(true);
     scrollArea->setFrameShape(QFrame::NoFrame);
     scrollArea->setHorizontalScrollBarPolicy(Qt::ScrollBarAlwaysOff);

@@ -13,6 +13,7 @@
 #include <QColor>
 #include <QFont>
 #include <QFontDatabase>
+#include <QScrollArea>
 #include <QString>
 #include <QStringList>
 #include <QStyle>
@@ -64,6 +65,17 @@ inline void setVariant(QWidget *w, const char *variant)
     w->style()->polish(w);
 }
 
+/// Wraps a page so it scrolls, instead of squeezing, in a short window.
+inline QScrollArea *scrollable(QWidget *page)
+{
+    auto *scroll = new QScrollArea;
+    scroll->setWidgetResizable(true);
+    scroll->setFrameShape(QFrame::NoFrame);
+    scroll->setHorizontalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
+    scroll->setWidget(page);
+    return scroll;
+}
+
 // Hex helpers for QSS strings.
 inline QString hex(const QColor &c) { return c.name(QColor::HexRgb); }
 inline QString rgba(const QColor &c, double a) {
@@ -75,12 +87,22 @@ inline QString rgba(const QColor &c, double a) {
 // ---------------------------------------------------------------------------
 // Metrics
 // ---------------------------------------------------------------------------
+// Windows and macOS draw the title bar, so their own move, resize and tiling
+// (Snap Layouts, macOS window tiling) work. Linux keeps the GNOME-style frame.
+#if defined(Q_OS_WIN) || defined(Q_OS_MACOS)
+inline constexpr bool nativeFrame = true;
+#else
+inline constexpr bool nativeFrame = false;
+#endif
+
 namespace Metrics {
 inline constexpr int radius       = 12; // cards / popovers
 inline constexpr int radiusSmall  = 8;  // buttons / inputs / nav items
 inline constexpr int radiusWindow = 12; // outer window corner
 inline constexpr int spacing      = 12;
 inline constexpr int sidebarWidth = 232;
+inline constexpr int sidebarCompactWidth = 60;
+inline constexpr int compactBelow = 900; // window width where the sidebar shrinks
 inline constexpr int headerHeight = 48;
 } // namespace Metrics
 
@@ -257,7 +279,8 @@ inline QString appStyleSheet()
         "QSpinBox:focus, QDoubleSpinBox:focus, QComboBox:focus {"
         "  border:1px solid %4;"
         "}"
-        "QComboBox::drop-down { border:none; width:22px; }"
+        "QComboBox::drop-down { border:none; width:26px; }"
+        "QComboBox::down-arrow { image:url(:/icons/symbolic/pan-down-symbolic.svg); width:12px; height:12px; }"
         "QComboBox QAbstractItemView {"
         "  background:%1; border:1px solid %2; border-radius:8px; padding:4px; outline:0;"
         "}"
@@ -352,6 +375,11 @@ inline QString appStyleSheet()
         "  margin:-7px 0; border-radius:9px;"
         "}"
     ).arg(rgba(QColor(0,0,0), 0.10), A, View);
+
+    // The system rounds and outlines its own window frame.
+    if (nativeFrame)
+        qss += "QFrame#Root { border:none; border-radius:0; }"
+               "QWidget#HeaderBar, QWidget#Sidebar, QStackedWidget#ContentArea { border-radius:0; }";
 
     return qss;
 }

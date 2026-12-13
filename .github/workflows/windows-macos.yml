@@ -33,8 +33,10 @@ jobs:
       - name: Build
         shell: pwsh
         run: |
-          cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release
+          cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DFOCUSPATH_BUILD_CHECKS=ON
           cmake --build build --parallel
+          build/focuspath_app_owner_check.exe
+          if ($LASTEXITCODE) { throw "app_owner_check failed" }
 
       - name: Package
         shell: pwsh

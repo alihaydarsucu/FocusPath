@@ -2,7 +2,8 @@
 
 // GNOME-style header bar (client-side decoration title bar).
 // Holds the section title/subtitle, optional page actions and the window
-// controls on the right. Dragging the empty area moves the window.
+// controls on the right (Linux only; Windows and macOS have their own title
+// bar above it). Dragging the empty area moves the window.
 
 #include <QWidget>
 

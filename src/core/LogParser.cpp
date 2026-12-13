@@ -69,6 +69,13 @@ void LogParser::parseFile(const std::string &filename)
         if (e.windowClass == "unknown" && e.appId.empty())
             e.windowClass.clear(); // legacy X11 placeholder for "no window"
 
+        // FocusPath 0.3.0 logged Steam's window under its helper program.
+        if (e.appId == "steamwebhelper.exe") {
+            e.appId = "steam.exe";
+            e.windowClass = "steam";
+            e.appName = "Steam";
+        }
+
         if (e.isAway()) {
             away += e.durationMs;
         } else {

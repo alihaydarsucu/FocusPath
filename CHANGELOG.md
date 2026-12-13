@@ -4,6 +4,33 @@ All notable changes to FocusPath are listed here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and versions follow
 [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Added
+- Windows: Microsoft Store and built-in apps (Notepad, Terminal, Settings,
+  WhatsApp...) are in the app list and count as on task when allowed.
+
+### Changed
+- **Windows and macOS use the system's window frame.** Dragging to the top or
+  a screen edge, Snap Layouts, macOS window tiling and the standard window
+  buttons (top left on macOS) now work.
+- The window can be as small as 640x400 (was 1000x640), so it fits half or a
+  quarter of a laptop screen. Below 900 px the sidebar shows only icons, and
+  pages scroll when the window is short.
+
+### Fixed
+- Windows: apps that draw their window from a helper program count as the app
+  you picked. Steam was recorded as "Steam Client WebHelper" and off task;
+  reports of those sessions are corrected too.
+- Windows: Discord, Slack and other apps that start through `Update.exe` are all
+  listed, not just the first one found.
+- Windows: the Alt+Tab switcher, taskbar, desktop, Start menu and search no
+  longer count as off-task time, and File Explorer is no longer named after
+  another Start menu shortcut ("Windows Software Development Kit").
+- macOS: Safari is listed among the installed apps and shows its icon.
+- Drop-down lists show their arrow.
+- The resize cursor no longer sticks after the pointer leaves the window edge.
+
 ## [0.3.0] - 2026-12-06
 
 FocusPath on Windows and macOS.

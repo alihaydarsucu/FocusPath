@@ -49,6 +49,7 @@ private:
     InputWindow *input;
     OutputWindow *output;
     OnboardingPage *onboarding{};
+    QWidget *onboardingScroll{};
     SystemController* controller;
     std::unique_ptr<Workflow> session; // the running (or last) session record
     QDateTime sessionStartedAt;

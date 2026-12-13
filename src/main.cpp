@@ -10,6 +10,7 @@
 #include <functional>
 #include <QIcon>
 #include <QPointer>
+#include <QStyleHints>
 #include <QTimer>
 
 int main(int argc, char *argv[])
@@ -28,6 +29,11 @@ int main(int argc, char *argv[])
     // Apply the FocusPath design system (fonts + global stylesheet).
     IconProvider::configure();
     Theme::apply(&a);
+#if QT_VERSION >= QT_VERSION_CHECK(6, 8, 0)
+    // The design is light only; keep the system title bar light with it.
+    if (Theme::nativeFrame)
+        a.styleHints()->setColorScheme(Qt::ColorScheme::Light);
+#endif
 
     Language::apply(Language::current());
 

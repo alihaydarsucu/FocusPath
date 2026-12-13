@@ -135,11 +135,12 @@ void FocusHeatmap::paintEvent(QPaintEvent *)
         }
     }
 
-    // Hour axis; thin out labels when cells get narrow.
+    // Hour axis; thin out labels when cells get narrow. The first and last are
+    // pushed in by half a label to stay inside the widget.
     p.setFont(small);
     p.setPen(Theme::textMuted());
     const int labelW = fm.horizontalAdvance("00:00") + 8;
-    const int every = qMax(1, int(std::ceil(labelW / (g.cellW + kGap))));
+    const int every = qMax(1, int(std::ceil(1.5 * labelW / (g.cellW + kGap))));
     for (int h = 0; h <= g.hours; h += every) {
         const double x = g.grid.left() + h * (g.cellW + kGap) - (h == g.hours ? kGap : 0);
         const QString t = QString("%1:00").arg(g.firstHour + h, 2, 10, QChar('0'));

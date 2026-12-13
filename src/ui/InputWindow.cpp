@@ -1,6 +1,7 @@
 #include "InputWindow.h"
 
 #include "Sidebar.h"
+#include "Theme.h"
 #include "DashboardPage.h"
 #include "WorkflowSetupPage.h"
 #include "HistoryPage.h"
@@ -23,6 +24,12 @@ const char *kSectionSubtitles[] = {
 };
 } // namespace
 
+void InputWindow::resizeEvent(QResizeEvent *event)
+{
+    QWidget::resizeEvent(event);
+    sidebar->setCompact(width() < Theme::Metrics::compactBelow);
+}
+
 InputWindow::InputWindow(QWidget *parent) : QWidget(parent)
 {
     qDebug() << "[InputWindow] Initializing";
@@ -42,8 +49,8 @@ InputWindow::InputWindow(QWidget *parent) : QWidget(parent)
     auto *templatesPage  = new TemplatesPage(this);
 
     stack->addWidget(dashboardPage);
-    stack->addWidget(workflowPage);
-    stack->addWidget(historyPage);
+    stack->addWidget(Theme::scrollable(workflowPage));
+    stack->addWidget(Theme::scrollable(historyPage));
     stack->addWidget(templatesPage);
     stack->setCurrentIndex(0);
 
