@@ -36,7 +36,12 @@ mkdir -p "$STAGE"
 cp -R "$APP" "$STAGE/"
 ln -s /Applications "$STAGE/Applications"
 DMG="$DIST/FocusPath-$VERSION-macos.dmg"
-hdiutil create -volname "FocusPath $VERSION" -srcfolder "$STAGE" -ov -format UDZO "$DMG"
+# hdiutil sometimes fails with "Resource busy" on CI machines; try again.
+for attempt in 1 2 3 4 5; do
+    hdiutil create -volname "FocusPath $VERSION" -srcfolder "$STAGE" -ov -format UDZO "$DMG" && break
+    [ "$attempt" -lt 5 ] || exit 1
+    sleep 5
+done
 rm -rf "$STAGE"
 (cd "$DIST" && shasum -a 256 "$(basename "$DMG")" > "$(basename "$DMG").sha256")
 echo "Built $DMG"
