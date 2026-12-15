@@ -10,11 +10,8 @@ on:
     paths: ["website/**", ".github/workflows/pages.yml", ".github/scripts/site_data.py"]
   release:
     types: [published]
-  # Releases published by CI with GITHUB_TOKEN don't fire "release"; the
-  # package workflows finishing on a v* tag does, after they upload their files.
-  workflow_run:
-    workflows: ["Linux packages", "Windows and macOS"]
-    types: [completed]
+  # Nothing CI does with GITHUB_TOKEN fires "release" or "workflow_run", so the
+  # package workflows start this one themselves after uploading a release.
   workflow_dispatch:
 
 permissions:
@@ -24,12 +21,6 @@ permissions:
 
 jobs:
   build:
-    # The package workflows also run on every branch and pull request; only a
-    # successful run on a release tag is a reason to redeploy.
-    if: >-
-      github.event_name != 'workflow_run' ||
-      (github.event.workflow_run.conclusion == 'success' &&
-       startsWith(github.event.workflow_run.head_branch, 'v'))
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4

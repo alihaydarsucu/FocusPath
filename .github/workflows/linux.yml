@@ -67,3 +67,17 @@ jobs:
             build-deb/focuspath_*.deb
             build-deb/focuspath_*.deb.sha256
           body_path: packaging/release-notes.md
+
+  # The site lists a release once every platform's files are there, so both
+  # package workflows do this and the last one to finish updates it.
+  website:
+    needs: linux
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    permissions:
+      actions: write
+    steps:
+      - run: gh workflow run pages.yml --ref main
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
