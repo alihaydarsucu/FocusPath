@@ -26,20 +26,15 @@ int main(int argc, char *argv[])
 
     DesktopIntegration::refreshIfMoved();
 
-    // Apply the FocusPath design system (fonts + global stylesheet).
+    // Apply the FocusPath design system (fonts + colors + saved light/dark mode).
     IconProvider::configure();
     Theme::apply(&a);
-#if QT_VERSION >= QT_VERSION_CHECK(6, 8, 0)
-    // The design is light only; keep the system title bar light with it.
-    if (Theme::nativeFrame)
-        a.styleHints()->setColorScheme(Qt::ColorScheme::Light);
-#endif
 
     Language::apply(Language::current());
 
-    // Switching language rebuilds the window, so every page is created again
-    // with the new translator installed. The old window goes first: it owns
-    // the focus tracker, and only one should run at a time.
+    // Switching language or appearance rebuilds the window, so every page is
+    // created again with the new translator and palette. The old window goes
+    // first: it owns the focus tracker, and only one should run at a time.
     QPointer<MainWindow> window;
     std::function<void(int)> open = [&](int onboardingStep) {
         QRect geometry;
@@ -58,6 +53,13 @@ int main(int argc, char *argv[])
                              // Queued: the request comes from inside the old
                              // window's own event handler.
                              QTimer::singleShot(0, &a, [&, step] { open(step); });
+                         });
+        QObject::connect(window, &MainWindow::themeChangeRequested, &a,
+                         [&](const QString &code) {
+                             const Theme::Mode mode = Theme::modeFromCode(code);
+                             Theme::saveMode(mode);
+                             Theme::setMode(&a, mode);
+                             QTimer::singleShot(0, &a, [&] { open(-1); });
                          });
         if (geometry.isValid())
             window->setGeometry(geometry);

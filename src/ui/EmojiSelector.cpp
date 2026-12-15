@@ -21,12 +21,12 @@ QString emojiTileStyle(bool selected)
     const QString font = QString("font-family:%1; font-size:30px;").arg(Theme::emojiFamilies());
     if (selected) {
         return QString("QPushButton { background:%1; border:2px solid %2; border-radius:8px; %3 }")
-            .arg(Theme::hex(Theme::accentSoft()), Theme::hex(Theme::accent()), font);
+            .arg(Theme::hex(Theme::accentSoft()), Theme::hex(Theme::accentText()), font);
     }
-    return QString("QPushButton { background:rgba(0,0,0,0.03); border:1px solid %1;"
-                   "  border-radius:8px; %2 }"
-                   "QPushButton:hover { background:rgba(0,0,0,0.07); }")
-        .arg(Theme::hex(Theme::border()), font);
+    return QString("QPushButton { background:%1; border:1px solid %2;"
+                   "  border-radius:8px; %3 }"
+                   "QPushButton:hover { background:%4; }")
+        .arg(Theme::overlayRgba(0.03), Theme::hex(Theme::border()), font, Theme::overlayRgba(0.07));
 }
 
 } // namespace

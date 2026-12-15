@@ -34,10 +34,10 @@ QColor ReportFormat::colorFor(SessionSegment::Kind kind)
 {
     switch (kind) {
     case SessionSegment::OnTask:  return Theme::focus();   // on task = the logo green
-    case SessionSegment::OffTask: return QColor(0xe0, 0x6c, 0x2e); // warm orange, distinct from accent
+    case SessionSegment::OffTask: return Theme::offTask(); // warm orange, distinct from accent
     case SessionSegment::Away:    break;
     }
-    return QColor(0xd9, 0xd8, 0xd6);
+    return Theme::away();
 }
 
 // ---------------------------------------------------------------- activity grid
@@ -160,7 +160,7 @@ void ActivityGrid::paintEvent(QPaintEvent *)
     const QFontMetrics fm(small);
     const QColor on = Theme::focus();
     const QColor off = ReportFormat::colorFor(SessionSegment::OffTask);
-    const QColor empty(0, 0, 0, 12);
+    const QColor empty = Theme::overlayColor(0.05);
 
     for (int r = 0; r < m_rows.size(); ++r) {
         const Row &row = m_rows[r];
@@ -362,7 +362,7 @@ void AppUsageBars::paintEvent(QPaintEvent *)
 
         const QRectF track(nameW + 8, y + kRowHeight / 2.0 - 5, barMaxW, 10);
         p.setPen(Qt::NoPen);
-        p.setBrush(QColor(0, 0, 0, 14));
+        p.setBrush(Theme::shadowColor(14));
         p.drawRoundedRect(track, 5, 5);
         const double w = qMax(6.0, barMaxW * double(r.ms) / double(maxMs));
         p.setBrush(r.allowed ? Theme::focus() : ReportFormat::colorFor(SessionSegment::OffTask));

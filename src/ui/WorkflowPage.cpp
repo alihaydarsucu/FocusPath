@@ -223,7 +223,7 @@ void WorkflowPage::updateFocusRow(const FocusInfo &info, bool onTask)
     } else {
         const QString app = !info.appName.isEmpty() ? info.appName : info.wmClass;
         const bool self = app.compare("FocusPath", Qt::CaseInsensitive) == 0;
-        dot = self ? Theme::accent() : onTask ? Theme::success() : Theme::warning();
+        dot = self ? Theme::accentText() : onTask ? Theme::success() : Theme::warning();
         text = self ? QString("FocusPath") : onTask ? tr("On task · %1").arg(app)
                                                     : tr("Off task · %1").arg(app);
         detail = info.title;

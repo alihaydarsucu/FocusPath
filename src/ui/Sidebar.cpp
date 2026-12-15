@@ -3,8 +3,29 @@
 #include "IconProvider.h"
 
 #include <QLabel>
+#include <QPainter>
 #include <QPushButton>
+#include <QSvgRenderer>
 #include <QVBoxLayout>
+
+namespace {
+
+/// Renders the light-on-dark wordmark at the given height, keeping its aspect.
+QPixmap darkWordmark(int height)
+{
+    QSvgRenderer renderer(QStringLiteral(":/pictures/FocusPath-dark.svg"));
+    const QSize def = renderer.defaultSize();
+    if (!renderer.isValid() || def.isEmpty())
+        return {};
+    const int width = qRound(height * double(def.width()) / def.height());
+    QPixmap pm(width, height);
+    pm.fill(Qt::transparent);
+    QPainter p(&pm);
+    renderer.render(&p, QRectF(0, 0, width, height));
+    return pm;
+}
+
+} // namespace
 
 Sidebar::Sidebar(QWidget *parent)
     : QWidget(parent)
@@ -24,9 +45,12 @@ Sidebar::Sidebar(QWidget *parent)
     brandLayout->setSpacing(10);
 
     auto *logo = new QLabel(brandRow);
-    QPixmap logoPix(":/pictures/FocusPath.png");
+    // The navy wordmark disappears on the dark sidebar; use the light variant.
+    QPixmap logoPix = Theme::isDark() ? darkWordmark(26)
+                                      : QPixmap(":/pictures/FocusPath.png");
     if (!logoPix.isNull())
-        logo->setPixmap(logoPix.scaledToHeight(26, Qt::SmoothTransformation));
+        logo->setPixmap(Theme::isDark() ? logoPix
+                                        : logoPix.scaledToHeight(26, Qt::SmoothTransformation));
 
     auto *brandName = new QLabel("FocusPath", brandRow);
     brandName->setObjectName("SidebarBrand");
@@ -73,7 +97,7 @@ QPushButton *Sidebar::makeNavButton(const QString &icon, const QString &text, in
     button->setCursor(Qt::PointingHandCursor);
     button->setText(text);
     button->setIcon(IconProvider::toggleIcon(icon, Theme::textSecondary(),
-                                             Theme::accent(), 17));
+                                             Theme::accentText(), 17));
     button->setIconSize(QSize(17, 17));
     button->setMinimumHeight(36);
 

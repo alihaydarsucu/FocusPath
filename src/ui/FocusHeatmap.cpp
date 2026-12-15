@@ -76,7 +76,7 @@ QColor FocusHeatmap::colorFor(const Cell &c) const
 {
     const qint64 total = c.onMs + c.offMs;
     if (total <= 0)
-        return QColor(0, 0, 0, 12);
+        return Theme::overlayColor(0.05);
     // Diverging scale: all on task is green, all off task is orange, and an
     // even mix fades toward neutral instead of blending into brown.
     const double r = double(c.offMs) / double(total);
@@ -85,7 +85,7 @@ QColor FocusHeatmap::colorFor(const Cell &c) const
     // A few minutes reads as a tint, a full hour as the solid color.
     const double volume = 0.28 + 0.72 * qMin(1.0, double(total) / double(kHourMs));
     const double strength = volume * purity;
-    return mix(QColor(Qt::white), hue, strength);
+    return mix(Theme::cardBg(), hue, strength);
 }
 
 void FocusHeatmap::paintEvent(QPaintEvent *)
@@ -105,7 +105,7 @@ void FocusHeatmap::paintEvent(QPaintEvent *)
         const QRectF bar(width() - w, 4, w, 6);
         QLinearGradient grad(bar.topLeft(), bar.topRight());
         grad.setColorAt(0, Theme::focus());
-        grad.setColorAt(0.5, QColor(0xe4, 0xe2, 0xdf));
+        grad.setColorAt(0.5, Theme::heatNeutral());
         grad.setColorAt(1, ReportFormat::colorFor(SessionSegment::OffTask));
         p.setPen(Qt::NoPen);
         p.setBrush(grad);

@@ -48,6 +48,26 @@
         <translation>Devam eden oturum bitince değiştirilebilir.</translation>
     </message>
     <message>
+        <source>Appearance</source>
+        <translation>Görünüm</translation>
+    </message>
+    <message>
+        <source>FocusPath reopens this window with the new look.</source>
+        <translation>FocusPath bu pencereyi yeni görünümle yeniden açar.</translation>
+    </message>
+    <message>
+        <source>System</source>
+        <translation>Sistem</translation>
+    </message>
+    <message>
+        <source>Light</source>
+        <translation>Açık</translation>
+    </message>
+    <message>
+        <source>Dark</source>
+        <translation>Koyu</translation>
+    </message>
+    <message>
         <source>Show welcome tour</source>
         <translation>Tanıtımı yeniden göster</translation>
     </message>

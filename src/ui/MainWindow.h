@@ -27,6 +27,9 @@ signals:
     /// Ask main() to rebuild the window in another language. `onboardingStep`
     /// is where the tour should resume, or -1 for the dashboard.
     void languageChangeRequested(const QString &code, int onboardingStep);
+    /// Ask main() to rebuild the window with another appearance mode
+    /// ("system", "light" or "dark").
+    void themeChangeRequested(const QString &code);
 
 public slots:
     /// Starts a new focus session from a plan, template or past session.

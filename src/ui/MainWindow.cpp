@@ -158,13 +158,18 @@ void MainWindow::showAbout()
     AboutDialog dialog(!controller->isRunning(), this);
     connect(&dialog, &AboutDialog::tourRequested, this, [this] { showOnboarding(); });
     QString language;
+    QString theme;
     connect(&dialog, &AboutDialog::languageChosen, this,
             [&language](const QString &code) { language = code; });
+    connect(&dialog, &AboutDialog::themeChosen, this,
+            [&theme](const QString &code) { theme = code; });
     dialog.exec();
     // Rebuild after the dialog is gone, so it isn't destroyed with its parent
     // while still on the stack.
     if (!language.isEmpty())
         emit languageChangeRequested(language, -1);
+    if (!theme.isEmpty())
+        emit themeChangeRequested(theme);
 }
 
 Qt::Edges MainWindow::edgesAt(const QPoint &pos) const

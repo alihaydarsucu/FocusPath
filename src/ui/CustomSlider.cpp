@@ -42,7 +42,7 @@ void CustomSlider::paintEvent(QPaintEvent *)
 
     // Unfilled track.
     painter.setPen(Qt::NoPen);
-    painter.setBrush(QColor(0, 0, 0, 26));
+    painter.setBrush(Theme::overlayColor(0.10));
     painter.drawRoundedRect(QRect(trackLeft, trackY, trackWidth, trackThickness),
                             trackThickness / 2.0, trackThickness / 2.0);
 
@@ -54,12 +54,12 @@ void CustomSlider::paintEvent(QPaintEvent *)
 
     // Handle.
     const QPointF center(handleX, grooveRect.center().y());
-    painter.setBrush(QColor(0, 0, 0, 30));
+    painter.setBrush(Theme::shadowColor(30));
     painter.setPen(Qt::NoPen);
     painter.drawEllipse(center + QPointF(0, 1), handleDiameter / 2.0 + 1,
                         handleDiameter / 2.0 + 1);
 
-    painter.setBrush(QColor(255, 255, 255));
-    painter.setPen(QPen(Theme::accent(), 2));
+    painter.setBrush(Theme::handleBg());
+    painter.setPen(QPen(Theme::accentText(), 2));
     painter.drawEllipse(center, handleDiameter / 2.0, handleDiameter / 2.0);
 }

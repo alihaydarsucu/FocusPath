@@ -55,7 +55,7 @@ QLabel *note(const QString &text)
 /// muted while something is still pending.
 void setStatus(QLabel *label, bool ok, const QString &text)
 {
-    const QColor c = ok ? Theme::focusStrong() : Theme::textSecondary();
+    const QColor c = ok ? Theme::focusText() : Theme::textSecondary();
     const QString icon = ok ? "object-select-symbolic" : "dialog-information-symbolic";
     label->setText(QString("<span style='color:%1; font-weight:600;'>%2</span>")
                        .arg(Theme::hex(c), text.toHtmlEscaped()));
@@ -87,18 +87,19 @@ QWidget *privacyRow(const QString &title, const QString &text)
     auto *box = new QFrame;
     box->setObjectName("PrivacyBox");
     box->setStyleSheet(QString("#PrivacyBox { background:%1; border-radius:10px; }")
-                           .arg(Theme::rgba(Theme::focusStrong(), 0.08)));
+                           .arg(Theme::isDark() ? Theme::rgba(Theme::focus(), 0.14)
+                                                : Theme::rgba(Theme::focusStrong(), 0.08)));
     auto *l = new QHBoxLayout(box);
     l->setContentsMargins(14, 12, 14, 12);
     l->setSpacing(12);
     auto *icon = new QLabel;
-    icon->setPixmap(IconProvider::tintedPixmap("security-high-symbolic", Theme::focusStrong(), 20));
+    icon->setPixmap(IconProvider::tintedPixmap("security-high-symbolic", Theme::focusText(), 20));
     icon->setFixedSize(20, 20);
     l->addWidget(icon, 0, Qt::AlignTop);
     auto *texts = new QVBoxLayout;
     texts->setSpacing(2);
     auto *t = new QLabel(title);
-    t->setStyleSheet(QString("font-weight:600; color:%1;").arg(Theme::hex(Theme::focusStrong())));
+    t->setStyleSheet(QString("font-weight:600; color:%1;").arg(Theme::hex(Theme::focusText())));
     auto *b = new QLabel(text);
     b->setWordWrap(true);
     b->setProperty("role", "dim");
@@ -366,8 +367,8 @@ void OnboardingPage::goTo(int index)
     stepLabel->setText(QString(tr("Step %1 of %2")).arg(index + 1).arg(steps->count()));
     for (int i = 0; i < dots.size(); ++i)
         dots[i]->setStyleSheet(QString("background:%1; border-radius:2px;")
-                                   .arg(i <= index ? Theme::hex(Theme::accent())
-                                                   : Theme::rgba(QColor(0, 0, 0), 0.10)));
+                                   .arg(i <= index ? Theme::hex(Theme::accentText())
+                                                   : Theme::overlayRgba(0.10)));
     backBtn->setVisible(index > 0);
 
     skipBtn->setVisible(last);

@@ -232,7 +232,7 @@ void WorkflowSetupPage::setupAppSetupPage()
 
     QLabel *infoIcon = new QLabel();
     infoIcon->setPixmap(IconProvider::tintedPixmap("dialog-information-symbolic",
-                                                   Theme::accent(), 16));
+                                                   Theme::accentText(), 16));
 
     QLabel *infoLabel = new QLabel(tr("FocusPath monitors your active window. Time spent "
                                       "outside the allowed apps is recorded as distraction time."));
@@ -267,7 +267,7 @@ void WorkflowSetupPage::setupDurationSetupPage()
     timeLabel = new QLabel("45m");
     timeLabel->setStyleSheet(
         QString("font-size:22px; font-weight:600; color:%1;")
-            .arg(Theme::hex(Theme::accent())));
+            .arg(Theme::hex(Theme::accentText())));
     durationHeader->addWidget(durationLabel);
     durationHeader->addStretch();
     durationHeader->addWidget(timeLabel);
@@ -404,7 +404,7 @@ void WorkflowSetupPage::loadLinuxApps()
         auto *addButton = new QPushButton(tr("Add"));
         addButton->setProperty("variant", "flat");
         addButton->setCursor(Qt::PointingHandCursor);
-        addButton->setIcon(IconProvider::tintedIcon("list-add-symbolic", Theme::accent(), 14));
+        addButton->setIcon(IconProvider::tintedIcon("list-add-symbolic", Theme::accentText(), 14));
         addButton->setIconSize(QSize(14, 14));
         const QString appName = app.name;
         connect(addButton, &QPushButton::clicked, this, [this, appName]() { onAppAddClicked(appName); });
@@ -448,7 +448,7 @@ void WorkflowSetupPage::onAppRemoveClicked(const QString &appName)
 
 void WorkflowSetupPage::updateAddButtons()
 {
-    const QIcon addIcon = IconProvider::tintedIcon("list-add-symbolic", Theme::accent(), 14);
+    const QIcon addIcon = IconProvider::tintedIcon("list-add-symbolic", Theme::accentText(), 14);
     const QIcon addedIcon = IconProvider::tintedIcon("object-select-symbolic", Theme::textMuted(), 14);
     for (auto it = addButtons.constBegin(); it != addButtons.constEnd(); ++it) {
         QPushButton *button = it.value();
@@ -509,7 +509,7 @@ void WorkflowSetupPage::updateSelectedAppsList()
         removeButton->setProperty("variant", "flat");
         removeButton->setCursor(Qt::PointingHandCursor);
         removeButton->setIcon(IconProvider::tintedIcon("window-close-symbolic",
-                                                       Theme::destructive(), 14));
+                                                       Theme::destructiveText(), 14));
         removeButton->setIconSize(QSize(14, 14));
         connect(removeButton, &QPushButton::clicked, this, [this, appName]() {
             onAppRemoveClicked(appName);
