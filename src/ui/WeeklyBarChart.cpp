@@ -40,7 +40,7 @@ void WeeklyBarChart::paintEvent(QPaintEvent *)
     const int chartHeight = chartBottom - chartTop;
 
     const double maxValue = std::max(1.0, *std::max_element(m_values.constBegin(), m_values.constEnd()));
-    const QColor barColor = Theme::accent();
+    const QColor barColor = Theme::accentText();
 
     const double slot = double(width()) / n;
     const double barWidth = std::min(28.0, slot * 0.55);

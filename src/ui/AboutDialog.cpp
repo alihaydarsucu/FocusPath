@@ -160,6 +160,31 @@ AboutDialog::AboutDialog(bool canChangeLanguage, QWidget *parent)
     const int languageRow = grid->rowCount();
     grid->addLayout(languageBox, languageRow, 0, 1, 2);
     grid->addWidget(language, languageRow, 2, Qt::AlignVCenter);
+
+    auto *themeTitle = new QLabel(tr("Appearance"));
+    themeTitle->setStyleSheet("font-weight:600;");
+    auto *themeNote = dim(canChangeLanguage ? tr("FocusPath reopens this window with the new look.")
+                                            : tr("Available after the current session ends."));
+    auto *theme = new QComboBox;
+    theme->addItem(tr("System"), Theme::modeCode(Theme::Mode::System));
+    theme->addItem(tr("Light"), Theme::modeCode(Theme::Mode::Light));
+    theme->addItem(tr("Dark"), Theme::modeCode(Theme::Mode::Dark));
+    theme->setCurrentIndex(theme->findData(Theme::modeCode(Theme::mode())));
+    theme->setEnabled(canChangeLanguage);
+    connect(theme, &QComboBox::activated, this, [this, theme] {
+        const QString code = theme->currentData().toString();
+        if (code == Theme::modeCode(Theme::mode()))
+            return;
+        emit themeChosen(code);
+        accept();
+    });
+    auto *themeBox = new QVBoxLayout;
+    themeBox->setSpacing(2);
+    themeBox->addWidget(themeTitle);
+    themeBox->addWidget(themeNote);
+    const int themeRow = grid->rowCount();
+    grid->addLayout(themeBox, themeRow, 0, 1, 2);
+    grid->addWidget(theme, themeRow, 2, Qt::AlignVCenter);
     root->addWidget(details);
     root->addSpacing(18);
 

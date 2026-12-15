@@ -144,7 +144,7 @@ void HistoryPage::setupUI() {
     historyMenuButton->setStyleSheet("QPushButton::menu-indicator { image:none; width:0; }");
     QMenu *historyMenu = new QMenu(historyMenuButton);
     QAction *clearAction = historyMenu->addAction(
-        IconProvider::tintedIcon("user-trash-symbolic", Theme::destructive(), 16),
+        IconProvider::tintedIcon("user-trash-symbolic", Theme::destructiveText(), 16),
         tr("Clear history…"));
     connect(clearAction, &QAction::triggered, this, &HistoryPage::onClearHistoryRequested);
     historyMenuButton->setMenu(historyMenu);

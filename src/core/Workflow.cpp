@@ -66,6 +66,10 @@ long Workflow::getDuration() const
     return duration;
 }
 
+void Workflow::setDuration(long minutes) {
+    duration = minutes;
+}
+
 void Workflow::setDate(const std::string &d) {
     date = d;
 }
@@ -92,6 +96,22 @@ long Workflow::getElapsedSeconds() const {
 
 void Workflow::setElapsedSeconds(long seconds) {
     elapsedSeconds = seconds;
+}
+
+bool Workflow::getPomodoro() const {
+    return pomodoro;
+}
+
+void Workflow::setPomodoro(bool enabled) {
+    pomodoro = enabled;
+}
+
+int Workflow::getBreakMinutes() const {
+    return breakMinutes;
+}
+
+void Workflow::setBreakMinutes(int minutes) {
+    breakMinutes = qMax(1, minutes);
 }
 
 long Workflow::sessionMinutes() const {
@@ -140,6 +160,10 @@ QJsonObject workflowToJson(const Workflow &wf) {
     }
     if (wf.getElapsedSeconds() > 0) {
         obj["elapsed"] = static_cast<qint64>(wf.getElapsedSeconds());
+    }
+    if (wf.getPomodoro()) {
+        obj["pomodoro"] = true;
+        obj["breakMinutes"] = wf.getBreakMinutes();
     }
 
     QJsonArray appsArray;
@@ -191,6 +215,8 @@ Workflow Workflow::loadWorkflowFromFile(const QString &filePath) {
     wf.setIcon(iconValue);
     wf.setLogFile(obj.value("log").toString().toStdString());
     wf.setElapsedSeconds(static_cast<long>(obj.value("elapsed").toVariant().toLongLong()));
+    wf.setPomodoro(obj.value("pomodoro").toBool(false));
+    wf.setBreakMinutes(obj.value("breakMinutes").toInt(5));
 
     QJsonArray appsArray = obj["apps"].toArray();
     for (const auto &val : appsArray) {

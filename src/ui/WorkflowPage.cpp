@@ -143,6 +143,12 @@ WorkflowPage::WorkflowPage(QWidget *parent)
     bottom->setSpacing(12);
     bottom->addWidget(statTile(tr("Focused so far"), focusedValue, this), 1);
     bottom->addWidget(statTile(tr("Off task"), offTaskValue, this), 1);
+    skipBtn = new QPushButton(tr("Skip break"), this);
+    skipBtn->setMinimumHeight(44);
+    skipBtn->setCursor(Qt::PointingHandCursor);
+    skipBtn->setVisible(false);
+    connect(skipBtn, &QPushButton::clicked, this, &WorkflowPage::skipBreak);
+    bottom->addWidget(skipBtn, 0, Qt::AlignBottom);
     auto *stopBtn = new QPushButton(tr("End session"), this);
     stopBtn->setProperty("variant", "destructive");
     stopBtn->setMinimumHeight(44);
@@ -172,11 +178,16 @@ void WorkflowPage::start(const Workflow &workflow)
     appsLabel->setText(tr("Allowed: %1").arg(apps.join(" · ")));
 
     matcher = std::make_unique<AppMatcher>(workflow.getApps());
-    totalMs = qint64(workflow.getDuration()) * 60 * 1000;
+    pomodoro = workflow.getPomodoro();
+    breakMinutes = workflow.getBreakMinutes();
+    workMs = qint64(workflow.getDuration()) * 60 * 1000;
+    workBlocksDone = 0;
+    phase = Phase::Work;
+    totalMs = workMs;
     focusedMs = offTaskMs = lastSampleMs = 0;
-    ring->setCaption(tr("of %1").arg(shortDuration(totalMs)));
     running = true;
     clock.start();
+    applyPhaseUi();
     tick();
     timer->start();
 }
@@ -186,6 +197,16 @@ void WorkflowPage::tick()
     if (!running)
         return;
     const qint64 now = clock.elapsed();
+
+    if (phase == Phase::Break) {
+        const qint64 remaining = totalMs - now;
+        ring->setTimeText(clockText(remaining));
+        ring->setProgress(totalMs > 0 ? double(now) / double(totalMs) : 1.0);
+        if (remaining <= 0)
+            beginNextWork();
+        return;
+    }
+
     const qint64 delta = now - lastSampleMs;
     lastSampleMs = now;
 
@@ -205,8 +226,68 @@ void WorkflowPage::tick()
     const qint64 remaining = totalMs - now;
     ring->setTimeText(clockText(remaining));
     ring->setProgress(totalMs > 0 ? double(now) / double(totalMs) : 1.0);
-    if (remaining <= 0)
-        finish(true);
+    if (remaining <= 0) {
+        if (pomodoro)
+            finishWorkBlock();
+        else
+            finish(true);
+    }
+}
+
+void WorkflowPage::finishWorkBlock()
+{
+    const qint64 elapsed = qMin(clock.elapsed(), totalMs);
+    ++workBlocksDone;
+    emit workBlockCompleted(elapsed / 1000);
+
+    phase = Phase::Break;
+    const bool longBreak = workBlocksDone % 4 == 0;
+    totalMs = qint64(breakMinutes) * 60 * 1000 * (longBreak ? 3 : 1);
+    clock.restart();
+    lastSampleMs = 0;
+    applyPhaseUi();
+    ring->setTimeText(clockText(totalMs));
+    ring->setProgress(0.0);
+}
+
+void WorkflowPage::beginNextWork()
+{
+    if (!running)
+        return;
+    phase = Phase::Work;
+    totalMs = workMs;
+    focusedMs = offTaskMs = lastSampleMs = 0;
+    focusedValue->setText(shortDuration(0));
+    offTaskValue->setText(shortDuration(0));
+    // Direct connection: MainWindow starts the new block's log and tracking.
+    emit nextBlockRequested();
+    clock.restart();
+    applyPhaseUi();
+    tick();
+}
+
+void WorkflowPage::skipBreak()
+{
+    if (!running || phase != Phase::Break)
+        return;
+    beginNextWork();
+}
+
+void WorkflowPage::applyPhaseUi()
+{
+    const bool onBreak = phase == Phase::Break;
+    skipBtn->setVisible(onBreak);
+    if (onBreak) {
+        const bool longBreak = totalMs > qint64(breakMinutes) * 60 * 1000;
+        ring->setCaption(longBreak ? tr("Long break") : tr("Short break"));
+        statusDot->setStyleSheet(QString("background:%1; border-radius:6px;")
+                                     .arg(Theme::hex(Theme::accentText())));
+        statusText->setText(tr("Break time"));
+        statusDetail->setText(longBreak ? tr("Step away for a longer rest")
+                                        : tr("Step away from the screen"));
+    } else {
+        ring->setCaption(tr("of %1").arg(shortDuration(workMs)));
+    }
 }
 
 void WorkflowPage::updateFocusRow(const FocusInfo &info, bool onTask)
@@ -223,7 +304,7 @@ void WorkflowPage::updateFocusRow(const FocusInfo &info, bool onTask)
     } else {
         const QString app = !info.appName.isEmpty() ? info.appName : info.wmClass;
         const bool self = app.compare("FocusPath", Qt::CaseInsensitive) == 0;
-        dot = self ? Theme::accent() : onTask ? Theme::success() : Theme::warning();
+        dot = self ? Theme::accentText() : onTask ? Theme::success() : Theme::warning();
         text = self ? QString("FocusPath") : onTask ? tr("On task · %1").arg(app)
                                                     : tr("Off task · %1").arg(app);
         detail = info.title;
@@ -240,9 +321,14 @@ void WorkflowPage::requestStop()
         return;
     QMessageBox box(this);
     box.setWindowTitle(tr("End session?"));
-    box.setText(tr("End this focus session now?"));
-    box.setInformativeText(tr("%1 left. The report will use the time tracked so far.")
-                               .arg(shortDuration(qMax<qint64>(0, totalMs - clock.elapsed()))));
+    if (pomodoro && phase == Phase::Break) {
+        box.setText(tr("End the Pomodoro run now?"));
+        box.setInformativeText(tr("The summary will include the blocks finished so far."));
+    } else {
+        box.setText(tr("End this focus session now?"));
+        box.setInformativeText(tr("%1 left. The report will use the time tracked so far.")
+                                   .arg(shortDuration(qMax<qint64>(0, totalMs - clock.elapsed()))));
+    }
     box.setIcon(QMessageBox::Question);
     QPushButton *end = box.addButton(tr("End session"), QMessageBox::DestructiveRole);
     box.addButton(tr("Keep going"), QMessageBox::RejectRole);
@@ -257,8 +343,13 @@ void WorkflowPage::finish(bool completed)
         return;
     running = false;
     timer->stop();
+    if (phase == Phase::Break) {
+        // Ending during a break: finished blocks are already saved.
+        emit sessionFinished(0, false);
+        return;
+    }
     const qint64 elapsed = qMin(clock.elapsed(), totalMs);
-    if (completed)
+    if (completed && !pomodoro)
         notify(tr("Focus session complete"),
                tr("%1 · %2 on task").arg(nameLabel->text(), shortDuration(focusedMs)));
     emit sessionFinished(elapsed / 1000, completed);

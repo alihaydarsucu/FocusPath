@@ -53,7 +53,7 @@ QWidget *legend()
         // Same rounded squares as the grid cells.
         auto *dot = new QLabel;
         dot->setFixedSize(12, 12);
-        const QString fill = it.kind == SessionSegment::Away ? QString("rgba(0,0,0,0.05)")
+        const QString fill = it.kind == SessionSegment::Away ? Theme::overlayRgba(0.05)
                                                              : Theme::hex(ReportFormat::colorFor(it.kind));
         dot->setStyleSheet(QString("background:%1; border-radius:3px;").arg(fill));
         auto *t = new QLabel(QCoreApplication::translate("ResultPage", it.text));

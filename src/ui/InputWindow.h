@@ -16,6 +16,7 @@ class InputWindow : public QWidget
 
 public:
     explicit InputWindow(QWidget *parent = nullptr);
+    bool isDashboardShown() const { return stack->currentIndex() == 0; }
 
 public slots:
     void showDashboard();

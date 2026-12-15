@@ -8,7 +8,7 @@
 #include "TrackerExtension.h"
 #include "Theme.h"
 
-#include <QCoreApplication>
+#include <QApplication>
 #include <QDir>
 #include <QEvent>
 #include <QCloseEvent>
@@ -109,6 +109,8 @@ MainWindow::MainWindow(int onboardingStep, QWidget *parent)
             [=](const QString &title, const QString &subtitle) {
                 header->setTitle(title);
                 header->setSubtitle(subtitle);
+                if (input->isDashboardShown())
+                    emit rebuildPossible();
             });
 
     connect(output, &OutputWindow::sectionChanged, this,
@@ -119,6 +121,8 @@ MainWindow::MainWindow(int onboardingStep, QWidget *parent)
 
     connect(output, &OutputWindow::sessionFinished, this,
             [this](qint64 elapsedSeconds, bool) { finishSession(elapsedSeconds); });
+    connect(output, &OutputWindow::workBlockCompleted, this, &MainWindow::onWorkBlockCompleted);
+    connect(output, &OutputWindow::nextBlockRequested, this, &MainWindow::onNextBlockRequested);
 
     connect(output, &OutputWindow::backToDashboardRequested, this, [=]() {
         input->showDashboard();
@@ -158,13 +162,30 @@ void MainWindow::showAbout()
     AboutDialog dialog(!controller->isRunning(), this);
     connect(&dialog, &AboutDialog::tourRequested, this, [this] { showOnboarding(); });
     QString language;
+    QString theme;
     connect(&dialog, &AboutDialog::languageChosen, this,
             [&language](const QString &code) { language = code; });
+    connect(&dialog, &AboutDialog::themeChosen, this,
+            [&theme](const QString &code) { theme = code; });
     dialog.exec();
     // Rebuild after the dialog is gone, so it isn't destroyed with its parent
     // while still on the stack.
     if (!language.isEmpty())
         emit languageChangeRequested(language, -1);
+    if (!theme.isEmpty())
+        emit themeChangeRequested(theme);
+    emit rebuildPossible();
+}
+
+int MainWindow::onboardingStep() const
+{
+    return stack->currentWidget() == onboardingScroll ? onboarding->currentStep() : -1;
+}
+
+bool MainWindow::canRebuild() const
+{
+    return !QApplication::activeModalWidget() && !QApplication::activePopupWidget()
+           && (onboardingStep() >= 0 || input->isDashboardShown());
 }
 
 Qt::Edges MainWindow::edgesAt(const QPoint &pos) const
@@ -255,6 +276,11 @@ void MainWindow::beginSession(const Workflow &plan)
         return;
     }
 
+    runBlocks.clear();
+    runPlan.reset();
+    if (plan.getPomodoro())
+        runPlan = std::make_unique<Workflow>(plan);
+
     session = std::make_unique<Workflow>(plan);
     session->restampAsNewSession();
 
@@ -263,6 +289,7 @@ void MainWindow::beginSession(const Workflow &plan)
         QMessageBox::warning(this, tr("Can't start session"),
                              tr("Could not create the session log:\n%1").arg(logPath));
         session.reset();
+        runPlan.reset();
         return;
     }
     sessionStartedAt = QDateTime::currentDateTime();
@@ -278,13 +305,53 @@ void MainWindow::finishSession(qint64 elapsedSeconds)
     // Stop first: this writes the final focus segment before the report reads the log.
     controller->stop();
     input->setNavigationLocked(false);
+    if (session) {
+        session->setElapsedSeconds(static_cast<long>(elapsedSeconds));
+        saveSession();
+    }
+
+    if (runPlan) {
+        if (session)
+            runBlocks.append(*session);
+        session.reset();
+        runPlan.reset();
+        output->showPomodoroSummary(runBlocks);
+        runBlocks.clear();
+    } else if (session) {
+        output->showReportForWorkflow(*session);
+    }
+    raise();
+    activateWindow();
+}
+
+void MainWindow::onWorkBlockCompleted(qint64 elapsedSeconds)
+{
+    // A Pomodoro work block ended on time: save it, then stop tracking while
+    // the break runs.
+    controller->stop();
     if (!session)
         return;
     session->setElapsedSeconds(static_cast<long>(elapsedSeconds));
     saveSession();
-    output->showReportForWorkflow(*session);
-    raise();
-    activateWindow();
+    runBlocks.append(*session);
+    session.reset();
+}
+
+void MainWindow::onNextBlockRequested()
+{
+    if (!runPlan)
+        return;
+    auto next = std::make_unique<Workflow>(*runPlan);
+    next->restampAsNewSession();
+    const QString logPath = AppPaths::logsDir() + "/" + QString::fromStdString(next->getLogFile());
+    if (!controller->start(logPath)) {
+        QMessageBox::warning(this, tr("Can't start session"),
+                             tr("Could not create the session log:\n%1").arg(logPath));
+        return;
+    }
+    session = std::move(next);
+    sessionStartedAt = QDateTime::currentDateTime();
+    saveSession();
 }
 
 void MainWindow::saveSession() const

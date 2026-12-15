@@ -232,7 +232,7 @@ void WorkflowSetupPage::setupAppSetupPage()
 
     QLabel *infoIcon = new QLabel();
     infoIcon->setPixmap(IconProvider::tintedPixmap("dialog-information-symbolic",
-                                                   Theme::accent(), 16));
+                                                   Theme::accentText(), 16));
 
     QLabel *infoLabel = new QLabel(tr("FocusPath monitors your active window. Time spent "
                                       "outside the allowed apps is recorded as distraction time."));
@@ -267,7 +267,7 @@ void WorkflowSetupPage::setupDurationSetupPage()
     timeLabel = new QLabel("45m");
     timeLabel->setStyleSheet(
         QString("font-size:22px; font-weight:600; color:%1;")
-            .arg(Theme::hex(Theme::accent())));
+            .arg(Theme::hex(Theme::accentText())));
     durationHeader->addWidget(durationLabel);
     durationHeader->addStretch();
     durationHeader->addWidget(timeLabel);
@@ -306,6 +306,41 @@ void WorkflowSetupPage::setupDurationSetupPage()
     makePreset(tr("Long · 60m"), 60);
     presetsLayout->addStretch();
     durationLayout->addLayout(presetsLayout);
+
+    // Pomodoro cycles: work -> break -> work until the user stops.
+    pomodoroCheckbox = new QCheckBox(tr("Pomodoro cycles"));
+    pomodoroCheckbox->setStyleSheet(
+        QString("color:%1;").arg(Theme::hex(Theme::textSecondary())));
+    durationLayout->addWidget(pomodoroCheckbox);
+
+    breakRow = new QWidget();
+    QVBoxLayout *breakLayout = new QVBoxLayout(breakRow);
+    breakLayout->setContentsMargins(0, 0, 0, 0);
+    breakLayout->setSpacing(6);
+    QHBoxLayout *breakHeader = new QHBoxLayout();
+    QLabel *breakTitle = new QLabel(tr("Break duration"));
+    breakTitle->setProperty("role", "section");
+    breakLabel = new QLabel("5m");
+    breakLabel->setStyleSheet(QString("font-size:22px; font-weight:600; color:%1;")
+                                  .arg(Theme::hex(Theme::accentText())));
+    breakHeader->addWidget(breakTitle);
+    breakHeader->addStretch();
+    breakHeader->addWidget(breakLabel);
+    breakLayout->addLayout(breakHeader);
+    breakSlider = new CustomSlider(Qt::Horizontal);
+    breakSlider->setRange(1, 60);
+    breakSlider->setValue(5);
+    breakSlider->setFixedHeight(28);
+    connect(breakSlider, &QSlider::valueChanged, this, [this](int minutes) {
+        breakLabel->setText(QCoreApplication::translate("Duration", "%1m").arg(minutes));
+    });
+    breakLayout->addWidget(breakSlider);
+    QLabel *breakHint = new QLabel(tr("Every 4th break is 3× longer."));
+    breakHint->setProperty("role", "dim");
+    breakLayout->addWidget(breakHint);
+    breakRow->setVisible(false);
+    durationLayout->addWidget(breakRow);
+    connect(pomodoroCheckbox, &QCheckBox::toggled, breakRow, &QWidget::setVisible);
 
     pageLayout->addWidget(durationCard);
 
@@ -404,7 +439,7 @@ void WorkflowSetupPage::loadLinuxApps()
         auto *addButton = new QPushButton(tr("Add"));
         addButton->setProperty("variant", "flat");
         addButton->setCursor(Qt::PointingHandCursor);
-        addButton->setIcon(IconProvider::tintedIcon("list-add-symbolic", Theme::accent(), 14));
+        addButton->setIcon(IconProvider::tintedIcon("list-add-symbolic", Theme::accentText(), 14));
         addButton->setIconSize(QSize(14, 14));
         const QString appName = app.name;
         connect(addButton, &QPushButton::clicked, this, [this, appName]() { onAppAddClicked(appName); });
@@ -448,7 +483,7 @@ void WorkflowSetupPage::onAppRemoveClicked(const QString &appName)
 
 void WorkflowSetupPage::updateAddButtons()
 {
-    const QIcon addIcon = IconProvider::tintedIcon("list-add-symbolic", Theme::accent(), 14);
+    const QIcon addIcon = IconProvider::tintedIcon("list-add-symbolic", Theme::accentText(), 14);
     const QIcon addedIcon = IconProvider::tintedIcon("object-select-symbolic", Theme::textMuted(), 14);
     for (auto it = addButtons.constBegin(); it != addButtons.constEnd(); ++it) {
         QPushButton *button = it.value();
@@ -509,7 +544,7 @@ void WorkflowSetupPage::updateSelectedAppsList()
         removeButton->setProperty("variant", "flat");
         removeButton->setCursor(Qt::PointingHandCursor);
         removeButton->setIcon(IconProvider::tintedIcon("window-close-symbolic",
-                                                       Theme::destructive(), 14));
+                                                       Theme::destructiveText(), 14));
         removeButton->setIconSize(QSize(14, 14));
         connect(removeButton, &QPushButton::clicked, this, [this, appName]() {
             onAppRemoveClicked(appName);
@@ -590,6 +625,10 @@ void WorkflowSetupPage::createWorkflow(int totalMinutes, bool isFavorite)
     qDebug() << "[WorkflowSetupPage] Selected apps" << selectedApps;
 
     w.setIcon(selectedEmoji.toStdString());
+    if (pomodoroCheckbox && pomodoroCheckbox->isChecked()) {
+        w.setPomodoro(true);
+        w.setBreakMinutes(breakSlider->value());
+    }
 
     // The session record itself is written by MainWindow when tracking
     // starts. Here we only keep a reusable template when asked to.
@@ -623,6 +662,10 @@ void WorkflowSetupPage::loadTemplateWorkflow(const Workflow &workflow)
     workflowNameInput->setText(QString::fromStdString(workflow.getName()));
     durationSlider->setValue(static_cast<int>(workflow.getDuration()));
     updateDurationLabel(durationSlider->value());
+    if (pomodoroCheckbox)
+        pomodoroCheckbox->setChecked(workflow.getPomodoro());
+    if (breakSlider)
+        breakSlider->setValue(workflow.getBreakMinutes());
 
     selectedApps.clear();
     for (const auto &app : workflow.getApps()) {

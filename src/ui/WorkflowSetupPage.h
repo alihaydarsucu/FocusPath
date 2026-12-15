@@ -46,6 +46,10 @@ private:
     CustomSlider *durationSlider;
     QLabel *timeLabel;
     QLabel *selectedEmojiLabel;
+    class QCheckBox *pomodoroCheckbox = nullptr;
+    CustomSlider *breakSlider = nullptr;
+    QLabel *breakLabel = nullptr;
+    QWidget *breakRow = nullptr;
     
     // Data
     QString selectedEmoji;

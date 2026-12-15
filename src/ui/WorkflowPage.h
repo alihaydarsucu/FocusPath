@@ -11,6 +11,7 @@
 #include <memory>
 
 class QLabel;
+class QPushButton;
 class QTimer;
 class ProgressRing;
 class Workflow;
@@ -33,10 +34,22 @@ public:
 signals:
     /// The session ended (time is up or the user stopped it).
     void sessionFinished(qint64 elapsedSeconds, bool completed);
+    /// Pomodoro: a work block finished by its timer; MainWindow saves it and
+    /// stops tracking for the break.
+    void workBlockCompleted(qint64 elapsedSeconds);
+    /// Pomodoro: the break is over (or skipped); MainWindow starts the next
+    /// work block's log and tracking.
+    void nextBlockRequested();
 
 private:
+    enum class Phase { Work, Break };
+
     void tick();
     void finish(bool completed);
+    void finishWorkBlock();
+    void beginNextWork();
+    void skipBreak();
+    void applyPhaseUi();
     void updateFocusRow(const FocusInfo &info, bool onTask);
 
     std::function<FocusInfo()> focusProvider;
@@ -45,10 +58,15 @@ private:
     QTimer *timer = nullptr;
     QElapsedTimer clock;
     qint64 totalMs = 0;
+    qint64 workMs = 0;
     qint64 lastSampleMs = 0;
     qint64 focusedMs = 0;
     qint64 offTaskMs = 0;
     bool running = false;
+    bool pomodoro = false;
+    int breakMinutes = 5;
+    int workBlocksDone = 0;
+    Phase phase = Phase::Work;
 
     QLabel *iconLabel = nullptr;
     QLabel *nameLabel = nullptr;
@@ -59,6 +77,7 @@ private:
     QLabel *statusDetail = nullptr;
     QLabel *focusedValue = nullptr;
     QLabel *offTaskValue = nullptr;
+    QPushButton *skipBtn = nullptr;
 };
 
 #endif // WORKFLOWPAGE_H
