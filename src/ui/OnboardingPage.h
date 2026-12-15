@@ -21,6 +21,7 @@ public:
 
     /// Goes back to the first step and refreshes the tracking status.
     void restart(int step = 0);
+    int currentStep() const;
 
     static bool isDone();
     static void setDone(bool done);

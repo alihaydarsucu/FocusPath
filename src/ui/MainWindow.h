@@ -24,6 +24,12 @@ public:
     /// the window is rebuilt after a language change).
     explicit MainWindow(int onboardingStep = -1, QWidget *parent = nullptr);
 
+    /// True while a rebuild loses nothing: the dashboard or the welcome tour
+    /// is showing (so no session, break, report or form) and no dialog is open.
+    bool canRebuild() const;
+    /// The welcome tour's current step, or -1 when it isn't showing.
+    int onboardingStep() const;
+
 signals:
     /// Ask main() to rebuild the window in another language. `onboardingStep`
     /// is where the tour should resume, or -1 for the dashboard.
@@ -31,6 +37,8 @@ signals:
     /// Ask main() to rebuild the window with another appearance mode
     /// ("system", "light" or "dark").
     void themeChangeRequested(const QString &code);
+    /// The dashboard was opened or the About dialog closed; see canRebuild().
+    void rebuildPossible();
 
 public slots:
     /// Starts a new focus session from a plan, template or past session.

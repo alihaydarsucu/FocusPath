@@ -36,7 +36,23 @@ int main(int argc, char *argv[])
     // created again with the new translator and palette. The old window goes
     // first: it owns the focus tracker, and only one should run at a time.
     QPointer<MainWindow> window;
-    std::function<void(int)> open = [&](int onboardingStep) {
+    std::function<void(int)> open;
+
+    // System appearance: take over a changed desktop preference. If the window
+    // is busy, it is picked up at the next rebuildPossible().
+    const auto followSystem = [&] {
+        if (Theme::mode() != Theme::Mode::System || Theme::systemPrefersDark() == Theme::isDark()
+            || !window || !window->canRebuild())
+            return;
+        Theme::setMode(&a, Theme::Mode::System);
+        open(window->onboardingStep());
+    };
+#if QT_VERSION >= QT_VERSION_CHECK(6, 5, 0)
+    QObject::connect(a.styleHints(), &QStyleHints::colorSchemeChanged, &a, followSystem,
+                     Qt::QueuedConnection);
+#endif
+
+    open = [&](int onboardingStep) {
         QRect geometry;
         bool maximized = false;
         if (window) {
@@ -61,6 +77,8 @@ int main(int argc, char *argv[])
                              Theme::setMode(&a, mode);
                              QTimer::singleShot(0, &a, [&] { open(-1); });
                          });
+        QObject::connect(window, &MainWindow::rebuildPossible, &a, followSystem,
+                         Qt::QueuedConnection);
         if (geometry.isValid())
             window->setGeometry(geometry);
         if (maximized)

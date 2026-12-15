@@ -348,6 +348,11 @@ QWidget *OnboardingPage::buildReady()
     return w;
 }
 
+int OnboardingPage::currentStep() const
+{
+    return steps->currentIndex();
+}
+
 void OnboardingPage::restart(int step)
 {
     goTo(step);

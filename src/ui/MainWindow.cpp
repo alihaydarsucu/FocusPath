@@ -8,7 +8,7 @@
 #include "TrackerExtension.h"
 #include "Theme.h"
 
-#include <QCoreApplication>
+#include <QApplication>
 #include <QDir>
 #include <QEvent>
 #include <QCloseEvent>
@@ -109,6 +109,8 @@ MainWindow::MainWindow(int onboardingStep, QWidget *parent)
             [=](const QString &title, const QString &subtitle) {
                 header->setTitle(title);
                 header->setSubtitle(subtitle);
+                if (input->isDashboardShown())
+                    emit rebuildPossible();
             });
 
     connect(output, &OutputWindow::sectionChanged, this,
@@ -172,6 +174,18 @@ void MainWindow::showAbout()
         emit languageChangeRequested(language, -1);
     if (!theme.isEmpty())
         emit themeChangeRequested(theme);
+    emit rebuildPossible();
+}
+
+int MainWindow::onboardingStep() const
+{
+    return stack->currentWidget() == onboardingScroll ? onboarding->currentStep() : -1;
+}
+
+bool MainWindow::canRebuild() const
+{
+    return !QApplication::activeModalWidget() && !QApplication::activePopupWidget()
+           && (onboardingStep() >= 0 || input->isDashboardShown());
 }
 
 Qt::Edges MainWindow::edgesAt(const QPoint &pos) const
