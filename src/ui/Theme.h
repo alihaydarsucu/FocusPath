@@ -32,6 +32,10 @@ namespace Theme {
 // scheme, or the platform palette on older Qt). The choice is saved in
 // QSettings; widgets read colors through the getters below, so the same UI
 // code paints both modes.
+//
+// isDark() is settled once per applyMode(): the stylesheet and cached icons
+// don't change with the desktop, so painted widgets must not either. main()
+// re-applies the theme when the desktop's preference changes.
 
 enum class Mode { System, Light, Dark };
 
@@ -45,6 +49,12 @@ inline Mode &modeState()
 /// "System" answer on Qt < 6.5, where colorScheme() is not available; it is
 /// captured before we install our own palette.
 inline bool &systemDarkState()
+{
+    static bool dark = false;
+    return dark;
+}
+
+inline bool &darkState()
 {
     static bool dark = false;
     return dark;
@@ -91,15 +101,7 @@ inline bool systemPrefersDark()
     return systemDarkState();
 }
 
-inline bool isDark()
-{
-    switch (modeState()) {
-    case Mode::Dark:   return true;
-    case Mode::Light:  return false;
-    case Mode::System: return systemPrefersDark();
-    }
-    return false;
-}
+inline bool isDark() { return darkState(); }
 
 inline Mode mode() { return modeState(); }
 
@@ -630,13 +632,18 @@ inline QPalette palette()
 /// window color scheme for the current mode.
 inline void applyMode(QApplication *app)
 {
+    const Mode mode = modeState();
+#if QT_VERSION >= QT_VERSION_CHECK(6, 8, 0)
+    // First: a forced scheme is also what colorScheme() reports, so System has
+    // to drop it (Unknown) before the desktop's preference can be read.
+    if (nativeFrame)
+        app->styleHints()->setColorScheme(mode == Mode::Dark    ? Qt::ColorScheme::Dark
+                                          : mode == Mode::Light ? Qt::ColorScheme::Light
+                                                                : Qt::ColorScheme::Unknown);
+#endif
+    darkState() = mode == Mode::Dark || (mode == Mode::System && systemPrefersDark());
     app->setPalette(palette());
     app->setStyleSheet(appStyleSheet());
-#if QT_VERSION >= QT_VERSION_CHECK(6, 8, 0)
-    if (nativeFrame)
-        app->styleHints()->setColorScheme(isDark() ? Qt::ColorScheme::Dark
-                                                   : Qt::ColorScheme::Light);
-#endif
 }
 
 /// Switches the active mode and re-applies the application theme. Existing
