@@ -691,6 +691,10 @@
         <translation>Oturum Raporu</translation>
     </message>
     <message>
+        <source>No activity was recorded for these sessions.</source>
+        <translation>Bu oturumlarda hiçbir etkinlik kaydedilmedi.</translation>
+    </message>
+    <message>
         <source>Session data is missing.</source>
         <translation>Oturum verisi eksik.</translation>
     </message>
@@ -1011,12 +1015,36 @@
         <translation>Odak dışı</translation>
     </message>
     <message>
+        <source>Skip break</source>
+        <translation>Molayı atla</translation>
+    </message>
+    <message>
         <source>End session</source>
         <translation>Oturumu bitir</translation>
     </message>
     <message>
         <source>Allowed: %1</source>
         <translation>İzin verilenler: %1</translation>
+    </message>
+    <message>
+        <source>Long break</source>
+        <translation>Uzun mola</translation>
+    </message>
+    <message>
+        <source>Short break</source>
+        <translation>Kısa mola</translation>
+    </message>
+    <message>
+        <source>Break time</source>
+        <translation>Mola zamanı</translation>
+    </message>
+    <message>
+        <source>Step away for a longer rest</source>
+        <translation>Daha uzun bir dinlenme için ekrandan uzaklaş</translation>
+    </message>
+    <message>
+        <source>Step away from the screen</source>
+        <translation>Ekrandan uzaklaş</translation>
     </message>
     <message>
         <source>of %1</source>
@@ -1045,6 +1073,14 @@
     <message>
         <source>End session?</source>
         <translation>Oturum bitirilsin mi?</translation>
+    </message>
+    <message>
+        <source>End the Pomodoro run now?</source>
+        <translation>Pomodoro koşusu şimdi bitirilsin mi?</translation>
+    </message>
+    <message>
+        <source>The summary will include the blocks finished so far.</source>
+        <translation>Özet, şimdiye kadar tamamlanan blokları içerecek.</translation>
     </message>
     <message>
         <source>End this focus session now?</source>
@@ -1140,6 +1176,18 @@
     <message>
         <source>Session duration</source>
         <translation>Oturum süresi</translation>
+    </message>
+    <message>
+        <source>Pomodoro cycles</source>
+        <translation>Pomodoro döngüsü</translation>
+    </message>
+    <message>
+        <source>Break duration</source>
+        <translation>Mola süresi</translation>
+    </message>
+    <message>
+        <source>Every 4th break is 3× longer.</source>
+        <translation>Her 4. mola 3 kat daha uzundur.</translation>
     </message>
     <message>
         <source>Session name</source>

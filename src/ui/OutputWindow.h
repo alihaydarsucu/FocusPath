@@ -7,6 +7,7 @@
 
 #include <QStackedWidget>
 #include <QString>
+#include <QVector>
 #include <QWidget>
 
 #include <functional>
@@ -25,9 +26,15 @@ public slots:
     void startSession(const Workflow &session);
     /// Shows the report of a finished (or past) session.
     void showReportForWorkflow(const Workflow &workflow);
+    /// Shows one combined report for all work blocks of a Pomodoro run.
+    void showPomodoroSummary(const QVector<Workflow> &blocks);
 
 signals:
     void sessionFinished(qint64 elapsedSeconds, bool completed);
+    /// Pomodoro: a work block finished; its log/tracking can be closed.
+    void workBlockCompleted(qint64 elapsedSeconds);
+    /// Pomodoro: the next work block is about to start.
+    void nextBlockRequested();
     void backToDashboardRequested();
     void sectionChanged(const QString &title, const QString &subtitle);
 

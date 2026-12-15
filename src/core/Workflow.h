@@ -17,6 +17,8 @@ private:
     std::string icon;
     std::string logFile;      // session log (file name inside AppPaths::logsDir())
     long elapsedSeconds = 0;  // how long the session actually ran
+    bool pomodoro = false;    // work/break cycles until stopped
+    int breakMinutes = 5;     // short break; every 4th break is 3x longer
 
 
     std::chrono::system_clock::time_point createdAt;
@@ -41,6 +43,7 @@ public:
     std::string getName() const;
     std::string getDate() const;
     long getDuration() const;
+    void setDuration(long minutes);
     bool getIsFavorite() const ;
     std::string getIcon() const;
     const std::vector<std::string>& getApps() const ;
@@ -51,6 +54,10 @@ public:
     void setLogFile(const std::string &file);
     long getElapsedSeconds() const;
     void setElapsedSeconds(long seconds);
+    bool getPomodoro() const;
+    void setPomodoro(bool enabled);
+    int getBreakMinutes() const;
+    void setBreakMinutes(int minutes);
     /// Minutes the session really ran (sessions can end early), else the plan.
     long sessionMinutes() const;
     /// Turns this plan/template into a new session record starting now.

@@ -119,6 +119,8 @@ MainWindow::MainWindow(int onboardingStep, QWidget *parent)
 
     connect(output, &OutputWindow::sessionFinished, this,
             [this](qint64 elapsedSeconds, bool) { finishSession(elapsedSeconds); });
+    connect(output, &OutputWindow::workBlockCompleted, this, &MainWindow::onWorkBlockCompleted);
+    connect(output, &OutputWindow::nextBlockRequested, this, &MainWindow::onNextBlockRequested);
 
     connect(output, &OutputWindow::backToDashboardRequested, this, [=]() {
         input->showDashboard();
@@ -260,6 +262,11 @@ void MainWindow::beginSession(const Workflow &plan)
         return;
     }
 
+    runBlocks.clear();
+    runPlan.reset();
+    if (plan.getPomodoro())
+        runPlan = std::make_unique<Workflow>(plan);
+
     session = std::make_unique<Workflow>(plan);
     session->restampAsNewSession();
 
@@ -268,6 +275,7 @@ void MainWindow::beginSession(const Workflow &plan)
         QMessageBox::warning(this, tr("Can't start session"),
                              tr("Could not create the session log:\n%1").arg(logPath));
         session.reset();
+        runPlan.reset();
         return;
     }
     sessionStartedAt = QDateTime::currentDateTime();
@@ -283,13 +291,53 @@ void MainWindow::finishSession(qint64 elapsedSeconds)
     // Stop first: this writes the final focus segment before the report reads the log.
     controller->stop();
     input->setNavigationLocked(false);
+    if (session) {
+        session->setElapsedSeconds(static_cast<long>(elapsedSeconds));
+        saveSession();
+    }
+
+    if (runPlan) {
+        if (session)
+            runBlocks.append(*session);
+        session.reset();
+        runPlan.reset();
+        output->showPomodoroSummary(runBlocks);
+        runBlocks.clear();
+    } else if (session) {
+        output->showReportForWorkflow(*session);
+    }
+    raise();
+    activateWindow();
+}
+
+void MainWindow::onWorkBlockCompleted(qint64 elapsedSeconds)
+{
+    // A Pomodoro work block ended on time: save it, then stop tracking while
+    // the break runs.
+    controller->stop();
     if (!session)
         return;
     session->setElapsedSeconds(static_cast<long>(elapsedSeconds));
     saveSession();
-    output->showReportForWorkflow(*session);
-    raise();
-    activateWindow();
+    runBlocks.append(*session);
+    session.reset();
+}
+
+void MainWindow::onNextBlockRequested()
+{
+    if (!runPlan)
+        return;
+    auto next = std::make_unique<Workflow>(*runPlan);
+    next->restampAsNewSession();
+    const QString logPath = AppPaths::logsDir() + "/" + QString::fromStdString(next->getLogFile());
+    if (!controller->start(logPath)) {
+        QMessageBox::warning(this, tr("Can't start session"),
+                             tr("Could not create the session log:\n%1").arg(logPath));
+        return;
+    }
+    session = std::move(next);
+    sessionStartedAt = QDateTime::currentDateTime();
+    saveSession();
 }
 
 void MainWindow::saveSession() const

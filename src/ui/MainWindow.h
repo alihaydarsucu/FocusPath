@@ -8,6 +8,7 @@
 #include <QStackedWidget>
 #include <QDateTime>
 #include <QPoint>
+#include <QVector>
 #include <memory>
 #include "SystemController.hpp"
 
@@ -42,6 +43,8 @@ protected:
 private:
     Qt::Edges edgesAt(const QPoint &pos) const;
     void finishSession(qint64 elapsedSeconds);
+    void onWorkBlockCompleted(qint64 elapsedSeconds);
+    void onNextBlockRequested();
     void saveSession() const;
     void showOnboarding(int step = 0);
     void showAbout();
@@ -55,5 +58,7 @@ private:
     QWidget *onboardingScroll{};
     SystemController* controller;
     std::unique_ptr<Workflow> session; // the running (or last) session record
+    std::unique_ptr<Workflow> runPlan; // Pomodoro plan while a run is active
+    QVector<Workflow> runBlocks;       // finished work blocks of the run
     QDateTime sessionStartedAt;
 };

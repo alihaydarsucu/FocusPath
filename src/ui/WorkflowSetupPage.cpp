@@ -307,6 +307,41 @@ void WorkflowSetupPage::setupDurationSetupPage()
     presetsLayout->addStretch();
     durationLayout->addLayout(presetsLayout);
 
+    // Pomodoro cycles: work -> break -> work until the user stops.
+    pomodoroCheckbox = new QCheckBox(tr("Pomodoro cycles"));
+    pomodoroCheckbox->setStyleSheet(
+        QString("color:%1;").arg(Theme::hex(Theme::textSecondary())));
+    durationLayout->addWidget(pomodoroCheckbox);
+
+    breakRow = new QWidget();
+    QVBoxLayout *breakLayout = new QVBoxLayout(breakRow);
+    breakLayout->setContentsMargins(0, 0, 0, 0);
+    breakLayout->setSpacing(6);
+    QHBoxLayout *breakHeader = new QHBoxLayout();
+    QLabel *breakTitle = new QLabel(tr("Break duration"));
+    breakTitle->setProperty("role", "section");
+    breakLabel = new QLabel("5m");
+    breakLabel->setStyleSheet(QString("font-size:22px; font-weight:600; color:%1;")
+                                  .arg(Theme::hex(Theme::accentText())));
+    breakHeader->addWidget(breakTitle);
+    breakHeader->addStretch();
+    breakHeader->addWidget(breakLabel);
+    breakLayout->addLayout(breakHeader);
+    breakSlider = new CustomSlider(Qt::Horizontal);
+    breakSlider->setRange(1, 60);
+    breakSlider->setValue(5);
+    breakSlider->setFixedHeight(28);
+    connect(breakSlider, &QSlider::valueChanged, this, [this](int minutes) {
+        breakLabel->setText(QCoreApplication::translate("Duration", "%1m").arg(minutes));
+    });
+    breakLayout->addWidget(breakSlider);
+    QLabel *breakHint = new QLabel(tr("Every 4th break is 3× longer."));
+    breakHint->setProperty("role", "dim");
+    breakLayout->addWidget(breakHint);
+    breakRow->setVisible(false);
+    durationLayout->addWidget(breakRow);
+    connect(pomodoroCheckbox, &QCheckBox::toggled, breakRow, &QWidget::setVisible);
+
     pageLayout->addWidget(durationCard);
 
     // ---- Details card --------------------------------------------------
@@ -590,6 +625,10 @@ void WorkflowSetupPage::createWorkflow(int totalMinutes, bool isFavorite)
     qDebug() << "[WorkflowSetupPage] Selected apps" << selectedApps;
 
     w.setIcon(selectedEmoji.toStdString());
+    if (pomodoroCheckbox && pomodoroCheckbox->isChecked()) {
+        w.setPomodoro(true);
+        w.setBreakMinutes(breakSlider->value());
+    }
 
     // The session record itself is written by MainWindow when tracking
     // starts. Here we only keep a reusable template when asked to.
@@ -623,6 +662,10 @@ void WorkflowSetupPage::loadTemplateWorkflow(const Workflow &workflow)
     workflowNameInput->setText(QString::fromStdString(workflow.getName()));
     durationSlider->setValue(static_cast<int>(workflow.getDuration()));
     updateDurationLabel(durationSlider->value());
+    if (pomodoroCheckbox)
+        pomodoroCheckbox->setChecked(workflow.getPomodoro());
+    if (breakSlider)
+        breakSlider->setValue(workflow.getBreakMinutes());
 
     selectedApps.clear();
     for (const auto &app : workflow.getApps()) {
