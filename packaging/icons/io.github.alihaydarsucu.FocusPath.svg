@@ -1,5 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 966 966">
+<rect x="50" y="50" width="866" height="866" rx="194" fill="#f3f1ec"/>
+<g transform="translate(154.56,154.56) scale(0.68)">
 <g transform="translate(55.0,51.0)">
 <g transform="translate(0.000000,864.000000) scale(0.100000,-0.100000)"
 fill="#143361" stroke="none">
@@ -77,6 +79,7 @@ fill="#28902b" stroke="none">
 -20 36 -51 45 -67 16 -31 103 -119 147 -148 14 -9 66 -33 115 -54 89 -37 92
 -37 225 -38 l135 0 97 44 c241 108 364 309 362 591 0 158 -27 246 -113 377
 -70 108 -127 158 -248 219 l-92 47 -123 3 c-68 2 -141 -1 -164 -6z"/>
+</g>
 </g>
 </g>
 </svg>
