@@ -253,6 +253,14 @@ footer { border-top: 1px solid var(--border); padding: 40px 0 56px; color: var(-
 .foot a { color: var(--muted); }
 .foot a:hover { color: var(--text); }
 
+/* Star request before a download */
+.star-ask { width: min(420px, calc(100vw - 32px)); padding: 28px; border: 1px solid var(--border); border-radius: var(--radius); background: var(--card); color: var(--text); box-shadow: var(--shadow); }
+.star-ask::backdrop { background: rgba(10,14,22,.5); }
+.star-ask h2 { margin: 0 0 8px; font: 400 26px/1.2 var(--serif); }
+.star-ask p { margin: 0 0 20px; color: var(--muted); }
+.star-ask .actions { display: grid; gap: 10px; }
+.star-ask .btn { justify-content: center; }
+
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; scroll-behavior: auto !important; } }
 </style>
 </head>
@@ -505,6 +513,18 @@ footer { border-top: 1px solid var(--border); padding: 40px 0 56px; color: var(-
   </div>
 </footer>
 
+<dialog class="star-ask" id="star-ask" aria-labelledby="star-title">
+  <h2 id="star-title" data-i18n="star.title">Would you give us a star?</h2>
+  <p data-i18n="star.text">FocusPath is free and open source. A star on GitHub helps other people find it. It is optional: the download starts either way.</p>
+  <div class="actions">
+    <a class="btn btn-primary" id="star-yes" href="https://github.com/alihaydarsucu/FocusPath" target="_blank" rel="noopener">
+      <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2.5l2.9 6.1 6.6.9-4.8 4.6 1.2 6.6L12 17.5l-5.9 3.2 1.2-6.6L2.5 9.5l6.6-.9z"/></svg>
+      <span data-i18n="star.yes">Open GitHub and download</span>
+    </a>
+    <button class="btn btn-ghost" id="star-no" type="button" data-i18n="star.no">Just download</button>
+  </div>
+</dialog>
+
 <script>
 var STR = {
   en: {
@@ -552,6 +572,9 @@ var STR = {
     'dl.setup.t': 'Installer', 'dl.setup': 'For your user only, no admin rights', 'dl.zip': 'Portable, unzip and run', 'dl.dmg': 'Drag to Applications',
     'dl.unsigned': 'The Windows and macOS builds are not code-signed yet. On Windows choose More info → Run anyway; on macOS right-click the app and choose Open the first time.',
     'dl.all': 'All releases and checksums', 'dl.src': 'Build from source',
+    'star.title': 'Would you give us a star?',
+    'star.text': 'FocusPath is free and open source. A star on GitHub helps other people find it. It is optional: the download starts either way.',
+    'star.yes': 'Open GitHub and download', 'star.no': 'Just download',
     'foot.license': 'MIT License. This site uses no cookies and no analytics.',
     'foot.team': 'Made by', 'foot.project': 'Project', 'foot.changes': 'Changelog', 'foot.issues': 'Report an issue'
   },
@@ -600,6 +623,9 @@ var STR = {
     'dl.setup.t': 'Kurulum dosyası', 'dl.setup': 'Yalnızca senin kullanıcın için, yönetici izni gerekmez', 'dl.zip': 'Taşınabilir; aç ve çalıştır', 'dl.dmg': "Applications'a sürükle",
     'dl.unsigned': "Windows ve macOS sürümleri henüz imzalı değil. Windows'ta Ek bilgi → Yine de çalıştır'ı seç; macOS'ta ilk seferde uygulamaya sağ tıklayıp Aç'ı seç.",
     'dl.all': 'Tüm sürümler ve sağlamalar', 'dl.src': 'Kaynaktan derle',
+    'star.title': 'Bizi yıldızlar mısın?',
+    'star.text': "FocusPath ücretsiz ve açık kaynak. GitHub'da vereceğin yıldız, başkalarının da onu bulmasına yardım eder. Zorunlu değil: indirme her iki durumda da başlar.",
+    'star.yes': "GitHub'ı aç ve indir", 'star.no': 'Yalnızca indir',
     'foot.license': 'MIT Lisansı. Bu site çerez ya da analitik kullanmaz.',
     'foot.team': 'Geliştirenler', 'foot.project': 'Proje', 'foot.changes': 'Değişiklikler', 'foot.issues': 'Sorun bildir'
   }
@@ -656,6 +682,24 @@ document.getElementById('tabs').addEventListener('click', function (e) {
   document.getElementById('tour-img').src = 'screenshots/' + state.shot + '.webp';
   render();
 });
+
+// Ask for a GitHub star before the first download. Both answers start the
+// download, and a visitor who has answered is not asked again.
+(function () {
+  var ask = document.getElementById('star-ask'), file = null;
+  if (!ask.showModal) return; // old browser: plain download links
+  function answered() { try { return localStorage.getItem('fp-star') === '1'; } catch (e) { return false; } }
+  function download() { save('fp-star', '1'); ask.close(); location.href = file; }
+  document.querySelectorAll('.file[data-asset]').forEach(function (a) {
+    a.addEventListener('click', function (e) {
+      if (!a.href || answered() || e.ctrlKey || e.metaKey || e.shiftKey) return;
+      e.preventDefault(); file = a.href; ask.showModal();
+    });
+  });
+  document.getElementById('star-yes').addEventListener('click', function () { setTimeout(download, 0); });
+  document.getElementById('star-no').addEventListener('click', download);
+  ask.addEventListener('click', function (e) { if (e.target === ask) ask.close(); });
+})();
 
 // Sticky header border
 var header = document.getElementById('top');

@@ -58,6 +58,9 @@ void WorkflowCard::setupUI() {
     menuButton->setStyleSheet("QPushButton::menu-indicator { image:none; width:0; }");
 
     QMenu *menu = new QMenu(this);
+    connect(menu->addAction(tr("Edit")), &QAction::triggered, this, [this]() {
+        emit editClicked(workflow);
+    });
     QAction *deleteAction = new QAction(tr("Delete"), menu);
     menu->addAction(deleteAction);
     menuButton->setMenu(menu);

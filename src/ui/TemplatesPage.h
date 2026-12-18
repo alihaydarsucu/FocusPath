@@ -10,7 +10,6 @@
 #include <QLabel>
 #include <QPushButton>
 #include <QVector>
-#include <QHash>
 #include "Workflow.h"
 #include "WorkflowCard.h"
 
@@ -28,6 +27,8 @@ public:
 
 signals:
     void startWorkflow(Workflow &workflow);
+    void newTemplateRequested();
+    void editTemplateRequested(const Workflow &workflow);
 
 private slots:
     void onSearchTextChanged(const QString &text);
@@ -51,7 +52,6 @@ private:
     // Data
     QVector<Workflow> allWorkflows;
     QVector<Workflow> filteredWorkflows;
-    QHash<QString, QString> workflowFileMap; // date -> absolute file path
     QString currentSearchText;
     int currentSortIndex;
 };

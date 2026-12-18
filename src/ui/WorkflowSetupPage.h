@@ -24,12 +24,15 @@ class WorkflowSetupPage : public QWidget
     Q_OBJECT
 
 public:
-    explicit WorkflowSetupPage(QWidget *parent = nullptr);
+    /// Sets up a session, or with templateEditor creates/edits a template.
+    explicit WorkflowSetupPage(QWidget *parent = nullptr, bool templateEditor = false);
+    /// Fills the form; saving then overwrites this template.
     void loadTemplateWorkflow(const Workflow &workflow);
 
 signals:
     void startWorkflow(Workflow &workflow);
     void backToDashboard();
+    void templateSaved();
 
 private:
     // UI Components
@@ -52,6 +55,10 @@ private:
     QWidget *breakRow = nullptr;
     
     // Data
+    const bool templateEditor;
+    QString editedPath;       // template being edited; empty for a new one
+    std::string editedDate;
+    QLabel *headingLabel;
     QString selectedEmoji;
     QMap<QString, QString> appIconMap;
     QHash<QString, QIcon> appIcons;

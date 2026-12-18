@@ -40,6 +40,9 @@ protected:
     void resizeEvent(QResizeEvent *event) override;
 
 private:
+    /// Opens the template form; a null template starts a new one.
+    void openTemplateEditor(const Workflow *existing);
+
     Sidebar *sidebar;
     QStackedWidget *stack;
     QWidget *outputPage = nullptr;
