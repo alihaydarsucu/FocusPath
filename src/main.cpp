@@ -66,6 +66,8 @@ int main(int argc, char *argv[])
         QString(), "/org/freedesktop/portal/desktop", "org.freedesktop.portal.Settings",
         "SettingChanged", {"org.freedesktop.appearance", "color-scheme"}, QString(),
         &systemChanged, SLOT(start()));
+    // Right after login the portal may still be starting and miss the first question.
+    QTimer::singleShot(3000, &a, followSystem);
 #endif
 
     open = [&](int onboardingStep) {

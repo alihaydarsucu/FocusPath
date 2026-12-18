@@ -104,7 +104,7 @@ inline uint portalColorScheme()
         "org.freedesktop.portal.Desktop", "/org/freedesktop/portal/desktop",
         "org.freedesktop.portal.Settings", "Read");
     msg << QStringLiteral("org.freedesktop.appearance") << QStringLiteral("color-scheme");
-    const QDBusMessage reply = QDBusConnection::sessionBus().call(msg, QDBus::Block, 1000);
+    const QDBusMessage reply = QDBusConnection::sessionBus().call(msg, QDBus::Block, 300);
     if (reply.type() != QDBusMessage::ReplyMessage || reply.arguments().isEmpty())
         return 0;
     QVariant value = reply.arguments().constFirst();
