@@ -31,8 +31,8 @@
 
 // Resolve icon paths from .desktop entries, handling env vars and common icon locations.
 
-WorkflowSetupPage::WorkflowSetupPage(QWidget *parent)
-    : QWidget(parent), selectedEmoji("🚀")
+WorkflowSetupPage::WorkflowSetupPage(QWidget *parent, bool templateEditor)
+    : QWidget(parent), templateEditor(templateEditor), selectedEmoji("🚀")
 {
     qDebug() << "[WorkflowSetupPage] Initializing";
 
@@ -53,7 +53,7 @@ WorkflowSetupPage::WorkflowSetupPage(QWidget *parent)
     // Page heading -------------------------------------------------------
     QVBoxLayout *headingBox = new QVBoxLayout();
     headingBox->setSpacing(2);
-    QLabel *headingLabel = new QLabel(tr("New session"));
+    headingLabel = new QLabel(templateEditor ? tr("New template") : tr("New session"));
     headingLabel->setProperty("role", "heading");
     QLabel *headingSub = new QLabel(tr("Choose the apps to allow, then set how long you want to focus."));
     headingSub->setProperty("role", "subtitle");
@@ -131,7 +131,7 @@ WorkflowSetupPage::WorkflowSetupPage(QWidget *parent)
     rootLayout->addLayout(buttonLayout);
 
     // Tab switching ------------------------------------------------------
-    auto setMode = [this, actionButton, appSetupTab, durationSetupTab](int mode) {
+    auto setMode = [this, templateEditor, actionButton, appSetupTab, durationSetupTab](int mode) {
         stacked->setCurrentIndex(mode);
         // The tabs are an exclusive group: check the active one (unchecking
         // the other is not possible and left tr("App Setup") highlighted).
@@ -142,9 +142,10 @@ WorkflowSetupPage::WorkflowSetupPage(QWidget *parent)
             actionButton->setIcon(IconProvider::tintedIcon("go-next-symbolic",
                                                            QColor("#ffffff"), 16));
         } else {
-            actionButton->setText(tr("Start Tracking"));
-            Theme::setVariant(actionButton, "start");
-            actionButton->setIcon(IconProvider::tintedIcon("media-playback-start-symbolic",
+            actionButton->setText(templateEditor ? tr("Save template") : tr("Start Tracking"));
+            Theme::setVariant(actionButton, templateEditor ? "suggested" : "start");
+            actionButton->setIcon(IconProvider::tintedIcon(templateEditor ? "document-save-symbolic"
+                                                                          : "media-playback-start-symbolic",
                                                            QColor("#ffffff"), 16));
         }
     };
@@ -264,7 +265,7 @@ void WorkflowSetupPage::setupDurationSetupPage()
     QHBoxLayout *durationHeader = new QHBoxLayout();
     QLabel *durationLabel = new QLabel(tr("Session duration"));
     durationLabel->setProperty("role", "section");
-    timeLabel = new QLabel("45m");
+    timeLabel = new QLabel(QCoreApplication::translate("Duration", "%1m").arg(45));
     timeLabel->setStyleSheet(
         QString("font-size:22px; font-weight:600; color:%1;")
             .arg(Theme::hex(Theme::accentText())));
@@ -320,7 +321,7 @@ void WorkflowSetupPage::setupDurationSetupPage()
     QHBoxLayout *breakHeader = new QHBoxLayout();
     QLabel *breakTitle = new QLabel(tr("Break duration"));
     breakTitle->setProperty("role", "section");
-    breakLabel = new QLabel("5m");
+    breakLabel = new QLabel(QCoreApplication::translate("Duration", "%1m").arg(5));
     breakLabel->setStyleSheet(QString("font-size:22px; font-weight:600; color:%1;")
                                   .arg(Theme::hex(Theme::accentText())));
     breakHeader->addWidget(breakTitle);
@@ -351,7 +352,7 @@ void WorkflowSetupPage::setupDurationSetupPage()
     detailsLayout->setContentsMargins(20, 18, 20, 20);
     detailsLayout->setSpacing(12);
 
-    QLabel *nameLabel = new QLabel(tr("Session name"));
+    QLabel *nameLabel = new QLabel(templateEditor ? tr("Template name") : tr("Session name"));
     nameLabel->setProperty("role", "section");
     detailsLayout->addWidget(nameLabel);
 
@@ -392,6 +393,7 @@ void WorkflowSetupPage::setupDurationSetupPage()
     templateCheckbox = new QCheckBox(tr("Save as a template"));
     templateCheckbox->setStyleSheet(
         QString("color:%1;").arg(Theme::hex(Theme::textSecondary())));
+    templateCheckbox->setVisible(!templateEditor);
     detailsLayout->addWidget(templateCheckbox);
 
     pageLayout->addWidget(detailsCard);
@@ -633,13 +635,24 @@ void WorkflowSetupPage::createWorkflow(int totalMinutes, bool isFavorite)
     // The session record itself is written by MainWindow when tracking
     // starts. Here we only keep a reusable template when asked to.
     if (isFavorite) {
-        const QString filePath = QString("%1/template_%2.json")
-                                     .arg(AppPaths::workflowsDir(),
-                                          QString::fromStdString(w.fileStamp()));
-        Workflow::saveWorkflowToFile(w, filePath);
+        QString filePath = editedPath;
+        if (filePath.isEmpty())
+            filePath = QString("%1/template_%2.json")
+                           .arg(AppPaths::workflowsDir(), QString::fromStdString(w.fileStamp()));
+        else
+            w.setDate(editedDate);
+        if (!Workflow::saveWorkflowToFile(w, filePath)) {
+            QMessageBox::warning(this, tr("Could not save the template"),
+                                 tr("Could not write %1").arg(filePath));
+            return;
+        }
         templateCheckbox->setChecked(false);
     }
-    
+    if (templateEditor) {
+        emit templateSaved();
+        return;
+    }
+
     emit startWorkflow(w);
     w.print();
 }
@@ -653,12 +666,15 @@ void WorkflowSetupPage::onBackClicked()
 void WorkflowSetupPage::onStartWorkflowClicked()
 {
     qDebug() << "[WorkflowSetupPage] Start workflow clicked";
-    createWorkflow(durationSlider->value(), templateCheckbox->isChecked());
+    createWorkflow(durationSlider->value(), templateEditor || templateCheckbox->isChecked());
 }
 
 void WorkflowSetupPage::loadTemplateWorkflow(const Workflow &workflow)
 {
     qDebug() << "[WorkflowSetupPage] Loading template" << QString::fromStdString(workflow.getName());
+    editedPath = workflow.getFilePath();
+    editedDate = workflow.getDate();
+    headingLabel->setText(tr("Edit template"));
     workflowNameInput->setText(QString::fromStdString(workflow.getName()));
     durationSlider->setValue(static_cast<int>(workflow.getDuration()));
     updateDurationLabel(durationSlider->value());
@@ -672,6 +688,7 @@ void WorkflowSetupPage::loadTemplateWorkflow(const Workflow &workflow)
         selectedApps.append(QString::fromStdString(app));
     }
 
-    selectedEmoji = QString::fromStdString(workflow.getIcon());
+    if (!workflow.getIcon().empty())
+        selectedEmoji = QString::fromStdString(workflow.getIcon());
     updateEmojiDisplay();
 }

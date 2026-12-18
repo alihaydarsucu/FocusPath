@@ -4,6 +4,7 @@
 #include <QJsonArray>
 #include <QJsonDocument>
 #include <QFile>
+#include <QString>
 #include <string>
 #include <vector>
 #include <chrono>
@@ -18,6 +19,7 @@ private:
     std::string logFile;      // session log (file name inside AppPaths::logsDir())
     long elapsedSeconds = 0;  // how long the session actually ran
     bool pomodoro = false;    // work/break cycles until stopped
+    QString filePath;         // file it was loaded from; empty when new
     int breakMinutes = 5;     // short break; every 4th break is 3x longer
 
 
@@ -64,7 +66,9 @@ public:
     void restampAsNewSession();
     /// File-system safe form of the date, e.g. "2026-11-29_03-15-42".
     std::string fileStamp() const;
-    static void saveWorkflowToFile(const Workflow &wf, const QString &filePath);
+    QString getFilePath() const { return filePath; }
+    /// False when the file could not be written; an existing file is then kept.
+    static bool saveWorkflowToFile(const Workflow &wf, const QString &filePath);
     static Workflow loadWorkflowFromFile(const QString &filePath);
 
 

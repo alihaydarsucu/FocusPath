@@ -88,15 +88,25 @@ void TemplatesPage::setupUI() {
 
     scrollArea->setWidget(cardsContainer);
 
-    mainLayout->addLayout(titleLayout);
+    auto *newButton = new QPushButton(tr("New template"));
+    newButton->setProperty("variant", "suggested");
+    newButton->setIcon(IconProvider::tintedIcon("list-add-symbolic", QColor("#ffffff"), 16));
+    newButton->setMinimumHeight(38);
+    newButton->setCursor(Qt::PointingHandCursor);
+    connect(newButton, &QPushButton::clicked, this, &TemplatesPage::newTemplateRequested);
+
+    auto *headerLayout = new QHBoxLayout();
+    headerLayout->addLayout(titleLayout, 1);
+    headerLayout->addWidget(newButton, 0, Qt::AlignVCenter);
+
+    mainLayout->addLayout(headerLayout);
     mainLayout->addLayout(controlsLayout);
     mainLayout->addWidget(scrollArea, 1);
 }
 
 void TemplatesPage::loadFavoriteWorkflows() {
     allWorkflows.clear();
-    workflowFileMap.clear();
-    
+
     const QString workflowsDir = AppPaths::workflowsDir();
 
     QDir dir(workflowsDir);
@@ -112,8 +122,6 @@ void TemplatesPage::loadFavoriteWorkflows() {
             
             // Only add favorite workflows
             if (workflow.getIsFavorite()) {
-                QString key = QString::fromStdString(workflow.getDate());
-                workflowFileMap.insert(key, fileInfo.absoluteFilePath());
                 allWorkflows.append(workflow);
             }
         } catch (...) {
@@ -155,7 +163,7 @@ void TemplatesPage::displayWorkflows() {
                 .arg(Theme::hex(Theme::textPrimary())));
 
         QLabel *emptyHint = new QLabel(
-            tr("Mark a workflow as a favourite while setting it up to reuse it here."));
+            tr("Create one with New template, or save a session as a template while setting it up."));
         emptyHint->setAlignment(Qt::AlignCenter);
         emptyHint->setWordWrap(true);
         emptyHint->setProperty("role", "dim");
@@ -175,6 +183,8 @@ void TemplatesPage::displayWorkflows() {
         WorkflowCard *card = new WorkflowCard(workflow);
         connect(card, &WorkflowCard::startSessionClicked, 
                 this, &TemplatesPage::onWorkflowStartRequested);
+        connect(card, &WorkflowCard::editClicked,
+                this, &TemplatesPage::editTemplateRequested);
         connect(card, &WorkflowCard::deleteClicked,
                 this, &TemplatesPage::onWorkflowDeleteRequested);
         
@@ -275,23 +285,7 @@ void TemplatesPage::onWorkflowDeleteRequested(const Workflow &workflow) {
 
     if (msg.clickedButton() != yesBtn) return;
 
-    QString key = QString::fromStdString(workflow.getDate());
-    QString path = workflowFileMap.value(key);
-
-    if (path.isEmpty()) {
-        // fallback: look up by name
-        for (auto it = workflowFileMap.constBegin(); it != workflowFileMap.constEnd(); ++it) {
-            if (it.key().contains(QString::fromStdString(workflow.getName()))) {
-                path = it.value();
-                break;
-            }
-        }
-    }
-
-    if (!path.isEmpty()) {
-        QFile::remove(path);
-    }
-
+    QFile::remove(workflow.getFilePath());
     refreshWorkflows();
 }
 

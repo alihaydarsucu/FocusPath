@@ -1,6 +1,7 @@
 #include "Workflow.h"
 #include <ctime>
 #include <iostream>
+#include <QSaveFile>
 
 void Workflow::setCurrentDateTime()
 {
@@ -175,21 +176,25 @@ QJsonObject workflowToJson(const Workflow &wf) {
     return obj;
 }
 
-void Workflow::saveWorkflowToFile(const Workflow &wf, const QString &filePath) {
+bool Workflow::saveWorkflowToFile(const Workflow &wf, const QString &filePath) {
     QJsonObject obj = workflowToJson(wf);
     QJsonDocument doc(obj);
 
-    QFile file(filePath);
+    QSaveFile file(filePath);
     if (!file.open(QIODevice::WriteOnly)) {
         qDebug() << "Failed to open file for writing:" << filePath;
         qDebug() << "Error:" << file.errorString();
-        return;
+        return false;
     }
 
     file.write(doc.toJson());
-    file.close();
-    
+    if (!file.commit()) {
+        qDebug() << "Failed to write" << filePath << file.errorString();
+        return false;
+    }
+
     qDebug() << "Workflow saved to:" << filePath;
+    return true;
 }
 
 Workflow Workflow::loadWorkflowFromFile(const QString &filePath) {
@@ -211,6 +216,7 @@ Workflow Workflow::loadWorkflowFromFile(const QString &filePath) {
     std::string iconValue = obj.contains("icon") ? obj["icon"].toString().toStdString() : "";
 
     Workflow wf(name, duration, isFavorite);
+    wf.filePath = filePath;
     wf.setDate(date);
     wf.setIcon(iconValue);
     wf.setLogFile(obj.value("log").toString().toStdString());
