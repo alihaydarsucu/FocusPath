@@ -2,6 +2,7 @@
 
 #include <QCoreApplication>
 
+#include "AppInfo.h"
 #include "ProgressRing.h"
 #include "Theme.h"
 #include "Workflow.h"
@@ -48,8 +49,13 @@ void notify(const QString &summary, const QString &body)
     QDBusMessage msg = QDBusMessage::createMethodCall(
         "org.freedesktop.Notifications", "/org/freedesktop/Notifications",
         "org.freedesktop.Notifications", "Notify");
-    msg << QStringLiteral("FocusPath") << uint(0) << QStringLiteral("focuspath") << summary << body
-        << QStringList() << QVariantMap{{"urgency", QVariant::fromValue<uchar>(1)}} << int(-1);
+    msg << QStringLiteral("FocusPath") << uint(0) << QString::fromLatin1(AppInfo::Id) << summary << body
+        << QStringList()
+        << QVariantMap{{"urgency", QVariant::fromValue<uchar>(1)},
+                       // Files it under FocusPath in the desktop's notification settings.
+                       {"desktop-entry", QString::fromLatin1(AppInfo::Id)},
+                       {"sound-name", QStringLiteral("complete")}}
+        << int(-1);
     QDBusConnection::sessionBus().call(msg, QDBus::NoBlock);
 }
 #else
@@ -202,8 +208,10 @@ void WorkflowPage::tick()
         const qint64 remaining = totalMs - now;
         ring->setTimeText(clockText(remaining));
         ring->setProgress(totalMs > 0 ? double(now) / double(totalMs) : 1.0);
-        if (remaining <= 0)
+        if (remaining <= 0) {
+            notify(tr("Break over"), tr("Time to focus on %1 again").arg(nameLabel->text()));
             beginNextWork();
+        }
         return;
     }
 
@@ -246,6 +254,7 @@ void WorkflowPage::finishWorkBlock()
     clock.restart();
     lastSampleMs = 0;
     applyPhaseUi();
+    notify(statusText->text(), statusDetail->text());
     ring->setTimeText(clockText(totalMs));
     ring->setProgress(0.0);
 }
