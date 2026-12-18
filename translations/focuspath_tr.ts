@@ -894,10 +894,6 @@
 <context>
     <name>TemplatesPage</name>
     <message>
-        <source>Mark a workflow as a favourite while setting it up to reuse it here.</source>
-        <translation>Bir oturumu kurarken şablon olarak kaydedin, burada yeniden kullanın.</translation>
-    </message>
-    <message>
         <source>Delete the template “%1”?</source>
         <translation>“%1” şablonu silinsin mi?</translation>
     </message>
@@ -957,6 +953,14 @@
         <source>Cancel</source>
         <translation>İptal</translation>
     </message>
+    <message>
+        <source>New template</source>
+        <translation>Yeni şablon</translation>
+    </message>
+    <message>
+        <source>Create one with New template, or save a session as a template while setting it up.</source>
+        <translation>Yeni şablon düğmesiyle oluşturun ya da oturum kurarken şablon olarak kaydedin.</translation>
+    </message>
 </context>
 <context>
     <name>TrackerExtension</name>
@@ -1002,6 +1006,10 @@
     <message>
         <source>Start session</source>
         <translation>Oturumu başlat</translation>
+    </message>
+    <message>
+        <source>Edit</source>
+        <translation>Düzenle</translation>
     </message>
 </context>
 <context>
@@ -1101,6 +1109,14 @@
     <message>
         <source>%1 · %2 on task</source>
         <translation>%1 · %2 odakta</translation>
+    </message>
+    <message>
+        <source>Break over</source>
+        <translation>Mola bitti</translation>
+    </message>
+    <message>
+        <source>Time to focus on %1 again</source>
+        <translation>%1 için yeniden odaklanma zamanı</translation>
     </message>
 </context>
 <context>
@@ -1228,6 +1244,30 @@
     <message>
         <source>e.g. Morning coding session</source>
         <translation>ör. Sabah kodlama oturumu</translation>
+    </message>
+    <message>
+        <source>New template</source>
+        <translation>Yeni şablon</translation>
+    </message>
+    <message>
+        <source>Save template</source>
+        <translation>Şablonu kaydet</translation>
+    </message>
+    <message>
+        <source>Template name</source>
+        <translation>Şablon adı</translation>
+    </message>
+    <message>
+        <source>Could not save the template</source>
+        <translation>Şablon kaydedilemedi</translation>
+    </message>
+    <message>
+        <source>Could not write %1</source>
+        <translation>%1 yazılamadı</translation>
+    </message>
+    <message>
+        <source>Edit template</source>
+        <translation>Şablonu düzenle</translation>
     </message>
 </context>
 </TS>
