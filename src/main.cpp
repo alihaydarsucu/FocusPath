@@ -13,6 +13,10 @@
 #include <QStyleHints>
 #include <QTimer>
 
+#ifdef Q_OS_LINUX
+#include <QDBusConnection>
+#endif
+
 int main(int argc, char *argv[])
 {
     QApplication a(argc, argv);
@@ -50,6 +54,20 @@ int main(int argc, char *argv[])
 #if QT_VERSION >= QT_VERSION_CHECK(6, 5, 0)
     QObject::connect(a.styleHints(), &QStyleHints::colorSchemeChanged, &a, followSystem,
                      Qt::QueuedConnection);
+#endif
+#ifdef Q_OS_LINUX
+    // Qt < 6.5 has no such signal, so listen to the desktop portal as well.
+    // The timer also merges the repeated signals some portals send.
+    QTimer systemChanged;
+    systemChanged.setSingleShot(true);
+    systemChanged.setInterval(50);
+    QObject::connect(&systemChanged, &QTimer::timeout, &a, followSystem);
+    QDBusConnection::sessionBus().connect(
+        QString(), "/org/freedesktop/portal/desktop", "org.freedesktop.portal.Settings",
+        "SettingChanged", {"org.freedesktop.appearance", "color-scheme"}, QString(),
+        &systemChanged, SLOT(start()));
+    // Right after login the portal may still be starting and miss the first question.
+    QTimer::singleShot(3000, &a, followSystem);
 #endif
 
     open = [&](int onboardingStep) {

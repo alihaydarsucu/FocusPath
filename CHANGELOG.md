@@ -4,6 +4,25 @@ All notable changes to FocusPath are listed here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and versions follow
 [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Added
+- Templates can be created with **New template** and changed with **Edit** in
+  a card's menu. Until now they could only be saved while setting up a session.
+- Pomodoro: a notification when a break starts and when it is over.
+
+### Changed
+- The app icon has an off-white background, so it stays visible on dark docks
+  and menus.
+
+### Fixed
+- Linux: the System appearance follows the desktop's light/dark setting in the
+  released packages too, from the first window on and while the app runs.
+- The current row of drop-down lists is readable in both appearances.
+- Linux: notifications carry FocusPath's icon and appear under FocusPath in the
+  desktop's notification settings.
+- Deleting a template could remove another one created in the same second.
+
 ## [0.4.0] - 2026-12-13
 
 Native window management and better app tracking on Windows and macOS.

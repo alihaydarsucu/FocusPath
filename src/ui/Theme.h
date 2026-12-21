@@ -23,6 +23,12 @@
 #include <QStyleHints>
 #include <QWidget>
 
+#ifdef Q_OS_LINUX
+#include <QDBusConnection>
+#include <QDBusMessage>
+#include <QDBusVariant>
+#endif
+
 namespace Theme {
 
 // ---------------------------------------------------------------------------
@@ -45,9 +51,9 @@ inline Mode &modeState()
     return mode;
 }
 
-/// Whether the desktop preferred a dark UI when the app started. Used as the
-/// "System" answer on Qt < 6.5, where colorScheme() is not available; it is
-/// captured before we install our own palette.
+/// Whether the desktop preferred a dark UI when the app started. The "System"
+/// answer when neither the desktop portal nor Qt 6.5's colorScheme() has one;
+/// it is captured before we install our own palette.
 inline bool &systemDarkState()
 {
     static bool dark = false;
@@ -87,8 +93,33 @@ inline void saveMode(Mode mode)
     QSettings().setValue("theme", modeCode(mode));
 }
 
+#ifdef Q_OS_LINUX
+/// The desktop's own answer (org.freedesktop.appearance): 1 dark, 2 light,
+/// 0 no preference or no portal. Asked directly because Qt < 6.5 never does
+/// (our Linux packages are built with 6.4), and newer Qt reports Light until
+/// its own asynchronous request returns.
+inline uint portalColorScheme()
+{
+    QDBusMessage msg = QDBusMessage::createMethodCall(
+        "org.freedesktop.portal.Desktop", "/org/freedesktop/portal/desktop",
+        "org.freedesktop.portal.Settings", "Read");
+    msg << QStringLiteral("org.freedesktop.appearance") << QStringLiteral("color-scheme");
+    const QDBusMessage reply = QDBusConnection::sessionBus().call(msg, QDBus::Block, 300);
+    if (reply.type() != QDBusMessage::ReplyMessage || reply.arguments().isEmpty())
+        return 0;
+    QVariant value = reply.arguments().constFirst();
+    while (value.metaType() == QMetaType::fromType<QDBusVariant>()) // Read() wraps it twice
+        value = value.value<QDBusVariant>().variant();
+    return value.toUInt();
+}
+#endif
+
 inline bool systemPrefersDark()
 {
+#ifdef Q_OS_LINUX
+    if (const uint scheme = portalColorScheme())
+        return scheme == 1;
+#endif
 #if QT_VERSION >= QT_VERSION_CHECK(6, 5, 0)
     if (const QStyleHints *hints = QGuiApplication::styleHints()) {
         const Qt::ColorScheme scheme = hints->colorScheme();
@@ -409,14 +440,15 @@ inline QString appStyleSheet()
         "QSpinBox:focus, QDoubleSpinBox:focus, QComboBox:focus {"
         "  border:1px solid %5;"
         "}"
+        // Fills the current row of the list, whose text stays %3.
+        "QComboBox { selection-background-color:%7; }"
         "QComboBox::drop-down { border:none; width:26px; }"
         "QComboBox::down-arrow { image:url(%6); width:12px; height:12px; }"
         "QComboBox QAbstractItemView {"
         "  background:%1; border:1px solid %2; border-radius:8px; padding:4px; outline:0;"
         "}"
         "QComboBox QAbstractItemView::item { padding:6px 10px; border-radius:6px; }"
-        "QComboBox QAbstractItemView::item:selected { background:%3; color:%4; }"
-    ).arg(View, BdrS, Txt, A, AccTxt, arrowPath);
+    ).arg(View, BdrS, Txt, A, AccTxt, arrowPath, ASoft);
 
     // Segmented control / view switcher ----------------------------------
     qss += QString(

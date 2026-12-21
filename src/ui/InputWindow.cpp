@@ -9,6 +9,7 @@
 
 #include <QDebug>
 #include <QHBoxLayout>
+#include <QScrollArea>
 #include <QStackedWidget>
 
 namespace {
@@ -74,6 +75,11 @@ InputWindow::InputWindow(QWidget *parent) : QWidget(parent)
                 emit requestOutputPage(workflow);
             });
 
+    connect(templatesPage, &TemplatesPage::newTemplateRequested, this,
+            [this] { openTemplateEditor(nullptr); });
+    connect(templatesPage, &TemplatesPage::editTemplateRequested, this,
+            [this](const Workflow &workflow) { openTemplateEditor(&workflow); });
+
     connect(historyPage, &HistoryPage::startWorkflow,
             this, [=](Workflow &workflow) {
                 emit requestOutputPage(workflow);
@@ -108,6 +114,21 @@ InputWindow::InputWindow(QWidget *parent) : QWidget(parent)
             this, [=](const Workflow &workflow) {
                 emit reportRequested(workflow);
             });
+}
+
+void InputWindow::openTemplateEditor(const Workflow *existing)
+{
+    // Its own page, so a half-filled session setup is left alone. It lives
+    // until another page is shown.
+    auto *editor = new WorkflowSetupPage(nullptr, true);
+    if (existing)
+        editor->loadTemplateWorkflow(*existing);
+    QWidget *page = Theme::scrollable(editor);
+    stack->addWidget(page);
+    stack->setCurrentWidget(page);
+    connect(stack, &QStackedWidget::currentChanged, page, &QObject::deleteLater);
+    connect(editor, &WorkflowSetupPage::backToDashboard, this, [this] { showPage(3); });
+    connect(editor, &WorkflowSetupPage::templateSaved, this, [this] { showPage(3); });
 }
 
 void InputWindow::addOutputPage(QWidget *page)
