@@ -4,9 +4,15 @@ All notable changes to FocusPath are listed here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and versions follow
 [Semantic Versioning](https://semver.org/).
 
-## [Unreleased]
+## [0.5.0] - 2026-12-22
+
+Dark mode, Pomodoro cycles and editable templates.
 
 ### Added
+- Appearance: Light, Dark or System (follows the desktop), chosen in About.
+- Pomodoro: optional work blocks with automatic short breaks and a long break
+  every fourth block. Each block is saved as its own session, and the run ends
+  with a combined summary.
 - Templates can be created with **New template** and changed with **Edit** in
   a card's menu. Until now they could only be saved while setting up a session.
 - Pomodoro: a notification when a break starts and when it is over.
@@ -139,6 +145,7 @@ First public release.
 ### Removed
 - Unused widgets, images and the old SVG report charts.
 
+[0.5.0]: https://github.com/alihaydarsucu/FocusPath/releases/tag/v0.5.0
 [0.4.0]: https://github.com/alihaydarsucu/FocusPath/releases/tag/v0.4.0
 [0.3.0]: https://github.com/alihaydarsucu/FocusPath/releases/tag/v0.3.0
 [0.2.0]: https://github.com/alihaydarsucu/FocusPath/releases/tag/v0.2.0
