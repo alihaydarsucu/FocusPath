@@ -41,6 +41,11 @@
   </screenshots>
   <content_rating type="oars-1.1"/>
   <releases>
+    <release version="0.5.0" date="2026-12-22">
+      <description>
+        <p>A dark appearance that can follow the desktop, Pomodoro cycles with automatic breaks, and templates that can be created and edited on their own.</p>
+      </description>
+    </release>
     <release version="0.4.0" date="2026-12-13">
       <description>
         <p>The window fits half or a quarter of the screen. On Windows and macOS it uses the system's window frame and tracks more apps correctly, including Steam and Microsoft Store apps.</p>
