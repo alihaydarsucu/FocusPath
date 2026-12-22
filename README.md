@@ -67,11 +67,13 @@ Your sessions, templates and settings stay in place. To delete them too: on Linu
 
 ## Features
 
-- **Session planning:** choose the allowed apps, the length, a name and an emoji; save it as a template to reuse it.
+- **Session planning:** choose the allowed apps, the length, a name and an emoji; save it as a template to reuse it. Templates can also be made with **New template** and changed with **Edit** on the Templates page.
+- **Pomodoro cycles:** turn on **Pomodoro cycles** in the session setup and FocusPath repeats work blocks with automatic breaks (5 minutes by default, three times longer after every fourth block) until you stop. A notification marks each break's start and end; each block is saved as its own session and the run ends with a combined summary.
 - **Focus tracking on Windows, macOS, X11, GNOME, KDE Plasma and wlroots-style compositors (Hyprland, Sway, niri...):** every change of the focused app or window title is logged (sampled every 250 ms), only while a session runs.
 - **Live session screen:** a countdown ring, what is focused right now (on task or off task) and running totals. A desktop notification fires when time is up.
 - **Session report:** a two-or-three sentence summary, focus rate, focused and off-task time, distractions and the longest focus streak; an app-by-app activity grid with clock times and a lane for every distraction; time per app with app icons. Export it as an image.
 - **Dashboard and History:** week-by-week totals, a day × hour heat map of focused and distracted hours, and every past session with its report.
+- **Light and dark:** pick Light, Dark or System in About. System follows the desktop's light/dark setting, also when it changes while FocusPath runs.
 - **English and Turkish:** the welcome tour asks for the language first; change it later in About.
 
 <table>
@@ -82,6 +84,9 @@ Your sessions, templates and settings stay in place. To delete them too: on Linu
   <tr>
     <td><img src="docs/screenshots/after-setup.png" alt="Choosing the allowed apps for a session" /></td>
     <td><img src="docs/screenshots/after-running.png" alt="A running session" /></td>
+  </tr>
+  <tr>
+    <td colspan="2"><img src="docs/screenshots/templates-light-dark.webp" alt="The Templates page and the template editor with Pomodoro cycles, in the dark and the light appearance" /></td>
   </tr>
 </table>
 
@@ -101,7 +106,7 @@ Your sessions, templates and settings stay in place. To delete them too: on Linu
   - `results/`: exported report images.
 - **Other folder:** set `FOCUSPATH_DATA_DIR` to keep data elsewhere.
 - **What a log line holds:** `window_class`, `window_title`, `app_id`, `app_name`, `duration_ms`, `ended_at`.
-- **Settings:** the language and the welcome tour's state are kept in `~/.config/FocusPath/FocusPath.conf` on Linux, the registry key `HKEY_CURRENT_USER\Software\FocusPath` on Windows and the FocusPath file in `~/Library/Preferences/` on macOS.
+- **Settings:** the language, the appearance and the welcome tour's state are kept in `~/.config/FocusPath/FocusPath.conf` on Linux, the registry key `HKEY_CURRENT_USER\Software\FocusPath` on Windows and the FocusPath file in `~/Library/Preferences/` on macOS.
 
 ## GNOME Wayland: the tracker extension
 
@@ -151,7 +156,7 @@ To release without that pull request, tag and push by hand: `git tag vX.Y.Z && g
 ## Architecture
 
 - **`focuspath_core`** (no UI):
-  - `FocusSource` → `X11FocusSource` (X11) or `GnomeShellFocusSource` (D-Bus, push-based).
+  - `FocusSource` picks one backend: `WindowsFocusSource`, `MacFocusSource`, `X11FocusSource` (X11), `GnomeShellFocusSource` (GNOME Wayland, D-Bus, push-based), `KWinFocusSource` (KDE Plasma, a KWin script over D-Bus) or `WlrFocusSource` (`wlr-foreign-toplevel-management` compositors).
   - `WindowTracker` turns focus samples into log segments: one log per session, with the final segment written when the session stops.
   - `AppCatalog` / `AppMatcher` read installed `.desktop` entries and match allowed apps by desktop id, `StartupWMClass`, executable and localized name.
   - `LogParser`, `AppUsageAnalyzer`, `AttentionAnalyzer` and `SessionReport` turn a log into the report.
@@ -159,7 +164,7 @@ To release without that pull request, tag and push by hand: `git tag vX.Y.Z && g
     - Switches shorter than 5 s are not counted as distractions.
   - `TrackerExtension` installs the GNOME Shell extension.
   - `DesktopIntegration` adds an AppImage to the applications menu.
-- **UI** (`src/ui`): Qt Widgets with a custom-drawn design system (`Theme.h`), a client-side header bar and sidebar, and QPainter charts (`ReportCharts`, `FocusHeatmap`, `WeeklyBarChart`).
+- **UI** (`src/ui`): Qt Widgets with a custom-drawn design system (`Theme.h`, light and dark palettes; on Linux, System mode listens to the desktop portal's `color-scheme`), a client-side header bar and sidebar, and QPainter charts (`ReportCharts`, `FocusHeatmap`, `WeeklyBarChart`).
 - **Translations** (`translations/`): English is the source language; `focuspath_tr.ts` holds Turkish and `focuspath_en.ts` only English plural forms. After changing UI text, run `cmake --build build --target update_translations`, translate the new entries (Qt Linguist works) and rebuild.
 
 ## Testing
@@ -183,6 +188,7 @@ To release without that pull request, tag and push by hand: `git tag vX.Y.Z && g
 - [Ali Haydar Sucu](https://github.com/alihaydarsucu)
 - [Alpdoğan Kurt](https://github.com/AlpdoganK)
 - [Burak Semih Bileci](https://github.com/BurakBileci)
+- [İbrahim Hakkı Ergin](https://github.com/06ergin06)
 - [Mehmet Fatih Şenal](https://github.com/MFSenal)
 
 ## License
